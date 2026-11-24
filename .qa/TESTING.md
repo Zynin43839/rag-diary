@@ -41,9 +41,21 @@ Total unit tests: **60** (43 + 17).
 
 | Job | Steps |
 | --- | --- |
-| `frontend` | checkout, bun, node 22, install, typecheck, unit tests, build |
-| `server` | checkout, bun, install, typecheck, unit tests, **image invariants** |
+| `frontend` | checkout, bun, node 22, install, **install the server dependencies**, lint, audit (critical only), typecheck, unit tests, build |
+| `server` | checkout, bun, install, audit (critical only), typecheck, unit tests, **image invariants** |
 | `e2e` | checkout, bun, install, Playwright chromium, smoke + a11y against `E2E_BASE_URL` (defaults to the production URL) |
+
+**Why the frontend job installs the server dependencies:** `frontend/tsconfig.json`
+includes `../server/src/index.ts` so the Eden client is typed from the server's
+`App`. The frontend typecheck and `next build` therefore resolve the server's
+imports (`@elysiajs/cors`, `openai`, `skia-canvas`, ...). CI only installed
+`frontend/`, so `main` was red from 14 Nov with `Cannot find module 'elysia'`.
+Fixed on 24 Nov; reproduced locally by moving `server/node_modules` aside.
+
+**First green run:** `45424231687` - server 11 s, frontend 30 s, e2e 2m24s, all
+three green. The only annotations are warnings: `actions/checkout@v4` and
+`actions/setup-node@v4` target Node 20, which GitHub now forces onto Node 24, and
+the existing `<img>` lint warning.
 
 The full QA checklist is deliberately **not** in CI: it verifies the BA/SA docs,
 which are gitignored, so a clean checkout does not contain them.
@@ -67,6 +79,7 @@ which are gitignored, so a clean checkout does not contain them.
 | 2026-11-24 | click-through of all 14 routes in Chrome, production build | every route rendered; unknown route 404; no page error |
 | 2026-11-24 | `bun run lint` | exit 0 (1 pre-existing `<img>` warning) |
 | 2026-11-24 | RLS policy logic on PostgreSQL 17 (local cluster) | 9/9 assertions pass; `--mutate` (RLS off) fails with "B can see A rows" |
+| 2026-11-24 | GitHub Actions run `45424231687` | server 11 s, frontend 30 s, e2e 2m24s - all green |
 | 2026-11-24 | `python .../checklist.py --config .qa/checklist.json` | PASS 180/180 |
 
 ### 6.1 Every commit verified on its own

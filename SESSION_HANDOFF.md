@@ -103,6 +103,15 @@ commands in `.qa/checklist.json`, so a local session catches it too. The gate wa
 mutation-tested: `--audit-level=high` exits 1 on the 11 known dev-only high
 advisories, so a critical would fail the step as well.
 
+**CI was red on main since 14 Nov and is green now (24 Nov).** The frontend job ran
+`tsc --noEmit` with `frontend/tsconfig.json`, which includes `../server/src/index.ts`
+so the Eden client is typed from the server's `App`. The job only installed
+`frontend/`, so the server's imports (`@elysiajs/cors`, `openai`, `skia-canvas`, ...)
+were unresolvable and CI failed with `Cannot find module 'elysia'` - the same error
+in the 14 Nov runs. Cause proved by moving `server/node_modules` aside locally and
+reproducing the three errors; fix is one step that installs the server dependencies
+before typecheck. First green run: `45424231687`, all three jobs.
+
 **RLS is verified locally, end to end on the policy level (24 Nov).** Two things
 exist now:
 
