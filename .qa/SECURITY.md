@@ -99,7 +99,7 @@ route cannot read another user's rows.
 | 2026-11-24 | robots + metadata | `disallow: "/"` and `index:false` present; `fix_mojibake.py --check` PASS on all three new pages |
 | 2026-11-24 | frontend dependency audit | 99 -> 15 advisories; critical 4 -> 0, low 5 -> 0; residue is dev/build tooling only — see §6 |
 | 2026-11-24 | RLS isolation on PostgreSQL 17 | policy logic executes: B reads, updates, deletes and spoofs nothing of A's; anon reads nothing; `ip_rate_limits` unreadable by API roles; limiter allows 2 then refuses. Mutation (RLS off) makes it fail |
-| 2026-11-24 | RLS isolation on Supabase | **not run**: this machine cannot reach the project |
+| 2026-11-24 | RLS isolation on Supabase | **not run**: the project ref in `server/.env` does not resolve (`ENOTFOUND`). DNS and the network are fine — `supabase.co` and `github.com` resolve — and there is no `*.supabase.co` wildcard, so a missing record means that project no longer exists at that ref |
 
 ## 6. Frontend dependency audit (2026-11-24) — critical closed, dev residue open
 

@@ -160,6 +160,11 @@ cd frontend; bun dev
 
 ## หมายเหตุ
 
+- ถ้า `check:rls` ขึ้น `ENOTFOUND` แปลว่า host ของโปรเจกต์ไม่มีอยู่จริง
+  ไม่ใช่ปัญหาอินเทอร์เน็ต เพราะ DNS ของ Supabase ไม่มี wildcard
+  ถ้าไม่มี record แปลว่า ref ผิด หรือโปรเจกต์ถูกลบหรือย้ายองค์กร
+  ให้คัดลอก Project URL จาก Settings แล้วเลือก API มาใส่ `server/.env` ใหม่
+  ถ้าเป็น `ECONNREFUSED` หรือ timeout แบบมี record อยู่ นั่นจึงจะเป็นปัญหาเครือข่าย
 - ถ้า `check:supabase` ยังขึ้น DNS error แปลว่า URL ผิดหรือโปรเจกต์ยังไม่พร้อม
 - ถ้าตารางไม่พบ ให้รัน `apply:schema` ซ้ำ ไฟล์ SQL เขียนแบบ idempotent อยู่แล้ว
 - ห้าม commit ไฟล์ `.env` ขึ้น git

@@ -16,6 +16,7 @@
  * them by searching for the prefix `qa-rls-` when you are done.
  */
 import dotenv from 'dotenv';
+import { lookup } from 'node:dns/promises';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -137,6 +138,31 @@ const marker = `rls-probe-${stamp}`;
 console.log(`Supabase project: ${url}`);
 console.log(`Anon key: ${key.slice(0, 12)}... (${key.length} chars, not a service-role key)\n`);
 
+/**
+ * A wrong project ref and a dead network produce the same generic connect error,
+ * which is how "the project was deleted" gets misread as "this machine is
+ * offline". Resolve the host first so the message names the real cause.
+ */
+const host = new URL(url).host;
+console.log('0. DNS');
+try {
+    await lookup(host);
+    console.log(`  PASS  ${host} resolves\n`);
+} catch (err) {
+    const code = (err as { code?: string }).code;
+    if (code === 'ENOTFOUND' || code === 'EAI_NODATA' || code === 'ENODATA') {
+        console.error(`  FAIL  ${host} does not exist (${code})`);
+        console.error('        Supabase only publishes DNS for a project that exists, and there is no');
+        console.error('        wildcard: a missing record means the ref is wrong, or the project was');
+        console.error('        deleted, restored elsewhere, or moved to another organisation.');
+        console.error('        Take the URL from Settings -> API -> Project URL and update server/.env.');
+    } else {
+        console.error(`  FAIL  DNS lookup failed: ${code ?? String(err)}`);
+        console.error('        This one is a network problem, not a wrong ref.');
+    }
+    process.exit(1);
+}
+
 // ---------------------------------------------------------------- accounts
 console.log('1. accounts');
 const a = await signUp(emailA, password);
@@ -145,7 +171,7 @@ const b = await signUp(emailB, password);
 if (!a.body.access_token || !a.body.user?.id) {
     bad('sign up user A', `HTTP ${a.status} ${(a.body.msg ?? a.body.error_description ?? a.text).slice(0, 160)}`);
     if (a.status === 0) {
-        note('The project is unreachable from this machine: check the URL, the network, and whether the project is paused.');
+        note('The host resolved but the connection failed: check egress, a proxy, or a paused project.');
     } else {
         note('Turn off Authentication -> Providers -> Email -> Confirm email, then re-run.');
     }

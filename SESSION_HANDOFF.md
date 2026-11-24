@@ -129,7 +129,14 @@ exist now:
    first) fails with "B can see A rows", so the check is known to be able to fail.
 2. `server/scripts/verify-rls.ts` (`bun run check:rls`) does the same over the
    Supabase HTTP API and also checks that both search RPCs stay inside one
-   account. It has **not** run: this machine cannot reach the project.
+   account. It has **not** run, and the reason is not the network: the ref in
+   `server/.env` (`vnxrcyedurtiwrglxzsw`) returns `ENOTFOUND`. DNS and egress are
+   fine - `supabase.co` and `github.com` resolve, npm and GitHub work - and
+   `*.supabase.co` has no wildcard, so a missing record means the project no
+   longer exists at that ref. The sibling `Microfish` project points at the same
+   dead ref. `check:rls` now resolves the host first and says exactly this instead
+   of reporting a generic connect failure; the earlier note that "this machine
+   cannot reach Supabase" was wrong and is corrected here.
 
 What that leaves open: the Supabase HTTP layer and the two search RPCs. Run
 `bun run check:supabase && bun run check:rls` on a connected machine, then
