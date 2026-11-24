@@ -87,6 +87,15 @@ disabled inline with the reason; three `any`s were typed). Full split, the reaso
 each override was and was not applied, and the verification run are in
 `.qa/SECURITY.md` §6.
 
+**Per-commit verification (24 Nov).** Each of the six commits was checked out on
+its own, with `bun install` re-run so the dependency versions matched that commit:
+server `tsc` 0 and 32 -> 43 tests, frontend `tsc` 0, 17 tests, lint 0, build 0, and
+the gate PASS 177/177 at the QA commit and 180/180 at the RLS commit. Two traps
+that fake a failure are recorded in `.qa/TESTING.md` §6.2: a stale `.next` makes
+`tsc` look for route files that do not exist at that commit, and an orphaned
+`next start` serves chunk names from a deleted build, which makes e2e fail as if
+the code were broken.
+
 **Dependency regression guard (24 Nov).** The upgrade fixes one instance; CI now
 guards the class. `ci.yml` runs `bun run lint` and `bun audit --audit-level=critical`
 for the frontend and the audit for the server, and the same two audit commands are

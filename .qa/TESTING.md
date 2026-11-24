@@ -53,7 +53,7 @@ which are gitignored, so a clean checkout does not contain them.
 | Gap | Why it matters | What would close it |
 | --- | --- | --- |
 | No API integration test | The routes (auth, notes, AI, image) are only exercised by hand | A test that boots Elysia with a stubbed Supabase client |
-| No database test | RLS and the migrations are verified on a throwaway Postgres by hand | A CI job with `postgres:17` + a small SQL fixture |
+| No database test | RLS and the migrations run on a throwaway Postgres by hand | A CI job with `postgres:17` + a small SQL fixture. The fixture now exists: `design-notes/local_rls_check.py` runs the real policies and asserts nine behaviours, and `--mutate` proves it can fail. What is missing is wiring it into a job, which needs its own push to verify |
 | No coverage report | Cannot see which branch is untested | `bun test --coverage` once the team agrees on a threshold |
 | No load test | Rate limits and the render endpoint under concurrency are unmeasured | k6 script against a deployed instance |
 
@@ -67,5 +67,28 @@ which are gitignored, so a clean checkout does not contain them.
 | 2026-11-24 | click-through of all 14 routes in Chrome, production build | every route rendered; unknown route 404; no page error |
 | 2026-11-24 | `bun run lint` | exit 0 (1 pre-existing `<img>` warning) |
 | 2026-11-24 | RLS policy logic on PostgreSQL 17 (local cluster) | 9/9 assertions pass; `--mutate` (RLS off) fails with "B can see A rows" |
-| 2026-11-24 | `python .../checklist.py --config .qa/checklist.json` | PASS 119/119 |
+| 2026-11-24 | `python .../checklist.py --config .qa/checklist.json` | PASS 180/180 |
+
+### 6.1 Every commit verified on its own
+
+A branch where only the last commit is green hides a broken commit. Each of the
+six commits was checked out and tested in isolation, with `bun install` re-run so
+the dependency versions matched that commit.
+
+| Commit | What it is | Checks at that commit |
+| --- | --- | --- |
+| `ea00c33` | image pipeline | server `tsc` 0, **32 pass**; frontend `tsc` 0 |
+| `afca79d` | API security | server `tsc` 0, **43 pass**; frontend `tsc` 0, 17 pass |
+| `69e071b` | dependency upgrade | server `tsc` 0, 43 pass; frontend `tsc` 0, 17 pass, lint 0, audit critical 0, **build 0** |
+| `542891d` | frontend privacy/recovery | frontend `tsc` 0, lint 0, **build 0** |
+| `0f4c0af` | QA registers and gates | **gate PASS 177/177** |
+| `a31d345` | local RLS execution | **RLS PASS**, gate **PASS 180/180** |
+
+### 6.2 Two traps that produce a false result
+
+| Trap | Symptom | What to do |
+| --- | --- | --- |
+| Stale `.next` after checking out an older commit | `tsc` reports "Cannot find module '../../app/(auth)/forgot-password/page.js'" for a page that does not exist at that commit | Delete `frontend/.next` before typechecking a different commit. The generated route types are build output, not source |
+| Orphaned `next start` holding the port | Every static chunk returns 500 and the page never hydrates, so an e2e test fails as if the code were broken | Kill the listener on the port before rebuilding; `bun run start` spawns a child that outlives the wrapper |
+
 | 2026-11-24 | `yaml.safe_load(ci.yml)` | 3 jobs, 7/6/5 steps |
