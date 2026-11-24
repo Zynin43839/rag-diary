@@ -71,7 +71,7 @@ bun run apply:schema
 ```
 
 ถ้าไม่ต้องการใช้สคริปต์ ให้เปิด `server/src/lib/schema.sql` แล้ววางใน SQL Editor ของ Supabase
-แล้วกด Run (ไฟล์เดียวจบ)
+แล้วกด Run (ได้เฉพาะโครงเริ่มต้น ยังต้องรัน migration ต่อตามข้อ 5.1)
 
 สคริปต์จะสร้าง
 
@@ -80,16 +80,51 @@ bun run apply:schema
 - ฟังก์ชัน `match_diary_entries` และ `search_diary_entries`
 - นโยบาย RLS 4 ข้อ (select, insert, update, delete)
 
-### 6. ตรวจการเชื่อมต่อ
+### 5.1 รัน migration ต่อตามลำดับ
+
+`schema.sql` เป็นเพียงโครงเริ่มต้น ตาราง ดัชนี และนโยบายที่เพิ่มมาทีหลังอยู่ใน
+`server/migrations/` ทั้งหมด ลำดับที่ถูกต้องอยู่ใน `server/migrations/README.md`
+(11 ไฟล์) สรุปคือ
 
 ```powershell
 cd server
-bun run check:supabase
+bun run apply:schema migrations/2026-11-05_rate_limit.sql
+bun run apply:schema migrations/2026-11-14_rate_limit_per_route.sql
+bun run apply:schema migrations/2026-11-14_mood_palette.sql
+bun run apply:schema migrations/2026-11-14_mood_palette_v2.sql
+bun run apply:schema migrations/2026-11-15_mood_states_v3.sql
+bun run apply:schema migrations/2026-11-15_shape_library.sql
+bun run apply:schema migrations/2026-11-23_mood_states_v4.sql
+bun run apply:schema migrations/2026-11-23_rls_performance.sql
+bun run apply:schema migrations/2026-11-23_ip_rate_limit.sql
+bun run apply:schema migrations/2026-11-23_fts_index.sql
+bun run apply:schema migrations/2026-11-23_vector_search_tuning.sql
 ```
 
-ผลที่ต้องการ: PASS ทั้ง 4 ข้อ (host, ตาราง, ฟังก์ชัน 2 ตัว)
+ทุกไฟล์รันซ้ำได้ไม่เสียหาย ยกเว้นไฟล์สุดท้ายที่ต้องมี extension `vector` ก่อน
+(บน Supabase มีอยู่แล้ว) ถ้ารันบน Postgres เปล่าที่ไม่มี pgvector ให้ข้ามไฟล์สุดท้าย
 
-### 7. ทดสอบเส้นทางข้อมูลจริง
+### 6. ตรวจการเชื่อมต่อและสิทธิ์
+
+```powershell
+cd server
+bun run check:supabase   # host, ตาราง, ฟังก์ชันค้นหา 2 ตัว
+bun run check:rls        # RLS แยกผู้ใช้จริง และตัวจำกัดอัตรา
+bun run check:health     # query ตัวเดียวกับ /health?deep=1
+```
+
+`check:rls` สมัครบัญชีชั่วคราว 2 บัญชี ให้ A เขียนบันทึก 1 แถว
+แล้วลองอ่าน แก้ และลบด้วย B ทุกครั้งต้องได้ 0 แถว
+จากนั้นตรวจว่า `search_diary_entries` และ `match_diary_entries`
+ไม่คืนแถวของอีกบัญชี และ `check_ip_rate_limit` ปล่อยผ่าน 2 ครั้งแล้วปฏิเสธครั้งที่ 3
+
+ผลที่ต้องการ: `RESULT: PASS` ทั้งสามสคริปต์
+หลังรันเสร็จให้ลบบัญชีทดสอบใน Authentication แล้วเลือก Users (ค้นหา `qa-rls-`)
+
+สคริปต์จะไม่ยอมรันถ้า `SUPABASE_ANON_KEY` เป็น service-role key
+เพราะคีย์นั้นข้าม RLS ทั้งหมด ผลทดสอบจะผ่านโดยไม่ได้พิสูจน์อะไร
+
+### 7. ทดสอบเส้นทางข้อมูลผ่าน API จริง
 
 ```powershell
 # เทอร์มินัล 1
@@ -99,14 +134,16 @@ cd server; bun run dev
 cd frontend; bun dev
 ```
 
-จากนั้นรันสคริปต์ QA ที่เตรียมไว้ (สมัคร, ล็อกอิน, สร้างบันทึก, ค้นหา, แชต, แยกข้อมูลสองผู้ใช้)
+เปิด `http://localhost:3000` แล้วทำตามลำดับนี้
+สมัครบัญชี ล็อกอิน เขียนบันทึก 1 รายการ ค้นหาด้วยความหมาย เปิดแชต ถามคำถามหนึ่งครั้ง
+ดาวน์โหลดข้อมูลจากหน้าตั้งค่า แล้วลบบันทึกทั้งหมด
 
-```powershell
-python C:\Users\TEEREDCOM\AppData\Local\Temp\opencode\qa_api.py
-```
+จากนั้นเปิดสองเบราว์เซอร์ที่ล็อกอินคนละบัญชี
+บันทึกของอีกฝ่ายต้องไม่ปรากฏในรายการ และค้นหาด้วยคำเดียวกันต้องไม่เจอ
 
 ## หมายเหตุ
 
 - ถ้า `check:supabase` ยังขึ้น DNS error แปลว่า URL ผิดหรือโปรเจกต์ยังไม่พร้อม
 - ถ้าตารางไม่พบ ให้รัน `apply:schema` ซ้ำ ไฟล์ SQL เขียนแบบ idempotent อยู่แล้ว
 - ห้าม commit ไฟล์ `.env` ขึ้น git
+- สคริปต์ตรวจทั้งหมดอยู่ใน `server/scripts/` ไม่ใช่โฟลเดอร์ชั่วคราว จึงรันซ้ำได้บนเครื่องอื่นหลัง clone

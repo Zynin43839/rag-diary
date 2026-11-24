@@ -1,0 +1,70 @@
+# Testing register — RAG-Diary
+
+Inventoried and run 24 November 2026 on the working copy. Every count below comes
+from a command that was actually executed, not from reading a script name.
+
+---
+
+## 1. What exists and runs
+
+| Suite | Files | Tests | Runs in CI | Time |
+| --- | --- | --- | --- | --- |
+| Server unit (`server/tests`) | 7 | **43 pass, 0 fail** | yes | ~0.1 s |
+| Frontend unit (`frontend/tests`, e2e excluded) | 3 | **17 pass, 0 fail** | yes | ~0.1 s |
+| Image invariants (`server/scripts/image-harness.ts`) | 1 script | T1-T3, T21-T25 | yes (added this pass) | ~20 s at 3 seeds |
+| E2E smoke + a11y (`frontend/tests/e2e`) | 2 | Playwright | yes, against the deployed URL | ~1 min || Full QA checklist (`.qa/checklist.json`) | 1 config | **119 checks** | no, local only | ~2 min |
+
+Total unit tests: **60** (43 + 17).
+
+## 2. What each layer protects
+
+| Area | Guard |
+| --- | --- |
+| Embedding consent | `image-mix.test.ts` covers the mix rules; the consent flag itself is covered by the checklist text check on `note.ts` |
+| IP rate limit | `rate-limit.test.ts`: stable, spreads, fixed width, does not leak the address |
+| Image proportion | `image-harness.ts`: area share, cycle spread, largest form, library size, colour separation |
+| Mood card | `frontend/tests/mood-card.test.ts` |
+| Auth errors, origin checks, validation messages | `ai-config`, `image-errors`, `origin`, `validation-message` |
+| Sign-in and language switch still work after a deploy | `e2e/smoke.spec.ts` |
+| Accessibility basics in the browser | `e2e/a11y.spec.ts` |
+
+## 3. Findings and fixes
+
+| # | Severity | Finding | Fix | Status |
+| --- | --- | --- | --- | --- |
+| **T1** | Major | The image invariants (proportion, cap, colour separation) were a **script only**; CI never ran them, so a broken renderer import could ship with all unit tests green. | Added an "Image invariants" step to the server job in `.github/workflows/ci.yml` | **Fixed** |
+| **T2** | Minor | The IP-limit bucket hash had no test. | Exported `hashIp` and added `rate-limit.test.ts` (5 tests) | **Fixed** |
+| **T3** | Minor | No coverage number anywhere. | Not added: coverage tooling is a decision, and the counts above are the working substitute | Open |
+| **T4** | Info | E2E runs against the deployed app, not a local build, so a PR can be green while the deployed URL is the previous release. | Acceptable for a smoke suite; the deploy step runs after CI | Accepted |
+
+## 4. CI shape (`.github/workflows/ci.yml`)
+
+| Job | Steps |
+| --- | --- |
+| `frontend` | checkout, bun, node 22, install, typecheck, unit tests, build |
+| `server` | checkout, bun, install, typecheck, unit tests, **image invariants** |
+| `e2e` | checkout, bun, install, Playwright chromium, smoke + a11y against `E2E_BASE_URL` (defaults to the production URL) |
+
+The full QA checklist is deliberately **not** in CI: it verifies the BA/SA docs,
+which are gitignored, so a clean checkout does not contain them.
+
+## 5. Not covered
+
+| Gap | Why it matters | What would close it |
+| --- | --- | --- |
+| No API integration test | The routes (auth, notes, AI, image) are only exercised by hand | A test that boots Elysia with a stubbed Supabase client |
+| No database test | RLS and the migrations are verified on a throwaway Postgres by hand | A CI job with `postgres:17` + a small SQL fixture |
+| No coverage report | Cannot see which branch is untested | `bun test --coverage` once the team agrees on a threshold |
+| No load test | Rate limits and the render endpoint under concurrency are unmeasured | k6 script against a deployed instance |
+
+## 6. Verification
+
+| Date | Command | Result |
+| --- | --- | --- |
+| 2026-11-24 | `cd server && bun test` | 43 pass, 0 fail (5 `hashIp` tests added) |
+| 2026-11-24 | `bun test frontend/tests --path-ignore-patterns "**/e2e/**"` | 17 pass, 0 fail |
+| 2026-11-24 | `bun run test:e2e` against a local production build on :3010 | 5 pass, 0 fail (4 smoke + 1 a11y file's 2 tests) |
+| 2026-11-24 | click-through of all 14 routes in Chrome, production build | every route rendered; unknown route 404; no page error |
+| 2026-11-24 | `bun run lint` | exit 0 (1 pre-existing `<img>` warning) |
+| 2026-11-24 | `python .../checklist.py --config .qa/checklist.json` | PASS 119/119 |
+| 2026-11-24 | `yaml.safe_load(ci.yml)` | 3 jobs, 7/6/5 steps |

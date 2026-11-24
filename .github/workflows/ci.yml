@@ -25,6 +25,16 @@ jobs:
           node-version: 22
       - name: Install
         run: bun install
+      - name: Lint
+        # The newer eslint-config-next added rules the code did not satisfy, so
+        # lint went red until it was fixed. A green build with a red linter is a
+        # silent regression: run it here, not only locally.
+        run: bun run lint
+      - name: Dependency audit (critical only)
+        # Verified to discriminate: --audit-level=high fails on the 11 known
+        # dev-only high advisories, so a critical would fail this step too.
+        # Everything below critical is triaged in .qa/SECURITY.md §6.
+        run: bun audit --audit-level=critical
       - name: Typecheck
         run: bunx tsc --noEmit
       - name: Unit tests
@@ -42,10 +52,19 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - name: Install
         run: bun install
+      - name: Dependency audit (critical only)
+        # The server was once 2 high, 3 moderate, 1 low behind. It is clean now,
+        # so this step only guards against a regression.
+        run: bun audit --audit-level=critical
       - name: Typecheck
         run: bunx tsc --noEmit
       - name: Unit tests
         run: bun test
+      - name: Image invariants
+        # The renderer's own checks: area share (T1-T3), library size (T21),
+        # colour separation (T22-T25). Runs on a clean machine so a local-only
+        # green cannot hide a broken import.
+        run: bun run scripts/image-harness.ts --seeds 3 --mode solve
 
   e2e:
     # Smoke checks against the deployed app. They answer one question: can a user

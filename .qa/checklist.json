@@ -52,6 +52,506 @@
       "must_regex": [],
       "forbid_regex": [],
       "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Mood palette migration",
+      "path": "server/migrations/2026-11-14_mood_palette.sql",
+      "kind": "sql",
+      "must": [
+        "create table if not exists public.mood_palettes",
+        "add column if not exists image_plan",
+        "on conflict (version, mood) do nothing"
+      ],
+      "must_regex": [
+        "image_plan\\s+jsonb",
+        "check \\(mood is null or mood in \\('rain', 'warmth', 'wins', 'growth', 'empty', 'conflict'\\)\\)"
+      ],
+      "forbid_regex": ["image_plan\\s+vector\\("],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Image method spec",
+      "path": "design-notes/IMAGE-METHOD.md",
+      "kind": "md",
+      "must": ["## 13. Confirmed architecture", "D1b", "jsonb", "IndexedDB"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Peer review register",
+      "path": ".qa/PEER_REVIEW.md",
+      "kind": "md",
+      "must": ["Status values: open / answered / closed", "Blocking", "What closes it"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Emotion palette research",
+      "path": "design-notes/EMOTION-PALETTE-RESEARCH.md",
+      "kind": "md",
+      "must": [
+        "Quartile is UNVERIFIED",
+        "Valdez & Mehrabian",
+        "Bar & Neta",
+        "Cowen & Keltner",
+        "What the colour evidence does not support"
+      ],
+      "must_regex": ["\\b10\\.[0-9]{4,}/[^\\s`]+"],
+      "forbid_regex": ["DOI resolves: no"],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Mood palette v2",
+      "path": "server/migrations/2026-11-14_mood_palette_v2.sql",
+      "kind": "sql",
+      "must": [
+        "add column if not exists valence",
+        "create or replace view public.current_mood_palettes",
+        "on conflict (version, mood) do update"
+      ],
+      "must_regex": [
+        "'fear'",
+        "'surprise'",
+        "'disgust'",
+        "check \\(mood is null or mood in"
+      ],
+      "forbid_regex": ["colour\\s+vector\\("],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Palette export",
+      "path": "design-notes/palette_v2.json",
+      "kind": "json",
+      "must": ["\"version\": 2", "\"mood\": \"rain\"", "\"mood\": \"conflict\"", "\"active\": false"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Mood states v3",
+      "path": "server/migrations/2026-11-15_mood_states_v3.sql",
+      "kind": "sql",
+      "must": [
+        "create table if not exists public.mood_states",
+        "add column if not exists mood_mix",
+        "primary key (version, mood, intensity)",
+        "create or replace view public.current_mood_states"
+      ],
+      "must_regex": [
+        "\\(3, 'anger', 1,",
+        "\\(3, 'surprise', 3,",
+        "array\\['#[0-9a-f]{6}'"
+      ],
+      "forbid_regex": ["colours\\s+vector\\("],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Palette v3 pools",
+      "path": "design-notes/palette_v3_pools.json",
+      "kind": "json",
+      "must": ["\"model\": \"plutchik-8x3\"", "\"intensity\": 3", "\"shapes\""],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Shape library migration",
+      "path": "server/migrations/2026-11-15_shape_library.sql",
+      "kind": "sql",
+      "must": [
+        "create table if not exists public.shape_families",
+        "create table if not exists public.shape_grammars",
+        "variants_per_pair",
+        "current_shape_library"
+      ],
+      "must_regex": ["\\(1, 160, \\d, [0-9.]+"],
+      "forbid_regex": ["families\\s+int[^,]*,\\s*variants\\s+int"],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Shape library export",
+      "path": "design-notes/shape_library.json",
+      "kind": "json",
+      "must": ["\"variants_per_pair\": 5", "\"forms\": 4830", "\"seed_space\": 10000"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Mood states v4",
+      "path": "server/migrations/2026-11-23_mood_states_v4.sql",
+      "kind": "sql",
+      "must": [
+        "add column if not exists name",
+        "(4, 'anger', 1, 'annoyance'",
+        "(4, 'surprise', 3, 'amazement'",
+        "current_mood_names"
+      ],
+      "must_regex": ["\\(4, '[a-z]+', 3, '[a-z]+'"],
+      "forbid_regex": ["\\(4, 'warmth'"],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "RLS performance migration",
+      "path": "server/migrations/2026-11-23_rls_performance.sql",
+      "kind": "sql",
+      "must": [
+        "for select to authenticated",
+        "(select auth.uid()) = user_id",
+        "for delete to authenticated"
+      ],
+      "must_regex": ["for (insert|update) to authenticated"],
+      "forbid_regex": ["using \\(auth\\.uid\\(\\) ="],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Vector search tuning migration",
+      "path": "server/migrations/2026-11-23_vector_search_tuning.sql",
+      "kind": "sql",
+      "must": [
+        "set hnsw.ef_search = 100",
+        "create or replace function public.match_diary_entries",
+        "create or replace function public.search_diary_entries"
+      ],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Security register",
+      "path": ".qa/SECURITY.md",
+      "kind": "md",
+      "must": ["S1", "service-role key", "Residual risk", "Verification log"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Embedding is opt-in",
+      "path": "server/src/modules/notes/note.ts",
+      "kind": "ts",
+      "must": [
+        "if (!allowAi) return null;",
+        "allowAi: t.Optional(t.Boolean())",
+        ".eq('user_id', user.id)"
+      ],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "IP rate limit migration",
+      "path": "server/migrations/2026-11-23_ip_rate_limit.sql",
+      "kind": "sql",
+      "must": [
+        "create table if not exists public.ip_rate_limits",
+        "create or replace function public.check_ip_rate_limit",
+        "grant execute on function public.check_ip_rate_limit(text, int, int) to anon, authenticated"
+      ],
+      "must_regex": [],
+      "forbid_regex": ["p_user_id"],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Auth routes are rate limited",
+      "path": "server/src/modules/user/auth.ts",
+      "kind": "ts",
+      "must": [
+        "enforceIpRateLimit(supabase",
+        "'auth.login'",
+        "'auth.register'",
+        "'auth.refresh'",
+        "'auth.me'",
+        "'auth.logout'",
+        "'auth.forgot'",
+        "'auth.reset'",
+        "Invalid email or password"
+      ],
+      "must_regex": [],
+      "forbid_regex": ["return { error: error.message };"],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Password recovery routes",
+      "path": "server/src/modules/user/auth.ts",
+      "kind": "ts",
+      "must": [
+        "'/forgot'",
+        "'/reset'",
+        "resetPasswordForEmail",
+        "updateUser({ password: body.password })",
+        "return { ok: true };",
+        "auth_unavailable"
+      ],
+      "must_regex": [],
+      "forbid_regex": ["User not found", "Email not confirmed"],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Privacy page",
+      "path": "frontend/app/privacy/page.tsx",
+      "kind": "ts",
+      "must": [
+        "นโยบายความเป็นส่วนตัว",
+        "ข้อมูลที่เก็บ",
+        "เก็บไว้ที่ไหน",
+        "ส่งออกไปที่ใด",
+        "สิทธิของคุณ",
+        "robots: { index: false, follow: false }"
+      ],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Search engines are blocked",
+      "path": "frontend/app/robots.ts",
+      "kind": "ts",
+      "must": ["disallow: \"/\"", "MetadataRoute.Robots"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Layout is noindex",
+      "path": "frontend/app/layout.tsx",
+      "kind": "ts",
+      "must": ["robots: { index: false, follow: false, nocache: true }"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Recovery pages are reachable",
+      "path": "frontend/app/(auth)/login/page.tsx",
+      "kind": "ts",
+      "must": ["href=\"/forgot-password\"", "href=\"/privacy\"", "ลืมรหัสผ่าน"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Frontend framework is patched",
+      "path": "frontend/package.json",
+      "kind": "json",
+      "must": [
+        "\"next\": \"16.4.6\"",
+        "\"eslint-config-next\": \"16.4.6\"",
+        "\"elysia\": \"^1.4.32\"",
+        "\"file-type\": \"^21.3.4\"",
+        "\"overrides\""
+      ],
+      "must_regex": [],
+      "forbid_regex": ["\"next\": \"16\\.[01]\\.", "sharp"],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Server dependencies are pinned past the advisories",
+      "path": "server/package.json",
+      "kind": "json",
+      "must": [
+        "\"elysia\": \"^1.4.32\"",
+        "\"zod\": \"^4.6.7\"",
+        "\"file-type\": \"^21.3.1\"",
+        "\"openai\": \"^6.49.0\""
+      ],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Reset page keeps tokens out of history",
+      "path": "frontend/app/(auth)/reset-password/page.tsx",
+      "kind": "ts",
+      "must": [
+        "window.location.hash",
+        "replaceState",
+        "/auth/reset",
+        "password !== confirm"
+      ],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "RLS isolation is testable on demand",
+      "path": "server/scripts/verify-rls.ts",
+      "kind": "ts",
+      "must": [
+        "B cannot see any of A rows",
+        "B cannot fetch A row by id",
+        "B cannot update A row",
+        "B cannot delete A row",
+        "check_ip_rate_limit enforces the limit",
+        "looksLikeServiceRole",
+        "Refusing to run"
+      ],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Setup doc points at scripts that exist",
+      "path": "server/SUPABASE-SETUP.md",
+      "kind": "md",
+      "must": ["check:supabase", "check:rls", "check:health", "qa-rls-"],
+      "must_regex": [],
+      "forbid_regex": ["AppData\\\\Local\\\\Temp"],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Migration order documented",
+      "path": "server/migrations/README.md",
+      "kind": "md",
+      "must": [
+        "run in this order",
+        "2026-11-23_vector_search_tuning.sql",
+        "schema.sql",
+        "needs pgvector"
+      ],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Search has a text index",
+      "path": "server/migrations/2026-11-23_fts_index.sql",
+      "kind": "sql",
+      "must": [
+        "create index if not exists diary_entries_fts_idx",
+        "using gin (to_tsvector('english', content))"
+      ],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Performance register",
+      "path": ".qa/PERFORMANCE.md",
+      "kind": "md",
+      "must": ["844 KB", "P1", "Not measured", "Verification"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Query cache defaults",
+      "path": "frontend/src/utils/providers.tsx",
+      "kind": "ts",
+      "must": ["staleTime: 30_000", "refetchOnWindowFocus: false", "gcTime"],
+      "must_regex": [],
+      "forbid_regex": ["new QueryClient\\(\\)"],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Notes list is bounded",
+      "path": "server/src/modules/notes/note.ts",
+      "kind": "ts",
+      "must": ["Math.min(1000", ".range(offset, offset + limit - 1)"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Accessibility register",
+      "path": ".qa/ACCESSIBILITY.md",
+      "kind": "md",
+      "must": ["A1", "Contrast", "Not measured", "skip link"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Labels are associated",
+      "path": "frontend/app/(auth)/login/page.tsx",
+      "kind": "ts",
+      "must": ["htmlFor=\"login-email\"", "id=\"login-email\"", "htmlFor=\"login-password\""],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Skip link and focus ring",
+      "path": "frontend/app/globals.css",
+      "kind": "css",
+      "must": [".pa-skip-link", ":focus-visible", "outline: 2px solid var(--pa-inkblue)"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Testing register",
+      "path": ".qa/TESTING.md",
+      "kind": "md",
+      "must": ["43 pass", "17 pass", "Image invariants", "Not covered"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "CI runs the image invariants",
+      "path": ".github/workflows/ci.yml",
+      "kind": "yaml",
+      "must": ["Image invariants", "image-harness.ts --seeds 3"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Deployment register",
+      "path": ".qa/DEPLOYMENT.md",
+      "kind": "md",
+      "must": ["/health", "Rollback", "Observability", "Gaps"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Health endpoint exists",
+      "path": "server/src/index.ts",
+      "kind": "ts",
+      "must": ["\"/health\"", "uptimeSeconds", "missing"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Deep health and request id",
+      "path": "server/src/index.ts",
+      "kind": "ts",
+      "must": ["deep !== \"1\"", "reason", "attachRequestId", "onRequest"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Error reporting is centralised",
+      "path": "server/src/lib/report-error.ts",
+      "kind": "ts",
+      "must": ["ERROR_WEBHOOK_URL", "MAX_MESSAGE", "requestId"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Uptime workflow exists",
+      "path": ".github/workflows/uptime.yml",
+      "kind": "yaml",
+      "must": ["*/15 * * * *", "/health?deep=1", "\"ok\":true"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "README documents rollback",
+      "path": "README.md",
+      "kind": "md",
+      "must": ["Deploy and rollback", "promote the previous", "GET /health"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
     }
   ],
   "commands": [
@@ -63,6 +563,21 @@
     {
       "name": "server typecheck",
       "cmd": "bunx tsc --noEmit -p server",
+      "expect_exit": 0
+    },
+    {
+      "name": "frontend lint",
+      "cmd": "cd frontend && bun run lint",
+      "expect_exit": 0
+    },
+    {
+      "name": "frontend audit (critical only)",
+      "cmd": "cd frontend && bun audit --audit-level=critical",
+      "expect_exit": 0
+    },
+    {
+      "name": "server audit (critical only)",
+      "cmd": "cd server && bun audit --audit-level=critical",
       "expect_exit": 0
     },
     {
@@ -80,6 +595,56 @@
       "cmd": "python scripts/qa_pdf_count.py",
       "expect_exit": 0,
       "expect_stdout": "PDFS: 25"
+    },
+    {
+      "name": "gate mutation test",
+      "cmd": "python .qa/mutation_test.py",
+      "expect_exit": 0
+    },
+    {
+      "name": "palette json matches migration",
+      "cmd": "python design-notes/export_palette.py --check",
+      "expect_exit": 0
+    },
+    {
+      "name": "palette v3 sql matches pools json",
+      "cmd": "python design-notes/fill_migration_v3.py --check",
+      "expect_exit": 0
+    },
+    {
+      "name": "shape library matches formula",
+      "cmd": "python design-notes/build_shape_library.py --check",
+      "expect_exit": 0
+    },
+    {
+      "name": "render modules in sync",
+      "cmd": "python design-notes/emit_render_modules.py --check",
+      "expect_exit": 0
+    },
+    {
+      "name": "docs have no mojibake",
+      "cmd": "python design-notes/fix_mojibake.py --check",
+      "expect_exit": 0
+    },
+    {
+      "name": "source has no replacement characters",
+      "cmd": "python design-notes/check_thai_source.py --quiet",
+      "expect_exit": 0
+    },
+    {
+      "name": "image harness (solve, 5 seeds)",
+      "cmd": "cd server && bun run scripts/image-harness.ts --seeds 5 --mode solve",
+      "expect_exit": 0
+    },
+    {
+      "name": "visible area (mask, 2 seeds)",
+      "cmd": "cd server && bun run scripts/image-visible.ts --seeds 2",
+      "expect_exit": 0
+    },
+    {
+      "name": "mood v4 sql matches palette json",
+      "cmd": "python design-notes/fill_migration_v4.py --check",
+      "expect_exit": 0
     }
   ]
 }

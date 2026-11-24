@@ -1,10 +1,210 @@
 # Session Handoff
 
-Last updated: 14 November 2026
+Last updated: 24 November 2026
 
 This file is the continuity record for the RAG-Diary project. It states what is
 verified, what is still open, and which actions need a human because an agent
 cannot perform them.
+
+---
+
+## 0. Resume here (state captured before compaction, 14 Nov 2026)
+
+**Active task:** the image generator is mid-build. Phase 0-1 is done; the rest of
+the plan is below, in the order it blocks.
+
+| Phase | Next step | Why it comes here | Status |
+| --- | --- | --- | --- |
+| 4 | Composition: min-distance anchors (D2) | Dead zones and unbalanced layouts are still visible; T6/T8 not implemented | **done 23 Nov** - T6a 11.3%, T6b 9.2%, T7 0%, T8 24.0% |
+| 5 | 24 named groups + envelope fix | Colour separates 8 families but joy/anticipation/trust levels 1-2 differ by ΔE 4.8-8.2, below the 15 the plan requires | **done 23 Nov** - 24 named states, within-family ≥15, across-family ≥20 (L1 ≥15) |
+| 6 | Acceptance: pixel measurement (E3) over 50 seeds | The harness measures geometric area only; visible area after overlap is still unproven (T4) | **done 23 Nov** - mask measurement, worst 20 pp, documented limit |
+| 7 | `POST /notes/:id/image` | Needs 4-6 settled; also needs the cold-start and p95 numbers (PEER_REVIEW #1) | **done 23 Nov** - route + seed/mix tests; not yet run against a real database |
+
+**What is left:**
+
+- Run the database files on Supabase **in the order listed in
+  `server/migrations/README.md`**: `schema.sql` first, then the eleven migration
+  files, ending with `2026-11-23_vector_search_tuning.sql` (needs pgvector, so it
+  only runs there). Two of them are new since the last handoff:
+  `2026-11-23_ip_rate_limit.sql` and `2026-11-23_fts_index.sql`.
+- Then exercise the endpoint against a real entry. Until that happens the route is
+  wired but unproven.
+- PEER_REVIEW #16 (pale mixtures) and #17 (purple + green) still need a decision.
+- Cold start and p95 under concurrency are still unmeasured (#1).
+
+**Applied from the reference library (23 Nov):**
+
+| Source | Change |
+| --- | --- |
+| Supabase `row-level-security-performance.mdx` | policies now `to authenticated` + `(select auth.uid())`; verified on Postgres 17 |
+| Supabase same guide | API sends `.eq('user_id', user.id)` on list/update/delete |
+| `pgvector/README.md` | both search functions carry `set hnsw.ef_search = 100` |
+
+**Security pass (23 Nov) — see `.qa/SECURITY.md` for the register:**
+
+| # | Change | Contract for the next dev |
+| --- | --- | --- |
+| S1 | **Embedding is now opt-in.** `POST /notes` and `PATCH /notes/:id` accept `allowAi` (default false); without it no text is sent to Gemini and `embedding` stays null | The client must send `allowAi: hasAiConsent()`. `diaryForm.tsx` already does |
+| S1b | `POST /ai/index` backfills embeddings for entries written without consent, 10 per call, 6 calls/min | The consent provider calls it after accept and on load when consent exists |
+| S2 | Security headers + CSP in Report-Only | Switch to enforcing only after adding a nonce and clicking through every page |
+| S3 | Provider errors log the message, not the object | Never `console.error(error)` where the error may carry payloads |
+| S4 | `/export` 10/min and `/data` 5/min, export filters `user_id` | Keep new bulk routes rate-limited |
+
+Open security items: S5 (wildcard Azure image host), S6 (stored embeddings are
+invertible — never expose them; consent covers them), S7 (`/ai/summarize` trusts
+client-supplied notes; the payload is capped but the trust is not removed).
+
+**Web fundamentals pass (24 Nov) — one layer at a time:**
+
+| Layer | Result |
+| --- | --- |
+| 1. HTTP semantics | `Cache-Control: no-store` on every JSON and every error; `POST /notes` answers 201. Cookies were already httpOnly + Lax + Secure |
+| 2. Auth & sessions | Login/register had **no rate limit**: added `ip_rate_limits` + `check_ip_rate_limit` (hashed address, anon-granted), 10/min login, 5/min register, 30/min refresh. Auth errors are now generic, so they no longer reveal whether an account exists |
+| 3. Input & output | No XSS sink (no `dangerouslySetInnerHTML`, no `innerHTML`, no `eval`); the mood-card SVG escapes XML entities; no LIKE or raw SQL. Added the total-payload cap on `/ai/summarize` |
+| 4. Database | Added the missing GIN index for `to_tsvector` (verified with `EXPLAIN`), and `server/migrations/README.md` with the full run order (schema.sql + 11 files). Recorded the HNSW + RLS over-fetch limit |
+| 5. Performance | Query cache defaults added (`staleTime 30s`, no refetch on focus); `GET /notes` bounded to 1000 rows with `offset`; client JS 814 KB, fonts 816 KB across 37 files after removing one unused family. Register: `.qa/PERFORMANCE.md` |
+| 6. Accessibility | 10 unassociated labels fixed (9 `htmlFor` + 1 `aria-labelledby` group), global `:focus-visible` rule, skip link to `#main`, contrast computed for 12 tokens. Register: `.qa/ACCESSIBILITY.md` |
+| 7. Testing & CI | Image invariants added to the CI server job; `hashIp` exported and covered by 5 new tests (server 37, frontend 17). Register: `.qa/TESTING.md` |
+| 8. Deployment & observability | `GET /health` shallow + `?deep=1` (DB round-trip with a short reason code), `x-request-id` on every response, `reportError` JSON line plus optional `ERROR_WEBHOOK_URL`, scheduled `uptime.yml` every 15 min, rollback section in the README. Still open: metrics and a vendor tracker. Register: `.qa/DEPLOYMENT.md` |
+
+**Hardening pass (24 Nov) — after the eight layers, four gaps closed:**
+
+| # | Change | Contract for the next dev |
+| --- | --- | --- |
+| S12 | **Server dependencies are clean.** `elysia` 1.4.22 -> 1.4.32, `ai` 6.0.336, `zod` 4.6.7, `openai` 6.49.0, `@supabase/supabase-js` 2.119.2, `file-type` pinned as a direct dependency at 21.3.4 (an `overrides` entry alone did not apply, because elysia's peer range kept 21.3.0). `bun audit` -> no vulnerabilities; typecheck 0, 43 tests pass | Re-run `bun audit` in `server/` before every release; treat exit code 0 as the gate. Elysia 1.4.32 `onRequest` takes one handler argument - no `{ as: 'global' }` form |
+| S13 | **Password recovery exists.** `POST /auth/forgot` (3/min per IP) always answers `{ok:true}`, even when the provider fails, so it cannot be used to test whether an address has an account. `POST /auth/reset` (5/min) sets the password from the recovery session and returns 400 for a dead link, 503 `auth_unavailable` when the provider is unreachable | The recovery link carries its session in the URL fragment; `reset-password/page.tsx` reads it once and clears it with `replaceState`. Never move those tokens to a query string or a server log |
+| S14 | **No search-engine indexing.** `app/robots.ts` disallows `/`, `layout.tsx` metadata sets `index:false, follow:false, nocache:true` | Any new page inherits the layout setting; do not add a per-page `robots` override that re-enables indexing |
+| S15 | **Privacy page** at `/privacy` (Thai, server component, linked from login): what is stored, where, what leaves for Gemini and only after consent, what is never stored, and the user's rights | Keep it in step with the code: if a new provider or a new stored field appears, the page changes in the same commit |
+| S16 | **Last two unthrottled auth routes.** `/auth/me` 60/min and `/auth/logout` 30/min per IP | Every auth route now has an IP limit; a new one must add its own |
+
+**Frontend dependencies (24 Nov):** `next` 16.1.1 -> 16.4.6 closed four critical
+unauthenticated RCEs (including the Image Optimization API via AVIF and SVG), and
+`elysia` -> 1.4.32 matches the server. Audit went 99 advisories (4 critical) -> 15
+(0 critical), all of the residue being eslint/build tooling that never parses a
+request. `bun run lint` was broken by the newer `eslint-config-next` and now
+passes (two `set-state-in-effect` findings are deliberate hydration-safe reads,
+disabled inline with the reason; three `any`s were typed). Full split, the reason
+each override was and was not applied, and the verification run are in
+`.qa/SECURITY.md` §6.
+
+**Dependency regression guard (24 Nov).** The upgrade fixes one instance; CI now
+guards the class. `ci.yml` runs `bun run lint` and `bun audit --audit-level=critical`
+for the frontend and the audit for the server, and the same two audit commands are
+commands in `.qa/checklist.json`, so a local session catches it too. The gate was
+mutation-tested: `--audit-level=high` exits 1 on the 11 known dev-only high
+advisories, so a critical would fail the step as well.
+
+**RLS is now testable on demand (24 Nov).** `server/scripts/verify-rls.ts`
+(`bun run check:rls`) signs up two throwaway users, has A write one entry, and then
+tries to read, fetch by id, update and delete it as B — every attempt must return
+zero rows; it also proves both search RPCs do not cross accounts and that
+`check_ip_rate_limit` allows two calls then refuses. It refuses to run with a
+service-role key, because that key bypasses RLS and would make the test pass
+without proving anything. This is the evidence PEER_REVIEW #22 asks for; it has
+not been executed because this machine cannot reach the project, so #22 stays open
+until someone runs `bun run check:supabase && bun run check:rls` on a connected
+machine. `server/SUPABASE-SETUP.md` §6 now points at these commands instead of the
+old script in `%TEMP%`, which was not a rebuild path.
+
+**Build trap found 24 Nov (not a code bug):** `next/font/google` downloads Noto Sans
+Thai during `next build`. When a previous download left a partial entry in
+`.next/cache`, the build dies with `next/font/google queries have exactly one
+entry` and exit 1; the same source then builds cleanly after `rm -rf .next`
+(verified: failure, then exit 0 in 10.0 s).
+
+**Font self-hosting was measured and rejected (24 Nov).** The build dependency on
+Google was real, so the alternative was tried on paper and with real files:
+
+| Route | Result |
+|---|---|
+| `next/font/local` + files from Google's legacy-UA CSS | 34 files, **1.52 MB** (Google expands each variable font into 9 static weights for an old UA), and `next/font/local` has no `unicode-range`, so the thai and latin subsets of one family collide |
+| `@fontsource/*` + hand-written `@font-face` | one file per subset/weight, roughly today's 816 KB, but it replaces `next/font` entirely and loses its fallback-metric adjustment, so the hand-tuned typography would need re-verifying page by page |
+| keep `next/font/google` | 7 lines, 816 KB, works on Vercel and CI; the only failure mode seen is a corrupt local cache with a one-command fix |
+
+Decision: keep `next/font/google` and treat the cache failure as operational
+knowledge (delete `.next`, rebuild). A migration would add binary files and a
+hand-written font pipeline to fix a rare, self-healing build error.
+
+**Verified against the production build (24 Nov):** `bun run build` exit 0, 16
+static routes including `/privacy`, `/forgot-password`, `/reset-password`,
+`/robots.txt`; `next start` answers `/login` 200, `/privacy` 200,
+`/robots.txt` = `User-Agent: *` / `Disallow: /`, and `/login` carries
+`<meta name="robots" content="noindex, nofollow, nocache"/>`.
+
+**Two decisions still open** (both need a human, not a measurement):
+- PEER_REVIEW #16: a light mixture reads faint on cream paper. Darken the paper
+  per mixture, or accept a quieter picture?
+- PEER_REVIEW #17: fear purple next to disgust green reads as poisonous. Lower
+  one saturation when they co-occur, or move disgust's hue?
+
+**Superseded notes kept for history:** the earlier A/B/C list (render six moods,
+Bun smoke test) is finished; the renderer now lives in project code, so the
+"test renderer" caveat no longer applies.
+
+**Palette model as of 15 Nov (supersedes the six flat moods):** eight Plutchik
+groups x three intensity levels = 24 states, each with a pool of five colours,
+stored in `mood_states` (migration `2026-11-15_mood_states_v3.sql`). An entry
+records up to three states in `mood_mix` with weights, and the renderer blends
+them. Open: light mixtures read faint on cream paper (#16) and fear+disgust is a
+loud pair (#17).
+
+**Image generation, Phase 0-1 done (15 Nov):**
+
+| Item | Result |
+| --- | --- |
+| Library | `shape_families` 161 + `shape_grammars` 6 + `variants_per_pair` 5 = **4,830 forms**, derived by `current_shape_library` |
+| The old number | 4,025 was never 6x161x25 (that is 24,150); it was 966 pairs with 4-5 variants. IMAGE-METHOD.md §6 now carries the correction |
+| Renderer | `server/src/lib/image/{engine,render,palette,shapes,types}.ts`, strict TS, skia-canvas 4.0.0 |
+| Harness | `server/scripts/image-harness.ts`, 24 mixtures x N seeds, statsOnly |
+| Area mode | **`solve` chosen**: share error 0.0 pp, spread 0.0 pp. `scale` misses by 9.7 pp with 6.4 pp spread |
+| Largest form | 9.1% of the canvas (cap now bounds the painted copy, not the centre radius) |
+| Gate | PASS 70/70 |
+
+Next: Phase 4 composition (min-distance anchors), Phase 5 the 24 named groups
+and the envelope fix (ΔE 1->2 must reach 15), Phase 6 acceptance with pixel
+measurement.
+
+**Live demo (15 Nov):** `https://skia-month1.vercel.app/?key=<RENDER_TOKEN>` renders
+month one with the v3 palette. Protected by Vercel Authentication plus a token in
+`RENDER_TOKEN`; the key is in the deployment's env, not in this file. The month
+image takes ~3.9 s per new seed and 0.22 s from the edge cache. Source project:
+`%TEMP%\opencode\skia-month1` (not in this repo).
+
+The five queued tasks, for the record:
+
+| # | Task | Where | Status |
+| --- | --- | --- | --- |
+| 5 | Delete the Vercel test project `skia-vercel` | Vercel dashboard / `npx vercel project rm` | **done 14 Nov** - endpoint returns 404 |
+| 1 | Upgrade the Gap / Missing logic in AGENTS.md | `~/.config/opencode/AGENTS.md` §Evidence Discipline 4 | **done 14 Nov** - four-line form, Gap says why, Missing names who asks |
+| 2 | Migration for the palette and the plan columns | `..._mood_palette.sql`, `..._mood_palette_v2.sql`, `..._mood_states_v3.sql` | **done 14-15 Nov** - all three run twice on Postgres 17; v3 adds 8 groups x 3 levels with colour pools and `mood_mix` |
+| 3 | Move the peer-review register and update it | `.qa/PEER_REVIEW.md` | **done 14 Nov** - 15 concerns, 6 answered, 1 closed |
+| 4 | Run the QA gate | `python ~/.config/opencode/skills/qa-checklist/scripts/checklist.py --config .qa/checklist.json` | **done 14 Nov** - PASS 49/49, report `checklist_20261114-222208.md` |
+
+**Why task 5 came first:** `https://skia-vercel.vercel.app/api/render` was a public
+endpoint with no auth, and each call burned about 3 seconds of CPU. Deleted on
+14 Nov with `vercel project rm skia-vercel --confirm-name skia-vercel`; the URL
+now answers 404 and the project is gone from `vercel project ls`.
+
+**Agreed design for the image generator** (full detail in
+`design-notes/IMAGE-METHOD.md` §13):
+
+- Gemini suggests the mood, the user can override it.
+- Seed is `hash(id, mood, reroll)` (called D1b); pressing generate increments
+  `reroll`, so every press produces a new painting and old ones stay
+  reproducible.
+- The database stores the **plan** as `jsonb`, never a rendered image.
+  `pgvector` is for embeddings and is not used here.
+- Rendering happens on demand; the JPEG lives in the browser's IndexedDB.
+- Rate limit: reuse the existing limiter, 5 renders per minute per user.
+- Verified on Vercel: skia-canvas 4.0.0 (MIT) renders the scene in ~3.0 s warm,
+  3.9 s first hit, 29 MB installed, no Chromium needed.
+
+**Pending decision on the AGENTS.md wording:** the three-line closing form
+(`Claim / Missing / Class`) stays as it is; only the *substance* of Gap and
+Missing changes — Gap must say why it is a gap, Missing must name who would
+challenge it (client / successor / auditor) and what evidence answers them. No
+"peer review" label in that form; documents may still carry a peer-review
+section.
 
 ---
 
@@ -25,7 +225,27 @@ Commits: `rag-diary` `b009021`, `oranut-blueprint` (this session), `Microfish` `
 
 ---
 
-## 2. Actions only a human can take
+## 2. Image generation method (for the diary's mood images)
+
+`/ai/imagine` currently depends on an external image API that answers
+`image_unavailable`, and the fallback is an on-device SVG card. A second path has
+been built and verified outside this repo, and it needs no image API.
+
+**Specification: `design-notes/IMAGE-METHOD.md`** — read it before touching this
+area; it holds the pipeline, every parameter, the licensing position and the
+three porting options.
+
+Short version: count the diary entries per emotion, give each emotion an area
+share proportional to its day count, draw 10-20 forms from a 4,830-form library
+with one large field and the rest overlapping, then repaint the result with the
+Hertzmann painterly algorithm (SIGGRAPH 98, MIT reference implementation).
+
+Working renderer: `C:\Users\TEEREDCOM\Desktop\Work\à¸­à¸´à¸ªà¸£à¸°\code-video-lab\lemo-opuscar\films\diary-month2`
+(theme `shapes`, `?seed=N`). Verified: seeds 0, 4321 and 9999 give three
+different images. The recommended integration is to pre-render a library of
+images and serve them as static files, because it costs nothing at runtime.
+
+## 3. Actions only a human can take
 
 ### 2.1 Apply the per-route rate limit migration
 
@@ -78,7 +298,7 @@ against the plan, so no action is required unless the plan lapses.
 
 ---
 
-## 3. Open engineering work
+## 4. Open engineering work
 
 | Item | Why it is open | Next step |
 | --- | --- | --- |
@@ -90,7 +310,7 @@ against the plan, so no action is required unless the plan lapses.
 
 ---
 
-## 4. Rules that apply to this project
+## 5. Rules that apply to this project
 
 - Thai prose, English technical terms. Every Thai file is written through a
   Python script and read back to confirm there is no U+FFFD.

@@ -14,6 +14,7 @@
 RAG-Diary/
 ├── frontend/                    # Next.js 16 (App Router) — RAG-Diary UI            [git-tracked]
 ├── server/                      # ElysiaJS (Bun) — RAG-Diary backend + src/lib/schema.sql  [git-tracked]
+│   └── src/lib/image/           #   mood painting: engine, render, palette, shapes (skia-canvas)
 ├── content-agent/               # Content Agent: Python core + API + UI (in design)  [not tracked]
 ├── docs/                        # BA/SA documentation set (D-00..D-24)               [not tracked]
 │   ├── README.md                #   entry point: folder map + index of all 25 docs
@@ -25,11 +26,20 @@ RAG-Diary/
 │   ├── 04-design/               #   UI-WIREFRAMES, API-CONTRACT, ADR
 │   ├── 05-quality/              #   NFR-SPEC, RISK-REGISTER, TEST-PLAN, UAT
 │   └── 06-delivery/             #   ROADMAP, CHANGE-REQUEST-LOG, GLOSSARY
+├── design-notes/                # Engineering specs that are not part of the BA/SA set
+│   ├── IMAGE-METHOD.md          #   diary-to-painting pipeline: emotions, forms, painterly pass
+│   ├── EMOTION-PALETTE-RESEARCH.md  # why the palette is what it is (sources + limits)
+│   ├── palette_v3_pools.json    #   24 states x 5 colours (generated from the migration)
+│   └── shape_library.json       #   161 families + 6 grammars + render_config
+├── .qa/                         # Quality gate: checklist, benchmark, peer-review register
+│   ├── checklist.json           #   the gate config
+│   └── PEER_REVIEW.md           #   open concerns register (every project keeps one here)
 ├── portfolio/                   # moved out: own repo ../ba-portfolio (Vercel)  [external]
 ├── output/                      # Generated artifacts                                 [generated]
 │   ├── pdf/                     #   25 PDF exports (D-00..D-24)
 │   ├── presentation/            #   project deck (PPTX + HTML + build sources + README)
-│   └── clip/                    #   30s project clip (MP4)
+│   ├── clip/                    #   30s project clip (MP4)
+│   └── mood-palette-check/      #   contact sheet: 6 moods x 3 seeds (QA evidence)
 ├── interview-prep/              # Private interview prep (deck + handbook)          [git-ignored]
 ├── graphify-out/                # Generated analysis artifacts                      [git-ignored]
 ├── ARCHITECTURE.md              # RAG-Diary architecture + data flow + API routes   [project doc]
@@ -53,7 +63,7 @@ RAG-Diary/
 └── SESSION_HANDOFF.md           # Continuity: verified state, open work, human-only actions
 ```
 
-Note on git tracking: currently only `frontend/` (48 files), `server/` (19 files) and `.gitignore` are tracked. `docs/`, `content-agent/`, `output/` and the root `*.md` docs are not tracked yet.
+Note on git tracking: currently only `frontend/` (75 files), `server/` (39 files) and `.gitignore` are tracked. `docs/`, `content-agent/`, `output/` and the root `*.md` docs are not tracked yet. Counted 23 Nov 2026 with `git ls-files`.
 
 ---
 
@@ -128,6 +138,15 @@ Data Sources (News, Market, Portfolio)
 | `docs/README.md` | Entry point for the BA/SA doc set | Start here for documentation work |
 | `docs/DOCUMENT-PLAN.md` | Register + process + locked decisions + decision log | Before editing any doc |
 | `SESSION_HANDOFF.md` | Verified state, open work, actions only a human can take | Resuming after a break |
+| `design-notes/IMAGE-METHOD.md` | Diary-to-painting pipeline: emotions, 4,830-form library, Hertzmann pass, licensing, porting options | Building or changing the mood-image generator |
+| `.qa/PEER_REVIEW.md` | Register of concerns a reviewer would raise, with status | Before declaring the image work ready |
+| `.qa/SECURITY.md` | Where user text can leave the app, controls, findings, residual risk | Before any change to auth, AI calls or export |
+| `.qa/PERFORMANCE.md` | Measured bundle, cache defaults, payload bounds, and what is still unmeasured | Before changing data fetching or adding a heavy dependency |
+| `.qa/ACCESSIBILITY.md` | Labels, focus, skip link, contrast table, and what still needs a browser | Before changing forms, dialogs or colour tokens |
+| `.qa/TESTING.md` | What runs, what each suite protects, CI shape, and the four gaps | Before adding a test or changing CI |
+| `.qa/DEPLOYMENT.md` | What deploys where, env vars, `/health`, rollback, observability gaps | Before a deploy or a rollback |
+| `server/migrations/README.md` | The order to run `schema.sql` and the eleven migrations | Bringing up or repairing a database |
+| `design-notes/EMOTION-PALETTE-RESEARCH.md` | Emotion taxonomies, colour and shape evidence, and the palette derived from it | Changing a mood colour or shape family |
 | `output/presentation/README.md` | Project deck kit (PPTX/HTML + build) | Updating the slides |
 | `ARCHITECTURE.md` | RAG-Diary architecture + data flow | Understanding the app |
 | `IMPLEMENTATION_SUMMARY.md` | Summary of implemented features | Seeing what is done |

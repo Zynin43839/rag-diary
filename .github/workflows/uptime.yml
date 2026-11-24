@@ -1,0 +1,36 @@
+# Uptime monitor.
+#
+# GitHub runs this on a schedule and emails the repository owner when a scheduled
+# workflow fails, which is the cheapest monitor that needs no vendor account.
+#
+# Set a repository variable HEALTH_URL to override the default. The probe uses
+# ?deep=1 so a database outage is caught, not just a dead process.
+
+name: Uptime
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe /health
+        env:
+          HEALTH_URL: ${{ vars.HEALTH_URL || 'https://rag-diary-api.vercel.app/health?deep=1' }}
+        run: |
+          set -euo pipefail
+          code=$(curl -sS -o body.json -w "%{http_code}" --max-time 20 "$HEALTH_URL" || echo "000")
+          echo "status: $code"
+          cat body.json || true
+          echo
+          if [ "$code" != "200" ]; then
+            echo "::error::health endpoint returned $code"
+            exit 1
+          fi
+          if ! grep -q '"ok":true' body.json; then
+            echo "::error::health endpoint reported ok:false"
+            exit 1
+          fi

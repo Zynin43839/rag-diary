@@ -1,0 +1,141 @@
+# Security register — RAG-Diary
+
+Scope: the diary API and the web app. The product holds personal writing, so the
+question is not "is it secure" but "where can a user's text escape, and what
+stops it".
+
+Verified 23–24 November 2026 by reading the code and running the type checks; every
+claim names the file it came from. Re-check before quoting.
+
+---
+
+## 1. Where a user's text can go
+
+| # | Path | Leaves the machine? | Gate |
+|---|---|---|---|
+| 1 | `diary_entries.content` in Supabase | No (stored) | RLS, per-user |
+| 2 | Gemini `embedContent` on save | **Yes** | `allowAi` flag (was unconditional — see S1) |
+| 3 | Gemini chat (`/chat`) | Yes | consent dialog in the client |
+| 4 | Gemini summarize (`/ai/summarize`) | Yes | consent dialog in the client |
+| 5 | Embedding vector stored in the DB | No | RLS; never returned by the API |
+| 6 | `GET /export` to the owner | No (own data) | auth + RLS + rate limit |
+| 7 | Server logs | Should never | message-only logging (S3) |
+| 8 | Browser `localStorage` | No | only flags: consent, sidebar state |
+
+**The server never holds a service-role key.** `server/.env` has
+`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`; every
+query runs through `userClient(token)`, so RLS is always enforced and a bug in a
+route cannot read another user's rows.
+
+---
+
+## 2. Findings
+
+| # | Severity | Finding | Evidence | Status |
+|---|---|---|---|---|
+| **S1** | **Blocking** | Every save sent the full entry text to Gemini for an embedding, with no consent check. Consent lived only in `localStorage` and was read by three AI components, not by the save path. | `note.ts` `embedOrNull(content)` called on POST and PATCH | **Fixed 23 Nov**: `allowAi` flag, default false; embeddings are opt-in; `/ai/index` backfills after consent |
+| **S2** | Major | No security headers. No CSP, no `nosniff`, no frame protection, no referrer policy. | `frontend/next.config.ts` had only rewrites | **Fixed 23 Nov**: headers added; CSP is Report-Only until a nonce is added |
+| **S3** | Major | Provider errors were logged as objects (`console.error(error)`), which can carry request payloads — in this app that payload is diary text. | `rag.ts` catch block | **Fixed 23 Nov**: logs `message` only, capped at 160 chars |
+| **S4** | Minor | `GET /export` and `DELETE /data` had no rate limit; export also relied on RLS alone. | `data.ts` | **Fixed 23 Nov**: 10/min and 5/min per user; export filters `user_id` |
+| **S5** | Minor | `images.remotePatterns` allows `**.blob.core.windows.net` — any Azure blob host. | `next.config.ts` | Open: confirm whether any image comes from Azure; if not, remove the pattern |
+| **S6** | Major | Embeddings are stored in the database. They are not anonymous: inversion attacks can recover substantial text from a vector. | `diary_entries.embedding` | Open: documented; the vector is never returned by the API, and consent now covers it. Mitigation if it matters: do not store a vector for entries the user never opted in for (already true after S1) |
+| **S7** | Minor | `/ai/summarize` trusts `body.notes`, so a caller can send arbitrary text to the provider under the app's quota. Not a leak of other users' data, but an abuse vector. | `ai.ts` summarize | **Partly fixed 23 Nov**: total payload capped at 120,000 characters (413 `payload_too_large`); it still trusts client-supplied notes — reading the rows server-side is the remaining fix |
+| **S11** | Major | `/ai/summarize` accepted 200 notes x 20,000 characters = up to 4 MB per request, all forwarded to the provider. | `ai.ts` summarize schema | **Fixed 23 Nov**: total-length cap before the provider call; 413 with `code: payload_too_large` |
+| **S8** | Major | Private JSON responses carried no `Cache-Control`, so a browser or intermediary could store diary rows. | `index.ts`, `error.ts` | **Fixed 23 Nov**: global `no-store` on JSON and on every error; the image route keeps its own private cache |
+| **S9** | **Blocking** | `/auth/login` and `/auth/register` had **no rate limit at all** — unlimited password guessing, and the user-keyed limiter cannot help before sign-in. | `auth.ts` | **Fixed 23 Nov**: `ip_rate_limits` table + `check_ip_rate_limit` (hashed address, anon-granted), 10/min login, 5/min register, 30/min refresh; verified on Postgres 17 (2 allowed, 3rd refused) |
+| **S10** | Minor | Login and register returned the provider's message, which distinguishes a wrong password from a missing account. | `auth.ts` | **Fixed 23 Nov**: generic "Invalid email or password" and a generic registration failure |
+| **S12** | **Blocking** | Two runtime dependencies carried known high-severity advisories: `elysia <1.4.26` (ReDoS on string URL formats, GHSA-f45g-68q3-5w8x — reachable from any request) and `ws 8.0.0–8.20.1` (memory-exhaustion DoS, GHSA-96hv-2xvq-fx4p — pulled in by `openai` and `@supabase/supabase-js`). | `bun audit` | **Fixed 24 Nov**: elysia 1.4.32, ai 6.0.336, zod 4.6.7, openai 6.49.0, supabase-js 2.119.2, `file-type` pinned direct at 21.3.4; `bun audit` → no vulnerabilities; typecheck 0, 43 tests pass |
+| **S13** | Major | No password recovery at all: a user who forgot the password lost every entry permanently, and there was no non-enumerating path to ask for help. | `auth.ts` had login/register/refresh only | **Fixed 24 Nov**: `POST /auth/forgot` (3/min per IP, always `{ok:true}` even when the provider fails) and `POST /auth/reset` (5/min, 400 on a dead link, 503 `auth_unavailable` when the provider is unreachable); recovery session arrives in the URL fragment and the page clears it with `replaceState` |
+| **S14** | Major | Nothing told search engines to stay out. A deployed instance could be crawled, and a personal diary would appear in results. | `frontend/app` | **Fixed 24 Nov**: `app/robots.ts` disallows everything, `layout.tsx` metadata sets `index:false, follow:false, nocache:true`, privacy page repeats it |
+| **S15** | Minor | `/auth/me` and `/auth/logout` were the only routes without a rate limit; `/me` calls `supabase.auth.getUser()` on every request. | `auth.ts` | **Fixed 24 Nov**: 60/min and 30/min per IP |
+
+## 3. Controls that already hold
+
+| Control | Where |
+|---|---|
+| RLS on every table (6 created in migrations + `diary_entries` in `schema.sql`) | migrations, `schema.sql` |
+| Policies scoped `to authenticated` with `(select auth.uid())` | `2026-11-23_rls_performance.sql` |
+| Every query sends `.eq('user_id', user.id)` | `note.ts`, `data.ts` |
+| Embedding and `user_id` never leave the API | `PUBLIC_COLUMNS`, `EXPORT_COLUMNS` |
+| 500s return "Internal server error"; details stay in the log | `error.ts` |
+| Origin check on non-GET requests | `index.ts` `onBeforeHandle` |
+| Per-user, per-route rate limits | `rate-limit.ts` |
+| API key sent as `x-goog-api-key` header, never in the URL | `rag.ts` |
+| Session in an httpOnly cookie, proxied through the Next.js origin | `auth.ts`, `next.config.ts` |
+| Delete-all scoped to the caller | `data.ts` |
+| Every auth route rate limited per IP (login 10, register 5, refresh 30, forgot 3, reset 5, me 60, logout 30 per minute) | `auth.ts`, `rate-limit.ts` |
+| Two-user isolation proven on demand (`bun run check:rls`) | `server/scripts/verify-rls.ts` |
+| Password recovery never reveals whether an address exists | `auth.ts` `/forgot` |
+| No search-engine indexing (`robots.txt` + meta robots) | `app/robots.ts`, `app/layout.tsx` |
+| Runtime dependency audit clean | `bun audit` (server) |
+
+## 4. Residual risk
+
+1. **The provider sees plaintext.** Consent covers this, but it is the user's
+   decision, not a technical control.
+2. **A database breach still exposes entries and vectors.** RLS protects the API
+   path, not the storage layer.
+3. **Client consent is not cryptographically bound** to the request: a modified
+   client can send `allowAi: true`. That is acceptable — the user is the data
+   owner — but it means the server cannot audit consent.
+4. **The image endpoint renders mood data only**, no entry text; its exposure is
+   CPU, not content.
+
+## 5. Verification log
+
+| Date | Check | Result |
+|---|---|---|
+| 2026-11-23 | tables vs RLS | 6/6 migration tables + `diary_entries` |
+| 2026-11-23 | service-role key in server env | none |
+| 2026-11-23 | client storage | flags only, no content |
+| 2026-11-23 | outbound AI calls | 3, all after explicit consent except S1 |
+| 2026-11-23 | type checks | server 0, frontend 0 |
+| 2026-11-23 | private JSON responses uncacheable | `Cache-Control: no-store` seen on `/`; added to errors too |
+| 2026-11-23 | login/register rate limit | migration ran twice on Postgres 17; limit 2 allowed 2 calls, refused the third |
+| 2026-11-23 | auth error text | generic on login and register |
+| 2026-11-24 | server dependency audit | `bun audit` → no vulnerabilities (was 2 high, 3 moderate, 1 low) |
+| 2026-11-24 | forgot/reset behaviour | `/auth/forgot` → 200 `{"ok":true}`; `/auth/reset` with fake tokens → 400; provider unreachable → 503 `auth_unavailable`, never a 500 |
+| 2026-11-24 | `/auth/me` without a session | 401 |
+| 2026-11-24 | robots + metadata | `disallow: "/"` and `index:false` present; `fix_mojibake.py --check` PASS on all three new pages |
+| 2026-11-24 | frontend dependency audit | 99 -> 15 advisories; critical 4 -> 0, low 5 -> 0; residue is dev/build tooling only — see §6 |
+
+## 6. Frontend dependency audit (2026-11-24) — critical closed, dev residue open
+
+`bun audit` in `frontend/` first reported 99 advisories (4 critical, 52 high,
+38 moderate, 5 low). After the upgrade it reports 15 (11 high, 4 moderate, 0
+critical, 0 low). What changed:
+
+| Step | Result |
+|---|---|
+| `next` 16.1.1 -> 16.4.6, `eslint-config-next` likewise | the four critical Next.js RCEs are gone |
+| `elysia` 1.4.22 -> 1.4.32 | ReDoS advisory gone; version now matches the server |
+| `file-type` added as a direct dev dependency at 21.3.4 | two ASF/ZIP DoS advisories gone |
+| `bun update` (in-range) | `nanoid`, `postcss`, `ajv`, `js-yaml` advisories gone |
+| `overrides` for six same-major patch bumps (`@babel/core` 7.29.13, `@humanfs/node` 0.16.8, `baseline-browser-mapping` 2.11.39, `browserslist` 4.29.6, `flatted` 3.4.4, `source-map-js` 1.2.4) | eight more advisories gone |
+
+**Residual (15 advisories, all dev/build tooling, none reachable from a request):**
+
+| Package | Chain | Why it is not overridden |
+|---|---|---|
+| `brace-expansion` <1.1.17 | `eslint`, `typescript-eslint` | the patched release for the v1 line exists, but a global override also hits the v2/v4 copies that newer `minimatch` uses, which would break lint |
+| `minimatch` <3.1.3 | `eslint`, `typescript-eslint` | same package is used at v3, v9 and v10 across the tree; one override cannot satisfy all |
+| `picomatch` <2.3.2 | `typescript-eslint` -> `tinyglobby` -> `fdir` | `fdir` expects the v3/v4 API |
+| `zod` <4.6.6 | `eslint-plugin-react-hooks` | accepts `^3.25 || ^4`, but its `zod-validation-error` pair is resolved separately; a wrong pairing breaks lint silently |
+
+Every one of these runs on repository content at build or lint time. None parses
+a request body, a URL or a user file in production. The honest position: they
+are a supply-chain risk (a hostile config or a compromised dependency), not a
+remote attack surface, and the fix belongs upstream rather than in a permanent
+override block that would silently break the toolchain.
+
+**Verification after the upgrade (all re-run, 24 Nov):** `bun run lint` exit 0
+(1 pre-existing `<img>` warning), `tsc --noEmit` 0, frontend unit 17 pass, server
+unit 43 pass, `bun run build` exit 0 with 16 static routes, Playwright 5/5, and a
+click-through of all 14 routes with no page error.
+
+**Trap recorded while verifying:** an orphaned `next start` child process kept
+port 3010 and served chunk names from a `.next` directory that had been deleted
+and rebuilt, so every static asset returned 500 and the page never hydrated. The
+locale-toggle e2e test failed 3/3 for that reason, not because of the upgrade.
+Kill the port holder before re-running a build, or the failure looks like a code
+regression.

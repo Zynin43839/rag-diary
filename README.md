@@ -99,8 +99,9 @@ Body: { query: string }
 # Install dependencies
 bun install
 
-# Configure environment (create server/.env)
-#   DATABASE_URL / SUPABASE_*  ·  OPENAI_API_KEY
+# Configure environment (create server/.env — see server/.env.example)
+#   SUPABASE_URL / SUPABASE_ANON_KEY  ·  GEMINI_API_KEY
+#   SUPABASE_DB_URL (only for migrations) · FRONTEND_ORIGIN (CORS)
 
 # Run backend
 cd server && bun run dev
@@ -108,6 +109,25 @@ cd server && bun run dev
 # Run frontend
 cd frontend && bun run dev
 ```
+
+---
+
+## Deploy and rollback
+
+Both parts deploy to Vercel: `frontend/` as a Next.js project, `server/` on the
+Bun runtime (`server/vercel.json`). The browser only talks to the frontend origin;
+`/api/*` is rewritten to the API, so the session cookie stays first-party.
+
+**Health:** `GET /health` returns `{ ok, uptimeSeconds, missing }`. Add `?deep=1`
+for a database round-trip. The scheduled `Uptime` workflow probes the deep form
+every 15 minutes and fails loudly if it stops answering.
+
+**Rollback:** in the Vercel project, open Deployments and promote the previous
+one. That is safe here because migrations are additive and idempotent, and no
+rendered image is stored server-side, so there is no data to reconcile.
+
+Full detail, including the environment list and the observability gaps:
+`.qa/DEPLOYMENT.md`.
 
 ---
 

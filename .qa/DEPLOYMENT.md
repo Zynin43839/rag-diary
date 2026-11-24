@@ -1,0 +1,115 @@
+# Deployment and observability register — RAG-Diary
+
+Written 24 November 2026. Deployment targets are read from the repo's own config;
+the live hosts were **not** contacted during this pass, so treat the URLs as
+"what the config points at", not as verified uptime.
+
+---
+
+## 1. What deploys where
+
+| Part | Host | Config in repo |
+| --- | --- | --- |
+| Frontend (Next.js 16) | Vercel | `frontend/next.config.ts`; `/api/*` is rewritten to the API host |
+| API (Elysia on Bun) | Vercel, Bun runtime | `server/vercel.json` (`bunVersion: "1.x"`) |
+| Database | Supabase (Postgres + pgvector) | `server/src/lib/schema.sql` + `server/migrations/` |
+
+The browser only talks to the Next.js origin; the API is reached through the
+rewrite, which keeps the session cookie first-party.
+
+## 2. Environment
+
+Required in every environment (names only, never values):
+
+| Variable | Purpose |
+| --- | --- |
+| `SUPABASE_URL` | project URL |
+| `SUPABASE_ANON_KEY` | public key; RLS stays enforced |
+| `GEMINI_API_KEY` | embeddings, chat, summaries, images |
+
+Required on the host only:
+
+| Variable | Purpose |
+| --- | --- |
+| `FRONTEND_ORIGIN` | CORS allow-list; locally the code falls back to `http://localhost:3000` |
+| `SUPABASE_DB_URL` | only for `bun run apply:schema`; never needed at runtime |
+
+Optional:
+
+| Variable | Purpose |
+| --- | --- |
+| `ERROR_WEBHOOK_URL` | receives the JSON error report; without it, errors go to the log only |
+
+`.env.example` documents all of them. A missing variable is reported once at boot
+by `server/src/lib/env-check.ts`, by name only.
+
+## 3. Health
+
+`GET /health` answers without touching the database:
+
+```json
+{ "ok": true, "uptimeSeconds": 4, "missing": [] }
+```
+
+`GET /health?deep=1` adds one database round-trip:
+
+```json
+{ "ok": false, "uptimeSeconds": 6, "missing": [],
+  "database": { "ok": false, "ms": 43, "reason": "unreachable" } }
+```
+
+- `ok` is false when a required variable is missing or the deep probe fails, so a
+  monitor can separate "up but misconfigured" from "down".
+- `reason` is a short code (`unreachable`, `missing_table`, `unauthorized`,
+  `query_failed`), never the provider's message.
+- The response carries no secret and is `Cache-Control: no-store`.
+- On this machine the deep probe reports `unreachable`: the working copy cannot
+  reach the Supabase host. That is the probe working, not a bug.
+
+## 4. Rollback
+
+Vercel keeps every deployment, so the rollback path is "promote the previous
+deployment" in the project's Deployments tab. Two things make it safe here:
+
+- Migrations are additive and idempotent, so an older app can run against the
+  newer schema. `2026-11-23_vector_search_tuning.sql` is the only file that
+  requires an extension, and it only adds a function setting.
+- No rendered image is stored server-side, so a rollback has no data to reconcile.
+
+## 5. Observability
+
+| Capability | Status |
+| --- | --- |
+| Request logs | Vercel function logs (console output) |
+| Request ids | **Yes**: every response carries `x-request-id`, and the 500 body repeats it for the user |
+| Structured logging | Errors are one JSON line (`code`, `message` ≤200 chars, `requestId`, `route`, `at`) |
+| Error tracking | **Pluggable**: `reportError` posts the same JSON to `ERROR_WEBHOOK_URL` when set; the log is the fallback |
+| Metrics (latency, error rate) | **None** |
+| Alerting | **Yes**: `.github/workflows/uptime.yml` probes `/health?deep=1` every 15 minutes and fails the run |
+| Health endpoint | Shallow and deep (`?deep=1`) |
+| Log hygiene | Errors never carry payloads (see `.qa/SECURITY.md` S3) |
+
+## 6. Gaps
+
+| # | Gap | Why it matters | Status |
+| --- | --- | --- | --- |
+| **D1** | Error tracking | A 500 in production is only visible to whoever reads the logs | **Addressed**: `reportError` writes one JSON line and forwards it to `ERROR_WEBHOOK_URL` when set. Pointing it at Sentry still needs an account and a DSN |
+| **D2** | No request id | Cannot follow one request across log lines | **Done**: `x-request-id` on every response; the 500 body repeats it |
+| **D3** | `/health` is shallow | Says nothing about the database | **Done**: `?deep=1` runs a HEAD count and returns `{ ok, ms, reason }` |
+| **D4** | No uptime monitor | Nobody is told when the host is down | **Done**: scheduled workflow every 15 minutes, fails on non-200 or `ok:false`. Set `HEALTH_URL` as a repo variable to point it elsewhere |
+| **D5** | Rollback undocumented in the repo | The next person may redeploy instead of promoting | **Done**: README section "Deploy and rollback", detail here |
+
+**Still open after D1-D5:** metrics (latency and error rate per route) and a
+vendor error tracker. Neither blocks a deploy; both need a decision about cost.
+
+## 7. Verification
+
+| Date | Check | Result |
+| --- | --- | --- |
+| 2026-11-24 | `bun run build` (frontend) | success, 39 s, 12 static routes |
+| 2026-11-24 | `GET /health` on the local server | `200 {"ok":true,"uptimeSeconds":6,"missing":[]}` |
+| 2026-11-24 | `GET /health?deep=1` | `{"ok":false,...,"database":{"ok":false,"ms":43,"reason":"unreachable"}}` — correct: this machine cannot reach Supabase |
+| 2026-11-24 | `x-request-id` on a 401 | present (`eb373ae2-...`) |
+| 2026-11-24 | missing-variable behaviour | `ok:false` with the missing name when a required variable is unset |
+| 2026-11-24 | `ci.yml` parses | 3 jobs, 7 / 6 / 5 steps |
+| 2026-11-24 | `uptime.yml` parses | 1 job, 1 step, cron `*/15 * * * *` |
