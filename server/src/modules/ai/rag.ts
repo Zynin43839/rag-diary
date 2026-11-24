@@ -74,7 +74,9 @@ export async function findSimilarEntries(
         if (error) throw new Error(error.message);
         return (data ?? []) as MatchDiaryRow[];
     } catch (error) {
-        console.error('Error finding similar entries:', error);
+        // Log the message only: dumping the object can carry provider payloads,
+        // which in this app contain diary text.
+        console.error('Error finding similar entries:', (error as Error).message?.slice(0, 160));
         throw error;
     }
 }

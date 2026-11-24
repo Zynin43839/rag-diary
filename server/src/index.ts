@@ -1,11 +1,15 @@
-import { Elysia } from 'elysia';
+import { Elysia, t } from 'elysia';
 import { cors } from '@elysiajs/cors';
 import { noteRoutes } from './modules/notes/note';
 import { aiRoutes } from './modules/ai/ai';
 import { authRoutes } from './modules/user/auth';
 import { dataRoutes } from './modules/data/data';
+import { imageRoutes } from './modules/image/image';
 import { errorHandler } from './lib/error';
 import { isOriginAllowed, SAFE_METHODS } from './lib/origin';
+import { missingEnv, reportEnv } from './lib/env-check';
+import { attachRequestId } from './lib/request-id';
+import { supabase } from './lib/db';
 
 /**
  * Allowed browser origins. Set FRONTEND_ORIGIN to a comma-separated list in
@@ -17,7 +21,14 @@ const allowedOrigins = (process.env.FRONTEND_ORIGIN ?? 'http://localhost:3000')
     .map((origin) => origin.trim())
     .filter(Boolean);
 
+// Say what is missing once, at boot, instead of on the first user request.
+reportEnv();
+
 const app = new Elysia()
+    // Earliest hook: give every request an id before anything can log about it.
+    .onRequest(({ request, set }) => {
+        attachRequestId(request, set as { headers: Record<string, string> });
+    })
     .use(cors({
         origin: allowedOrigins,
         credentials: true,
@@ -25,6 +36,17 @@ const app = new Elysia()
         allowedHeaders: ['Content-Type', 'Authorization']
     }))
     .use(errorHandler)
+    /**
+     * Every JSON response carries personal data (diary rows, export, search
+     * results), so it must not be stored by the browser or a shared proxy.
+     * The image route answers with its own Response and sets a private cache
+     * header itself, so it is unaffected.
+     */
+    .onAfterHandle({ as: 'global' }, ({ set }) => {
+        if (!set.headers['cache-control']) {
+            set.headers['cache-control'] = 'no-store';
+        }
+    })
     .onBeforeHandle({ as: 'global' }, ({ request, headers, set }) => {
         if (SAFE_METHODS.has(request.method)) return;
 
@@ -37,7 +59,56 @@ const app = new Elysia()
     .use(noteRoutes)
     .use(dataRoutes)
     .use(aiRoutes)
-    .get("/", () => "Elysia Server is Running! 🦊");
+    .use(imageRoutes)
+    .get("/", () => "Elysia Server is Running!")
+    /**
+     * Liveness and configuration, with no secrets.
+     *
+     * `?deep=1` adds a database round-trip so a monitor can tell "the process is
+     * up" from "the process can reach its data". The probe is a HEAD count on a
+     * table every signed-in user may read; RLS returns zero rows, which is all
+     * this needs â€” it is measuring reachability, not data.
+     */
+    .get(
+        "/health",
+        async ({ query }) => {
+            const missing = missingEnv();
+            const base = {
+                ok: missing.length === 0,
+                uptimeSeconds: Math.round(process.uptime()),
+                missing,
+            };
+            if (query.deep !== "1") return base;
+
+            const started = Date.now();
+            let database: { ok: boolean; ms: number; reason?: string } = { ok: false, ms: 0 };
+            try {
+                const { error } = await supabase
+                    .from("diary_entries")
+                    .select("id", { head: true, count: "exact" })
+                    .limit(1);
+                if (!error) {
+                    database = { ok: true, ms: Date.now() - started };
+                } else {
+                    // A short code, never the provider's message: enough to triage.
+                    const m = (error.message ?? "").toLowerCase();
+                    const reason =
+                        m.includes("unable to connect") || m.includes("fetch failed")
+                            ? "unreachable"
+                            : m.includes("does not exist")
+                              ? "missing_table"
+                              : m.includes("jwt") || m.includes("apikey") || m.includes("permission")
+                                ? "unauthorized"
+                                : "query_failed";
+                    database = { ok: false, ms: Date.now() - started, reason };
+                }
+            } catch {
+                database = { ok: false, ms: Date.now() - started, reason: "unreachable" };
+            }
+            return { ...base, ok: base.ok && database.ok, database };
+        },
+        { query: t.Object({ deep: t.Optional(t.String({ maxLength: 1 })) }) }
+    );
 
 /**
  * Vercel Functions manage the server lifecycle: the app is exported and never
@@ -45,7 +116,7 @@ const app = new Elysia()
  */
 if (!process.env.VERCEL) {
     app.listen(3001);
-    console.log(`🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`);
+    console.log(`Ã°Å¸Â¦Å  Elysia is running at ${app.server?.hostname}:${app.server?.port}`);
     console.log(`CORS origins: ${allowedOrigins.join(', ')}`);
 }
 

@@ -2,7 +2,7 @@ import { Elysia, t } from 'elysia';
 import OpenAI from 'openai';
 import { streamText } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
-import { findSimilarEntries, formatContext } from './rag';
+import { findSimilarEntries, formatContext, generateEmbedding } from './rag';
 import { authGuard } from '../../lib/auth';
 import { imageFailure } from '../../lib/ai-errors';
 import { enforceRateLimit } from '../../lib/rate-limit';
@@ -23,6 +23,42 @@ function geminiClient() {
 
 export const aiRoutes = new Elysia()
     .use(authGuard)
+
+    /**
+     * Backfill embeddings after the user opts in.
+     *
+     * Entries written without consent carry no vector (see note.ts), so semantic
+     * search cannot see them. This route fills them in, a small batch at a time,
+     * and only ever touches the caller's own rows.
+     */
+    .post("/ai/index", async ({ db, user }) => {
+        await enforceRateLimit(db, user.id, 6, 60, 'ai.index');
+        const BATCH = 10;
+        const { data, error } = await db
+            .from('diary_entries')
+            .select('id, content')
+            .eq('user_id', user.id)
+            .is('embedding', null)
+            .limit(BATCH);
+        if (error) throw new Error(error.message);
+
+        let indexed = 0;
+        for (const row of data ?? []) {
+            try {
+                const vec = await generateEmbedding(row.content);
+                const { error: upErr } = await db
+                    .from('diary_entries')
+                    .update({ embedding: vec })
+                    .eq('id', row.id)
+                    .eq('user_id', user.id);
+                if (!upErr) indexed++;
+            } catch (err) {
+                console.warn('[ai.index] skipped one row:', (err as Error).message?.slice(0, 120));
+            }
+        }
+        const fetched = data?.length ?? 0;
+        return { indexed, remaining: Math.max(0, fetched - indexed) };
+    })
 
     .post("/search/semantic", async ({ db, user, body }) => {
         await enforceRateLimit(db, user.id, 60, 60, 'search');
@@ -89,6 +125,13 @@ export const aiRoutes = new Elysia()
         if (body.notes.length === 0) {
             set.status = 400;
             return { error: 'notes must not be empty' };
+        }
+        // The schema caps each note and the count; this caps the total, which is
+        // what actually costs provider tokens and memory.
+        const totalChars = body.notes.reduce((sum, n) => sum + n.content.length, 0);
+        if (totalChars > 120_000) {
+            set.status = 413;
+            return { error: 'Too much text in one summary request', code: 'payload_too_large' };
         }
 
         const allText = body.notes

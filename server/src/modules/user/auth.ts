@@ -1,6 +1,7 @@
 import { Elysia, t } from 'elysia';
-import { supabase } from '../../lib/db';
+import { supabase, freshAuthClient } from '../../lib/db';
 import { requireUser } from '../../lib/auth';
+import { enforceIpRateLimit } from '../../lib/rate-limit';
 import {
     clearSessionCookies,
     readSessionCookies,
@@ -25,7 +26,9 @@ function sessionTokens(session: {
 export const authRoutes = new Elysia({ prefix: '/auth' })
     .post(
         '/register',
-        async ({ body, set, cookie }) => {
+        async ({ body, set, cookie, headers }) => {
+            // No user id exists yet, so the limit is keyed on the caller's address.
+            await enforceIpRateLimit(supabase, headers as Record<string, string | undefined>, 5, 60, 'auth.register');
             const { data, error } = await supabase.auth.signUp({
                 email: body.email,
                 password: body.password,
@@ -33,7 +36,9 @@ export const authRoutes = new Elysia({ prefix: '/auth' })
 
             if (error) {
                 set.status = 400;
-                return { error: error.message };
+                // Generic on purpose: "User already registered" tells an
+                // attacker which addresses have accounts.
+                return { error: 'Registration failed. Try signing in instead.' };
             }
 
             const tokens = sessionTokens(data.session);
@@ -55,9 +60,119 @@ export const authRoutes = new Elysia({ prefix: '/auth' })
         }
     )
 
+    /**
+     * Password recovery, step 1.
+     *
+     * Always answers the same way. A different answer for a known address would
+     * be an account-enumeration oracle, so even a provider failure returns ok.
+     */
+    .post(
+        '/forgot',
+        async ({ body, headers }) => {
+            await enforceIpRateLimit(
+                supabase,
+                headers as Record<string, string | undefined>,
+                3,
+                60,
+                'auth.forgot'
+            );
+            const origin = process.env.FRONTEND_ORIGIN ?? 'http://localhost:3000';
+            try {
+                const { error } = await supabase.auth.resetPasswordForEmail(body.email, {
+                    redirectTo: `${origin}/reset-password`,
+                });
+                if (error) {
+                    console.warn('[auth] reset email skipped:', error.message?.slice(0, 120));
+                }
+            } catch (err) {
+                // Provider unreachable. The answer stays the same on purpose: the
+                // caller learns nothing about the address either way.
+                console.warn('[auth] reset email failed:', (err as Error).message?.slice(0, 120));
+            }
+            return { ok: true };
+        },
+        { body: t.Object({ email: t.String({ format: 'email' }) }) }
+    )
+
+    /**
+     * Password recovery, step 2.
+     *
+     * The recovery link carries a short-lived session in the URL fragment; the
+     * client posts those tokens here, we set the new password, and the browser is
+     * signed in with the refreshed session.
+     */
+    .post(
+        '/reset',
+        async ({ body, set, cookie, headers }) => {
+            await enforceIpRateLimit(
+                supabase,
+                headers as Record<string, string | undefined>,
+                5,
+                60,
+                'auth.reset'
+            );
+            const client = freshAuthClient();
+            type SessionPair = { access_token: string; refresh_token: string };
+            let session: SessionPair | null = null;
+            let setError: Error | null = null;
+            try {
+                const result = await client.auth.setSession({
+                    access_token: body.access_token,
+                    refresh_token: body.refresh_token,
+                });
+                setError = result.error;
+                if (result.data.session) {
+                    session = {
+                        access_token: result.data.session.access_token,
+                        refresh_token: result.data.session.refresh_token,
+                    };
+                }
+            } catch {
+                set.status = 503;
+                return { error: 'Password reset is unavailable right now', code: 'auth_unavailable' };
+            }
+            if (setError || !session) {
+                set.status = 400;
+                return { error: 'Invalid or expired reset link' };
+            }
+            let updateError: Error | null = null;
+            try {
+                const { error } = await client.auth.updateUser({ password: body.password });
+                updateError = error;
+            } catch {
+                set.status = 503;
+                return { error: 'Password reset is unavailable right now', code: 'auth_unavailable' };
+            }
+            if (updateError) {
+                set.status = 400;
+                return { error: 'Could not set the new password' };
+            }
+            const { data: after } = await client.auth.getSession();
+            const finalSession: SessionPair = after.session
+                ? {
+                      access_token: after.session.access_token,
+                      refresh_token: after.session.refresh_token,
+                  }
+                : session;
+            setSessionCookies(cookie, {
+                access_token: session.access_token,
+                refresh_token: session.refresh_token,
+            });
+            return { success: true };
+        },
+        {
+            body: t.Object({
+                access_token: t.String({ minLength: 20, maxLength: 4096 }),
+                refresh_token: t.String({ minLength: 10, maxLength: 4096 }),
+                password: t.String({ minLength: 6, maxLength: 200 }),
+            }),
+        }
+    )
+
     .post(
         '/login',
-        async ({ body, set, cookie }) => {
+        async ({ body, set, cookie, headers }) => {
+            await enforceIpRateLimit(supabase, headers as Record<string, string | undefined>, 10, 60, 'auth.login');
             const { data, error } = await supabase.auth.signInWithPassword({
                 email: body.email,
                 password: body.password,
@@ -65,7 +180,10 @@ export const authRoutes = new Elysia({ prefix: '/auth' })
 
             if (error) {
                 set.status = 401;
-                return { error: error.message };
+                // A generic message: the provider's text distinguishes "wrong
+                // password" from "no such account" and from "email not
+                // confirmed", which is an account-enumeration oracle.
+                return { error: 'Invalid email or password' };
             }
 
             const tokens = sessionTokens(data.session);
@@ -84,6 +202,13 @@ export const authRoutes = new Elysia({ prefix: '/auth' })
     )
 
     .get('/me', async ({ headers, cookie }) => {
+        await enforceIpRateLimit(
+            supabase,
+            headers as Record<string, string | undefined>,
+            60,
+            60,
+            'auth.me'
+        );
         const { accessToken } = readSessionCookies(cookie);
         const { user } = await requireUser(
             headers as Record<string, string | undefined>,
@@ -94,7 +219,8 @@ export const authRoutes = new Elysia({ prefix: '/auth' })
 
     .post(
         '/refresh',
-        async ({ body, set, cookie }) => {
+        async ({ body, set, cookie, headers }) => {
+            await enforceIpRateLimit(supabase, headers as Record<string, string | undefined>, 30, 60, 'auth.refresh');
             const { refreshToken } = readSessionCookies(cookie);
             // Body fallback keeps non-browser clients working.
             const token = refreshToken ?? body?.refresh_token ?? null;
@@ -131,7 +257,14 @@ export const authRoutes = new Elysia({ prefix: '/auth' })
         }
     )
 
-    .post('/logout', ({ cookie }) => {
+    .post('/logout', async ({ cookie, headers }) => {
+        await enforceIpRateLimit(
+            supabase,
+            headers as Record<string, string | undefined>,
+            30,
+            60,
+            'auth.logout'
+        );
         // Sessions are stateless; dropping the cookies signs this browser out.
         clearSessionCookies(cookie);
         return { success: true };

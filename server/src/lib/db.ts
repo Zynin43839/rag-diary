@@ -40,3 +40,14 @@ export function userClient(accessToken: string) {
         global: { headers: { Authorization: `Bearer ${accessToken}` } },
     });
 }
+
+/**
+ * A fresh client for flows that must establish a session from tokens rather than
+ * from a header — password recovery, where the link carries the session in the
+ * URL fragment. Never persists anything.
+ */
+export function freshAuthClient() {
+    return createClient(supabaseUrl!, supabaseAnonKey!, {
+        auth: { persistSession: false, autoRefreshToken: false },
+    });
+}

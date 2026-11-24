@@ -1,0 +1,44 @@
+# Migrations — run in this order
+
+Each file is safe to run twice. Run them with the server's schema runner:
+
+```bash
+cd server
+bun run apply:schema migrations/<file>.sql
+```
+
+A fresh database needs `src/lib/schema.sql` **first** (it creates
+`diary_entries` with the pgvector column, `rate_limits`, and the two search
+functions), then the files below in order.
+
+| # | File | What it adds | Needs pgvector |
+| --- | --- | --- | --- |
+| 1 | `2026-11-05_rate_limit.sql` | `rate_limits` + `check_rate_limit(uuid, int, int)` | no |
+| 2 | `2026-11-14_rate_limit_per_route.sql` | `route` column, new primary key, `check_rate_limit(uuid, text, int, int)` | no |
+| — | `2026-11-14_cleanup_test_accounts.sql` | **one-off data cleanup**, not schema. Run only if test accounts exist | no |
+| 3 | `2026-11-14_mood_palette.sql` | `mood_palettes`, image columns on `diary_entries` | no |
+| 4 | `2026-11-14_mood_palette_v2.sql` | palette v2 rows, `current_mood_palettes` view | no |
+| 5 | `2026-11-15_mood_states_v3.sql` | `mood_states` (8 groups x 3 levels), `mood_mix` | no |
+| 6 | `2026-11-15_shape_library.sql` | `shape_families`, `shape_grammars`, `render_config` | no |
+| 7 | `2026-11-23_mood_states_v4.sql` | named states (24), `current_mood_names` | no |
+| 8 | `2026-11-23_rls_performance.sql` | policies scoped `to authenticated`, `(select auth.uid())` | no |
+| 9 | `2026-11-23_ip_rate_limit.sql` | `ip_rate_limits` + `check_ip_rate_limit` for anonymous routes | no |
+| 10 | `2026-11-23_fts_index.sql` | GIN index backing the keyword branch of search | no |
+| 11 | `2026-11-23_vector_search_tuning.sql` | `hnsw.ef_search = 100` on both search functions | **yes** |
+
+`2026-11-23_vector_search_tuning.sql` cannot run on a Postgres without the
+`vector` extension, so it is last: everything before it works on a plain cluster
+and can be tested there.
+
+## Verification
+
+Every file was run twice on a throwaway Postgres 17 cluster and checked for the
+object it claims to create, except file 11, which needs pgvector and is verified
+only on Supabase when the extension is present.
+
+- `2026-11-23_rls_performance.sql` — four policies present, scoped to
+  `{authenticated}`, qual shows `( SELECT auth.uid() AS uid)`.
+- `2026-11-23_ip_rate_limit.sql` — limit 2 allowed two calls and refused the
+  third; a second bucket stayed open.
+- `2026-11-23_fts_index.sql` — `EXPLAIN` with `enable_seqscan=off` shows
+  `Bitmap Index Scan on diary_entries_fts_idx`.

@@ -2,10 +2,16 @@ import { Elysia } from 'elysia';
 import { UnauthorizedError } from './auth';
 import { describeValidation } from './validation-message';
 import { RateLimitError } from './rate-limit';
+import { requestIdOf } from './request-id';
+import { buildReport, reportError } from './report-error';
 
 export const errorHandler = new Elysia()
-    .onError({ as: 'global' }, ({ error, code, set }) => {
+    .onError({ as: 'global' }, ({ error, code, set, request }) => {
         const message = error instanceof Error ? error.message : String(error);
+
+        // Error bodies carry no personal data, but a cached 401 would keep the
+        // client stuck; mark every error response uncacheable.
+        set.headers['cache-control'] = 'no-store';
 
         if (error instanceof RateLimitError) {
             set.status = 429;
@@ -27,8 +33,17 @@ export const errorHandler = new Elysia()
             return { error: message === 'NOT_FOUND' ? 'Not found' : message };
         }
 
-        // Anything else is unexpected: log the detail, never leak it to the client.
-        console.error(`[${code}] ${message}`);
+        // Anything else is unexpected: report the detail, never leak it to the
+        // client. The request id goes back so a user can quote it in a report.
+        const requestId = requestIdOf(request);
+        reportError(
+            buildReport({
+                code: String(code),
+                message,
+                requestId,
+                route: new URL(request.url).pathname,
+            })
+        );
         set.status = 500;
-        return { error: 'Internal server error' };
+        return { error: 'Internal server error', requestId };
     });
