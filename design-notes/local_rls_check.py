@@ -71,7 +71,9 @@ GRANTS = """
 -- missing grant, is what stops an anonymous caller from reading diary rows.
 grant select, insert, update, delete on public.diary_entries to authenticated;
 grant select on public.diary_entries to anon;
-grant select, insert, update, delete on public.rate_limits to authenticated;
+-- rate_limits is deliberately NOT granted: schema.sql revokes it from both roles
+-- and only the security-definer function touches it. Granting it here would
+-- weaken a real control and make the audit see a schema that does not exist.
 """
 
 TESTS = """

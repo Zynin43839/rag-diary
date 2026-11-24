@@ -113,6 +113,11 @@ bun run check:rls        # RLS แยกผู้ใช้จริง และ
 bun run check:health     # query ตัวเดียวกับ /health?deep=1
 ```
 
+อีกทางที่อ่านอย่างเดียวล้วน ๆ คือ `server/scripts/verify-schema.sql`
+นำไปวางในหน้า SQL Editor แล้วกด Run (ทุกคำสั่งเป็น SELECT อ่าน catalog)
+ผลลัพธ์มีคอลัมน์ `claim`, `pass`, `detail` ทุกแถวต้องเป็น `true`
+แถวใดเป็น `false` แปลว่าข้อความใน `claim` ไม่จริง และ `detail` บอกว่าพบอะไรแทน
+
 `check:rls` สมัครบัญชีชั่วคราว 2 บัญชี ให้ A เขียนบันทึก 1 แถว
 แล้วลองอ่าน แก้ และลบด้วย B ทุกครั้งต้องได้ 0 แถว
 จากนั้นตรวจว่า `search_diary_entries` และ `match_diary_entries`

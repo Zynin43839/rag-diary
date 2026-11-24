@@ -393,6 +393,22 @@
       "placeholders": ["TODO", "TBD", "FIXME", "???"]
     },
     {
+      "name": "Schema audit is read-only",
+      "path": "server/scripts/verify-schema.sql",
+      "kind": "sql",
+      "must": [
+        "rls enabled on diary_entries",
+        "four diary_entries policies",
+        "no diary_entries policy applies to anon or public",
+        "hnsw index on embedding",
+        "all migration tables present",
+        "select claim, pass, detail from checks"
+      ],
+      "must_regex": [],
+      "forbid_regex": ["(?im)^\\s*(insert|update|delete|drop|alter|grant|revoke|truncate)\\s"],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
       "name": "RLS can be checked without Supabase",
       "path": "design-notes/local_rls_check.py",
       "kind": "py",
