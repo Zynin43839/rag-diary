@@ -66,5 +66,6 @@ which are gitignored, so a clean checkout does not contain them.
 | 2026-11-24 | `bun run test:e2e` against a local production build on :3010 | 5 pass, 0 fail (4 smoke + 1 a11y file's 2 tests) |
 | 2026-11-24 | click-through of all 14 routes in Chrome, production build | every route rendered; unknown route 404; no page error |
 | 2026-11-24 | `bun run lint` | exit 0 (1 pre-existing `<img>` warning) |
+| 2026-11-24 | RLS policy logic on PostgreSQL 17 (local cluster) | 9/9 assertions pass; `--mutate` (RLS off) fails with "B can see A rows" |
 | 2026-11-24 | `python .../checklist.py --config .qa/checklist.json` | PASS 119/119 |
 | 2026-11-24 | `yaml.safe_load(ci.yml)` | 3 jobs, 7/6/5 steps |

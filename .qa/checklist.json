@@ -393,6 +393,23 @@
       "placeholders": ["TODO", "TBD", "FIXME", "???"]
     },
     {
+      "name": "RLS can be checked without Supabase",
+      "path": "design-notes/local_rls_check.py",
+      "kind": "py",
+      "must": [
+        "def strip_pgvector",
+        "create or replace function auth.uid()",
+        "B can see A rows",
+        "B can update an A row",
+        "B can delete an A row",
+        "B can insert a row owned by A",
+        "--mutate"
+      ],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
       "name": "Setup doc points at scripts that exist",
       "path": "server/SUPABASE-SETUP.md",
       "kind": "md",

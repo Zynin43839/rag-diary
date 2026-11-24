@@ -94,17 +94,29 @@ commands in `.qa/checklist.json`, so a local session catches it too. The gate wa
 mutation-tested: `--audit-level=high` exits 1 on the 11 known dev-only high
 advisories, so a critical would fail the step as well.
 
-**RLS is now testable on demand (24 Nov).** `server/scripts/verify-rls.ts`
-(`bun run check:rls`) signs up two throwaway users, has A write one entry, and then
-tries to read, fetch by id, update and delete it as B — every attempt must return
-zero rows; it also proves both search RPCs do not cross accounts and that
-`check_ip_rate_limit` allows two calls then refuses. It refuses to run with a
-service-role key, because that key bypasses RLS and would make the test pass
-without proving anything. This is the evidence PEER_REVIEW #22 asks for; it has
-not been executed because this machine cannot reach the project, so #22 stays open
-until someone runs `bun run check:supabase && bun run check:rls` on a connected
-machine. `server/SUPABASE-SETUP.md` §6 now points at these commands instead of the
-old script in `%TEMP%`, which was not a rebuild path.
+**RLS is verified locally, end to end on the policy level (24 Nov).** Two things
+exist now:
+
+1. `design-notes/local_rls_check.py --port 5433` runs the real `schema.sql`,
+   `2026-11-23_rls_performance.sql` and `2026-11-23_ip_rate_limit.sql` against a
+   throwaway PostgreSQL 17 (start one with `initdb -A trust` + `postgres -p 5433`).
+   Only the pgvector-only constructs are substituted - the extension line, the
+   HNSW index, the two `<=>` search functions and the column type - and the script
+   asserts that substitution, so it stops rather than quietly testing a different
+   schema. `auth.uid()` is stubbed the way Supabase defines it. Nine assertions:
+   A sees its own row; B sees none; B cannot update, delete or insert-for-A; A's
+   row is unchanged afterwards; A can still edit and delete its own; an API role
+   cannot read `ip_rate_limits`; anon sees nothing; `check_ip_rate_limit` allows
+   exactly two calls then refuses. **RESULT: PASS**, and `--mutate` (RLS disabled
+   first) fails with "B can see A rows", so the check is known to be able to fail.
+2. `server/scripts/verify-rls.ts` (`bun run check:rls`) does the same over the
+   Supabase HTTP API and also checks that both search RPCs stay inside one
+   account. It has **not** run: this machine cannot reach the project.
+
+What that leaves open: the Supabase HTTP layer and the two search RPCs. Run
+`bun run check:supabase && bun run check:rls` on a connected machine, then
+PEER_REVIEW #22 can close. `server/SUPABASE-SETUP.md` §6 points at these commands
+instead of the old script in `%TEMP%`, which was not a rebuild path.
 
 **Build trap found 24 Nov (not a code bug):** `next/font/google` downloads Noto Sans
 Thai during `next build`. When a previous download left a partial entry in

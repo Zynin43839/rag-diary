@@ -124,6 +124,23 @@ bun run check:health     # query ตัวเดียวกับ /health?deep=
 สคริปต์จะไม่ยอมรันถ้า `SUPABASE_ANON_KEY` เป็น service-role key
 เพราะคีย์นั้นข้าม RLS ทั้งหมด ผลทดสอบจะผ่านโดยไม่ได้พิสูจน์อะไร
 
+ถ้ายังไม่มีโปรเจกต์ Supabase แต่ต้องการตรวจว่า policy ถูกจริงไหม
+ใช้ PostgreSQL ในเครื่องได้ (สคริปต์จะแทนที่เฉพาะส่วนที่ต้องใช้ pgvector
+และหยุดทันทีถ้าโครงสร้างไฟล์ schema เปลี่ยนไป)
+
+```powershell
+# เทอร์มินัล 1 - cluster ชั่วคราว port 5433 ไม่กระทบ cluster ที่ใช้อยู่
+& "C:\Program Files\PostgreSQL\17\bin\initdb.exe" -D "$env:TEMP\pgrls\data" -U postgres -A trust -E UTF8
+& "C:\Program Files\PostgreSQL\17\bin\postgres.exe" -D "$env:TEMP\pgrls\data" -p 5433
+
+# เทอร์มินัล 2
+python design-notes/local_rls_check.py --port 5433
+python design-notes/local_rls_check.py --port 5433 --mutate   # ต้อง FAIL
+```
+
+ผลที่ต้องการ: รอบแรก PASS รอบ `--mutate` FAIL ถ้ารอบ `--mutate` ยัง PASS
+แปลว่าเทสต์ไม่ได้ตรวจอะไรเลย
+
 ### 7. ทดสอบเส้นทางข้อมูลผ่าน API จริง
 
 ```powershell
