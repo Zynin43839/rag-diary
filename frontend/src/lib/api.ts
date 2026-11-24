@@ -22,6 +22,9 @@ const authFetch = async (input: RequestInfo | URL, init?: RequestInit) => {
 // The API is deployed as a separate Vercel project, so the server's type-only
 // import would fall outside this build. The client stays runtime-correct and
 // the call sites narrow their own result shapes.
+// Eden's fetcher and treaty generics need the server's types, which are not
+// importable from this build, so the boundary is cast once, here.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const api = treaty(API_BASE_URL, { fetcher: authFetch } as any) as any
 
 export async function postChatPlainText(query: string): Promise<string> {
@@ -46,4 +49,28 @@ export const ragApi = {
     semantic: (query: string, threshold?: number, limit?: number) =>
       api.search.semantic.post({ query, threshold, limit }),
   },
+}
+
+/**
+ * Fill in embeddings for entries written before the user opted in.
+ *
+ * Entries saved without consent carry no vector, so semantic search cannot see
+ * them. Runs a few batches at a time because the server caps the batch and the
+ * rate; a large album finishes over several visits rather than in one request.
+ */
+export async function indexAllMissing(): Promise<number> {
+  let total = 0
+  for (let round = 0; round < 5; round++) {
+    const res = await fetch(`${API_BASE_URL}/ai/index`, {
+      method: 'POST',
+      credentials: 'include',
+    })
+    if (!res.ok) break
+    const body = (await res.json().catch(() => null)) as
+      | { indexed?: number; remaining?: number }
+      | null
+    total += body?.indexed ?? 0
+    if (!body?.remaining) break
+  }
+  return total
 }

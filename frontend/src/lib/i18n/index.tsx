@@ -40,6 +40,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       saved = null
     }
     if (saved === 'th' || saved === 'en') {
+      // Reading localStorage during render would make the server and client
+      // markup disagree, so the stored choice is applied once after mount.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLocaleState(saved)
       return
     }

@@ -5,26 +5,33 @@
     "test": "bun test",
     "dev": "bun run --watch src/index.ts",
     "check:supabase": "bun run scripts/check-supabase.ts",
+    "check:rls": "bun run scripts/verify-rls.ts",
+    "check:health": "bun run scripts/check-health.ts",
     "check:rate-limit": "bun run scripts/check-rate-limit.ts",
     "load-test": "bun run scripts/load-test.ts",
     "load-concurrency": "bun run scripts/load-concurrency.ts",
     "apply:schema": "bun run scripts/apply-schema.ts"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^3.0.51",
-    "@elysiajs/cors": "^1.4.1",
-    "@elysiajs/eden": "^1.4.6",
-    "@supabase/supabase-js": "^2.93.3",
-    "ai": "^6.0.149",
+    "@ai-sdk/openai": "^3.0.145",
+    "@elysiajs/cors": "^1.4.3",
+    "@elysiajs/eden": "^1.4.9",
+    "@supabase/supabase-js": "^2.119.2",
+    "ai": "^6.0.336",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
-    "elysia": "^1.4.22",
-    "openai": "^6.18.0",
+    "elysia": "^1.4.32",
+    "file-type": "^21.3.1",
+    "openai": "^6.49.0",
     "postgres": "^4.0.0",
-    "zod": "^4.3.6"
+    "skia-canvas": "^4.0.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "bun-types": "latest"
+  },
+  "overrides": {
+    "file-type": "^21.3.1"
   },
   "module": "src/index.js"
 }

@@ -19,7 +19,7 @@ describe('refreshAccessToken', () => {
     let calledUrl = ''
     let calledInit: RequestInit | undefined
 
-    globalThis.fetch = (async (input: any, init?: RequestInit) => {
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       calledUrl = String(input)
       calledInit = init
       return okResponse()
