@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { api } from '@/lib/api'
+import { hasAiConsent } from '@/lib/consent'
 import { DIARY_ENTRIES_QUERY_KEY } from '@/lib/hooks/useDiary'
 import { useToast } from '@/components/ui/toast'
 import { friendlyError } from '@/lib/errors'
@@ -31,6 +32,9 @@ export default function DiaryForm({ onSaved }: { onSaved?: () => void }) {
       const { data, error } = await api.notes.post({
         content: payload.content,
         tag: payload.tag,
+        // The entry is stored either way. The vector, which requires sending the
+        // text to the AI provider, is only created when the user has consented.
+        allowAi: hasAiConsent(),
       })
       if (error) throw new Error(String(error.value))
       return data

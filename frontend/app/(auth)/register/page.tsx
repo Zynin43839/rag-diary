@@ -78,8 +78,9 @@ export default function RegisterPage() {
           </p>
         )}
 
-        <label className="pa-label">{t('auth.email')}</label>
+        <label className="pa-label" htmlFor="register-email">{t('auth.email')}</label>
         <Input
+          id="register-email"
           className="mb-4"
           type="email"
           required
@@ -88,8 +89,9 @@ export default function RegisterPage() {
           placeholder="you@example.com"
         />
 
-        <label className="pa-label">{t('auth.password')}</label>
+        <label className="pa-label" htmlFor="register-password">{t('auth.password')}</label>
         <Input
+          id="register-password"
           className="mb-4"
           type="password"
           required
@@ -98,8 +100,9 @@ export default function RegisterPage() {
           placeholder={t('auth.passwordPlaceholder')}
         />
 
-        <label className="pa-label">{t('auth.confirmPassword')}</label>
+        <label className="pa-label" htmlFor="register-confirm">{t('auth.confirmPassword')}</label>
         <Input
+          id="register-confirm"
           className="mb-6"
           type="password"
           required

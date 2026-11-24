@@ -56,8 +56,9 @@ export default function LoginPage() {
           </p>
         )}
 
-        <label className="pa-label">{t('auth.email')}</label>
+        <label className="pa-label" htmlFor="login-email">{t('auth.email')}</label>
         <Input
+          id="login-email"
           className="mb-4"
           type="email"
           required
@@ -66,8 +67,9 @@ export default function LoginPage() {
           placeholder="you@example.com"
         />
 
-        <label className="pa-label">{t('auth.password')}</label>
+        <label className="pa-label" htmlFor="login-password">{t('auth.password')}</label>
         <Input
+          id="login-password"
           className="mb-6"
           type="password"
           required
@@ -84,6 +86,18 @@ export default function LoginPage() {
           {t('auth.noAccount')}{' '}
           <Link href="/register" className="font-bold text-pa-inkblue underline">
             {t('auth.registerLink')}
+          </Link>
+        </p>
+
+        <p className="mt-3 text-center text-sm text-pa-pencil">
+          <Link href="/forgot-password" className="underline">
+            ลืมรหัสผ่าน
+          </Link>
+        </p>
+
+        <p className="mt-3 text-center text-sm text-pa-pencil">
+          <Link href="/privacy" className="underline">
+            นโยบายความเป็นส่วนตัว
           </Link>
         </p>
       </form>

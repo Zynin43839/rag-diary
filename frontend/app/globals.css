@@ -239,3 +239,27 @@
     background: var(--pa-sticky);
   }
 }
+
+/* Accessibility: keyboard focus must be visible (WCAG 2.4.7), and a keyboard
+   user needs a way past the sidebar (WCAG 2.4.1). */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--pa-inkblue);
+  outline-offset: 2px;
+}
+
+.pa-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: var(--pa-page);
+  color: var(--pa-ink);
+  border: 1px solid var(--pa-ink);
+  text-decoration: none;
+}
+
+.pa-skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+}

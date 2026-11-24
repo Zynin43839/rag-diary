@@ -1,12 +1,7 @@
 import type { Metadata } from "next";
-import { Caveat, Fraunces, Fredoka, Mali, Noto_Sans_Thai, Nunito, Roboto_Mono, Taviraj } from "next/font/google";
+import { Caveat, Fraunces, Mali, Noto_Sans_Thai, Nunito, Roboto_Mono, Taviraj } from "next/font/google";
 import "./globals.css";
 import Providers from "@/utils/providers";
-
-const fredoka = Fredoka({
-  variable: "--font-fredoka",
-  subsets: ["latin"],
-});
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
@@ -50,6 +45,8 @@ const mali = Mali({
 export const metadata: Metadata = {
   title: "RAG-Diary",
   description: "ไดอารี่ส่วนตัวที่ค้นหาและสนทนากับความทรงจำได้ด้วย AI",
+  // Private by default: nothing here should appear in a search engine.
+  robots: { index: false, follow: false, nocache: true },
 };
 
 export default function RootLayout({
@@ -60,8 +57,11 @@ export default function RootLayout({
   return (
     <html lang="th">
       <body
-        className={`${fredoka.variable} ${nunito.variable} ${robotoMono.variable} ${fraunces.variable} ${caveat.variable} ${taviraj.variable} ${notoThai.variable} ${mali.variable} antialiased`}
+        className={`${nunito.variable} ${robotoMono.variable} ${fraunces.variable} ${caveat.variable} ${taviraj.variable} ${notoThai.variable} ${mali.variable} antialiased`}
       >
+        <a href="#main" className="pa-skip-link">
+          ข้ามไปยังเนื้อหาหลัก
+        </a>
         <Providers>
           {children}
         </Providers>

@@ -198,8 +198,9 @@ export default function AIGenerator() {
       <div className="mb-6 space-y-4 border border-pa-rule bg-pa-kraft p-4">
         <div className="flex flex-col gap-4 sm:flex-row">
           <div className="flex-1">
-            <label className="pa-label">{t('ai.from')}</label>
+            <label className="pa-label" htmlFor="ai-from">{t('ai.from')}</label>
             <input
+              id="ai-from"
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
@@ -207,8 +208,9 @@ export default function AIGenerator() {
             />
           </div>
           <div className="flex-1">
-            <label className="pa-label">{t('ai.to')}</label>
+            <label className="pa-label" htmlFor="ai-to">{t('ai.to')}</label>
             <input
+              id="ai-to"
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
@@ -218,8 +220,8 @@ export default function AIGenerator() {
         </div>
 
         <div>
-          <label className="pa-label">{t('ai.tag')}</label>
-          <div className="flex flex-wrap gap-2">
+          <label className="pa-label" id="ai-tag-label">{t('ai.tag')}</label>
+          <div className="flex flex-wrap gap-2" role="group" aria-labelledby="ai-tag-label">
             {["All", ...availableTags].map((tagValue) => (
               <button
                 key={tagValue}
@@ -243,8 +245,9 @@ export default function AIGenerator() {
       {(summary || generatedPrompt) && (
         <div className="space-y-4 border-t border-pa-rule pt-6">
           <div>
-            <label className="pa-label">{t('ai.summaryLabel')}</label>
+            <label className="pa-label" htmlFor="ai-summary">{t('ai.summaryLabel')}</label>
             <textarea
+              id="ai-summary"
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               className="pa-field min-h-[110px] resize-y"
@@ -252,8 +255,9 @@ export default function AIGenerator() {
           </div>
 
           <div>
-            <label className="pa-label">{t('ai.imagePromptLabel')}</label>
+            <label className="pa-label" htmlFor="ai-prompt">{t('ai.imagePromptLabel')}</label>
             <textarea
+              id="ai-prompt"
               value={generatedPrompt}
               onChange={(e) => setGeneratedPrompt(e.target.value)}
               className="pa-field min-h-[80px] resize-y"

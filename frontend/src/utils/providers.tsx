@@ -9,8 +9,23 @@ import { AiConsentProvider } from "@/components/ui/ai-consent"
 import { I18nProvider } from "@/lib/i18n"
 
 export default function Providers({ children }: { children: ReactNode }) {
-    //make queryClient with useState to prevent re-build components when re-render
-    const [queryClient] = useState(() => new QueryClient())
+    // Defaults matter here: the library default is staleTime 0 with refetch on
+    // window focus, so every tab switch re-downloaded the whole diary. Thirty
+    // seconds of freshness removes that without making the data feel stale, and
+    // fewer requests also means less personal data on the wire.
+    const [queryClient] = useState(
+        () =>
+            new QueryClient({
+                defaultOptions: {
+                    queries: {
+                        staleTime: 30_000,
+                        gcTime: 5 * 60_000,
+                        refetchOnWindowFocus: false,
+                        retry: 1,
+                    },
+                },
+            })
+    )
 
     return (
         <QueryClientProvider client={queryClient}>

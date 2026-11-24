@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from 'react'
 import { grantAiConsent, hasAiConsent } from '@/lib/consent'
+import { indexAllMissing } from '@/lib/api'
 import { useT } from '@/lib/i18n'
 
 type EnsureFn = () => Promise<boolean>
@@ -35,10 +36,22 @@ export function AiConsentProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const settle = useCallback((accepted: boolean) => {
-    if (accepted) grantAiConsent()
+    if (accepted) {
+      grantAiConsent()
+      // Entries written before consent have no vector; fill them in now that
+      // sending text is allowed. Fire and forget: the answer does not depend on
+      // it, and the next visit retries whatever is left.
+      void indexAllMissing()
+    }
     setOpen(false)
     resolver.current?.(accepted)
     resolver.current = null
+  }, [])
+
+  useEffect(() => {
+    // Consent persists across visits, so entries written while it was off are
+    // indexed on the next load without asking again.
+    if (hasAiConsent()) void indexAllMissing()
   }, [])
 
   useEffect(() => {
