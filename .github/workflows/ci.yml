@@ -25,6 +25,14 @@ jobs:
           node-version: 22
       - name: Install
         run: bun install
+      - name: Install the server dependencies too
+        # frontend/tsconfig.json includes ../server/src/index.ts, because the
+        # Eden client is typed from the server's App. The frontend typecheck and
+        # build therefore resolve the server's imports (@elysiajs/cors, openai,
+        # skia-canvas, ...). Locally server/node_modules exists; in CI it did not,
+        # so the frontend job failed with "Cannot find module 'elysia'". This was
+        # red on main since 14 Nov and is fixed here, not worked around.
+        run: cd ../server && bun install
       - name: Lint
         # The newer eslint-config-next added rules the code did not satisfy, so
         # lint went red until it was fixed. A green build with a red linter is a
