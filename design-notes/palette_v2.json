@@ -1,0 +1,149 @@
+{
+  "version": 2,
+  "moods": [
+    {
+      "version": 2,
+      "mood": "rain",
+      "colour": "#4a6478",
+      "shapes": [
+        "band",
+        "torn",
+        "field"
+      ],
+      "weight": 7,
+      "valence": 0.315,
+      "arousal": 0.024,
+      "taxonomy": "sadness",
+      "active": true,
+      "evidence": "V&M1994;Ekman1992;Jonauskaite2020"
+    },
+    {
+      "version": 2,
+      "mood": "warmth",
+      "colour": "#d9bf9a",
+      "shapes": [
+        "blob",
+        "field",
+        "twist"
+      ],
+      "weight": 5,
+      "valence": 0.602,
+      "arousal": 0.046,
+      "taxonomy": "contentment",
+      "active": true,
+      "evidence": "V&M1994;Bar2006;Palmer2010"
+    },
+    {
+      "version": 2,
+      "mood": "wins",
+      "colour": "#c88a1c",
+      "shapes": [
+        "twist",
+        "blob",
+        "band"
+      ],
+      "weight": 5,
+      "valence": 0.474,
+      "arousal": 0.314,
+      "taxonomy": "joy/pride",
+      "active": true,
+      "evidence": "V&M1994;Bar2006;Cowen2017"
+    },
+    {
+      "version": 2,
+      "mood": "growth",
+      "colour": "#7fae5a",
+      "shapes": [
+        "twist",
+        "field",
+        "band"
+      ],
+      "weight": 5,
+      "valence": 0.432,
+      "arousal": 0.044,
+      "taxonomy": "anticipation",
+      "active": true,
+      "evidence": "V&M1994;Bar2006;Plutchik1980"
+    },
+    {
+      "version": 2,
+      "mood": "empty",
+      "colour": "#c3b9a4",
+      "shapes": [
+        "field",
+        "band",
+        "blob"
+      ],
+      "weight": 4,
+      "valence": 0.531,
+      "arousal": -0.095,
+      "taxonomy": "neutral",
+      "active": true,
+      "evidence": "V&M1994;Russell1980"
+    },
+    {
+      "version": 2,
+      "mood": "conflict",
+      "colour": "#8a2b21",
+      "shapes": [
+        "torn",
+        "shard",
+        "twist"
+      ],
+      "weight": 4,
+      "valence": 0.366,
+      "arousal": 0.264,
+      "taxonomy": "anger",
+      "active": true,
+      "evidence": "V&M1994;Larson2007;Ekman1992"
+    },
+    {
+      "version": 2,
+      "mood": "fear",
+      "colour": "#3a1f2b",
+      "shapes": [
+        "shard",
+        "torn",
+        "band"
+      ],
+      "weight": 0,
+      "valence": 0.187,
+      "arousal": 0.128,
+      "taxonomy": "fear",
+      "active": false,
+      "evidence": "Larson2007;Bar2006;Ekman1992"
+    },
+    {
+      "version": 2,
+      "mood": "surprise",
+      "colour": "#f5c518",
+      "shapes": [
+        "shard",
+        "twist",
+        "blob"
+      ],
+      "weight": 0,
+      "valence": 0.566,
+      "arousal": 0.387,
+      "taxonomy": "surprise",
+      "active": false,
+      "evidence": "V&M1994;Larson2007;Ekman1992"
+    },
+    {
+      "version": 2,
+      "mood": "disgust",
+      "colour": "#6f6a2e",
+      "shapes": [
+        "torn",
+        "band",
+        "field"
+      ],
+      "weight": 0,
+      "valence": 0.303,
+      "arousal": 0.153,
+      "taxonomy": "disgust",
+      "active": false,
+      "evidence": "V&M1994;Bar2006;Ekman1992"
+    }
+  ]
+}
