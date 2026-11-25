@@ -89,6 +89,9 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - name: Install
         run: bun install
+      - name: Install the server dependencies too
+        # Same reason as the frontend job: tsconfig includes ../server/src/index.ts.
+        run: cd ../server && bun install
       - name: Build
         run: bun run build
       - name: Install browser
