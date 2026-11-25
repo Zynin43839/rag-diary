@@ -442,6 +442,24 @@
       "placeholders": ["TODO", "TBD", "FIXME", "???"]
     },
     {
+      "name": "Mobile layout runs on both engines",
+      "path": "frontend/playwright.config.ts",
+      "kind": "ts",
+      "must": ["mobile-iphone", "mobile-android", "iPhone 13", "Pixel 7", "timeout: 60_000"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Mobile spec forbids horizontal overflow",
+      "path": "frontend/tests/e2e/mobile.spec.ts",
+      "kind": "ts",
+      "must": ["width=device-width", "scrollWidth", "toBeLessThanOrEqual(1)", "r.height < 36"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
       "name": "a11y spec covers every public page",
       "path": "frontend/tests/e2e/a11y.spec.ts",
       "kind": "ts",

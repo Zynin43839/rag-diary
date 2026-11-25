@@ -16,6 +16,22 @@ listed as a gap below rather than claimed.
 | Item | Result |
 | --- | --- |
 | Automated axe coverage | **4 public pages** (`/login`, `/register`, `/forgot-password`, `/privacy`) plus `/login` in English, on every push (25 Nov). Signed-in pages are still checked by hand — see the gap below |
+
+## Phone layout (26 Nov 2026)
+
+| Item | Result |
+| --- | --- |
+| Engines | **iPhone 13 → WebKit** (Safari's own engine) and **Pixel 7 → Chromium**, using Playwright's device descriptors so viewport, DPR, `isMobile` and touch match the device |
+| What is asserted | viewport meta contains `width=device-width`; device pixel ratio > 1; `scrollWidth - innerWidth` ≤ 1px on `/login`, `/register`, `/forgot-password`, `/privacy`; every button and input on `/login` is at least 36px tall; the language switch is tappable and works |
+| Signed-in screens | `/`, `/diary`, `/search` captured on both devices: horizontal overflow **0px** on all six |
+| Runs | `bun run test:e2e` — 3 projects, 30 tests, in CI as well |
+
+**Not tested, and cannot be on this machine:** a physical handset, the iOS
+Simulator (needs macOS), and an Android emulator (no Android SDK installed and
+hardware virtualisation is disabled in BIOS, so it would either not start or crawl).
+What that leaves unverified: iOS momentum scrolling, Safari's collapsing URL bar,
+real touch gestures (swipe, long-press), and anything that only breaks on a device
+with less memory than a desktop run.
 | Document language | `lang="th"` on `<html>` |
 | Headings | 6 `h1` across pages, 9 `h2`; one `h1` per page |
 | Images | every `next/image` has `alt` (3/3) |

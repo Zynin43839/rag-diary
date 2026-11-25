@@ -43,7 +43,7 @@ Total unit tests: **70** (53 + 17).
 | --- | --- |
 | `frontend` | checkout, bun, node 22, install, **install the server dependencies**, lint, audit (critical only), typecheck, unit tests, build |
 | `server` | checkout, bun, install, audit (critical only), typecheck, unit tests, **image invariants** |
-| `e2e` | checkout, bun, install, **build this commit**, Playwright chromium, start the app on :3010, smoke + a11y against `http://localhost:3010` |
+| `e2e` | checkout, bun, install, **build this commit**, Playwright chromium **and webkit**, start the app on :3010, 30 tests across three projects: `desktop`, `mobile-iphone` (WebKit, iPhone 13), `mobile-android` (Chromium, Pixel 7) |
 
 **Why the frontend job installs the server dependencies:** `frontend/tsconfig.json`
 includes `../server/src/index.ts` so the Eden client is typed from the server's
@@ -77,6 +77,9 @@ which are gitignored, so a clean checkout does not contain them.
 | 2026-11-25 | `cd server && bun test` | **53 pass, 0 fail** — 10 of them the new unauthenticated-surface integration test |
 | 2026-11-25 | integration test scope | `/health` shape, `x-request-id` on every response, eight personal-data routes answering 401, `no-store` on a 401 JSON, foreign Origin refused with 403, allowed Origin still 401, unknown route 404, malformed body 4xx not 5xx |
 | 2026-11-25 | `bun run test:e2e` against a local production build | **8 pass**: 4 public pages through axe + the English sign-in page + 3 smoke |
+| 2026-11-26 | `bun run test:e2e` with the mobile projects | **30 pass**: desktop 8, iPhone 13 on WebKit 11, Pixel 7 on Chromium 11 — axe on every public page plus the layout checks |
+| 2026-11-26 | phone layout, both engines | horizontal overflow 0px on `/`, `/diary`, `/search`, `/login`, `/register`, `/forgot-password`, `/privacy`; controls on `/login` ≥36px |
+| 2026-11-26 | flake found and fixed | the first full run failed one WebKit axe test at the 30s default; WebKit is ~3x slower (16.7s vs 4.5s for the same scan), so the iPhone project now has a 60s timeout |
 | 2026-11-25 | full product run, one throwaway account (Playwright, real API) | **29/29**: 13 routes render, sign up, session, write, read, mood round trip, semantic search, chat, summarise, **image render (80 KB JPEG)**, export, delete, 4 signed-in pages |
 | 2026-11-24 | `bun test frontend/tests --path-ignore-patterns "**/e2e/**"` | 17 pass, 0 fail |
 | 2026-11-24 | `bun run test:e2e` against a local production build on :3010 | 5 pass, 0 fail (4 smoke + 1 a11y file's 2 tests) |

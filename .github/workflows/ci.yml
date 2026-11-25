@@ -95,7 +95,9 @@ jobs:
       - name: Build
         run: bun run build
       - name: Install browser
-        run: npx playwright install --with-deps chromium
+        # webkit is the engine behind the iPhone project; chromium covers desktop
+        # and the Pixel project.
+        run: npx playwright install --with-deps chromium webkit
       - name: Start the app and wait for it
         run: |
           nohup bun run start -- --port 3010 > /tmp/app.log 2>&1 &
