@@ -1,0 +1,19 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="d14-dfd0" name="DFD-L0">
+    <mxGraphModel dx="1100" dy="700" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="920" pageHeight="520" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="e1" value="ผู้ใช้" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f6ead6;strokeColor=#b9822e;fontFamily=Cordia New;fontSize=15;" vertex="1" parent="1"><mxGeometry x="40" y="210" width="160" height="70" as="geometry"/></mxCell>
+        <mxCell id="p0" value="0&lt;br&gt;RAG-Diary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#eef2e6;strokeColor=#6b8e5a;fontFamily=Cordia New;fontSize=15;" vertex="1" parent="1"><mxGeometry x="360" y="200" width="180" height="90" as="geometry"/></mxCell>
+        <mxCell id="e2" value="Supabase Auth" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f0f0f0;strokeColor=#7a7469;fontFamily=Cordia New;fontSize=15;" vertex="1" parent="1"><mxGeometry x="680" y="100" width="180" height="70" as="geometry"/></mxCell>
+        <mxCell id="e3" value="Gemini" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f0f0f0;strokeColor=#7a7469;fontFamily=Cordia New;fontSize=15;" vertex="1" parent="1"><mxGeometry x="680" y="320" width="180" height="70" as="geometry"/></mxCell>
+        <mxCell id="f1" value="ข้อมูลบัญชีและบันทึก" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontFamily=Cordia New;fontSize=13;" edge="1" source="e1" target="p0" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f2" value="บันทึกที่ค้นได้และคำตอบ" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontFamily=Cordia New;fontSize=13;" edge="1" source="p0" target="e1" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="450" y="310"/><mxPoint x="120" y="310"/></Array></mxGeometry></mxCell>
+        <mxCell id="f3" value="เซสชัน" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontFamily=Cordia New;fontSize=13;startArrow=block;labelBackgroundColor=#fffdf8;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" source="p0" target="e2" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="450" y="135"/></Array></mxGeometry></mxCell>
+        <mxCell id="f4" value="เนื้อหาบันทึกและคำค้น" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontFamily=Cordia New;fontSize=13;labelBackgroundColor=#fffdf8;exitX=1;exitY=0.78;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="p0" target="e3" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="770" y="270"/></Array></mxGeometry></mxCell>
+        <mxCell id="f5" value="เวกเตอร์ คำตอบ และภาพ" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontFamily=Cordia New;fontSize=13;labelBackgroundColor=#fffdf8;exitX=0.2;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" source="e3" target="p0" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="716" y="410"/><mxPoint x="450" y="410"/></Array></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

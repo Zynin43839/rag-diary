@@ -1,0 +1,110 @@
+<mxfile host="Electron">
+  <diagram id="d07-usecase" name="Use-Case">
+    <mxGraphModel dx="851" dy="567" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="guest" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontFamily=Cordia New;fontSize=15;" value="ผู้เยี่ยมชม" vertex="1">
+          <mxGeometry height="55" width="30" x="60" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="user" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontFamily=Cordia New;fontSize=15;" value="ผู้ใช้ทั่วไป" vertex="1">
+          <mxGeometry height="55" width="30" x="60" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="uc1" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fbf6ec;strokeColor=#6b6357;fontFamily=Cordia New;fontSize=15;" value="UC-01 ยืนยันตัวตน" vertex="1">
+          <mxGeometry height="54" width="250" x="250" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="uc2" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fbf6ec;strokeColor=#6b6357;fontFamily=Cordia New;fontSize=15;" value="UC-02 จดบันทึกและสร้างดัชนี" vertex="1">
+          <mxGeometry height="54" width="250" x="250" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="uc3" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fbf6ec;strokeColor=#6b6357;fontFamily=Cordia New;fontSize=15;" value="UC-03 ดูรายการและจัดการประวัติ" vertex="1">
+          <mxGeometry height="54" width="250" x="250" y="244" as="geometry" />
+        </mxCell>
+        <mxCell id="uc4" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fbf6ec;strokeColor=#6b6357;fontFamily=Cordia New;fontSize=15;" value="UC-04 ค้นหาและถามตอบ" vertex="1">
+          <mxGeometry height="54" width="250" x="250" y="328" as="geometry" />
+        </mxCell>
+        <mxCell id="uc5" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fbf6ec;strokeColor=#6b6357;fontFamily=Cordia New;fontSize=15;" value="UC-05 สตูดิโอสรุปอารมณ์และภาพ" vertex="1">
+          <mxGeometry height="54" width="250" x="250" y="412" as="geometry" />
+        </mxCell>
+        <mxCell id="uc6" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fbf6ec;strokeColor=#6b6357;fontFamily=Cordia New;fontSize=15;" value="UC-06 จัดการข้อมูลในตั้งค่า" vertex="1">
+          <mxGeometry height="54" width="250" x="250" y="496" as="geometry" />
+        </mxCell>
+        <mxCell id="uc2a" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f4f1ea;strokeColor=#9a9184;fontFamily=Cordia New;fontSize=15;" value="UC-02a สร้างดัชนีความหมายอัตโนมัติ" vertex="1">
+          <mxGeometry height="54" width="230" x="600" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="guest" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;fontFamily=Cordia New;fontSize=13;" target="uc1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;fontFamily=Cordia New;fontSize=13;" target="uc1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="25" y="40" />
+              <mxPoint x="200" y="40" />
+              <mxPoint x="200" y="103" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;fontFamily=Cordia New;fontSize=13;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="uc2">
+          <mxGeometry relative="1" x="0.1268" as="geometry">
+            <Array as="points">
+              <mxPoint x="75" y="239.6" />
+              <mxPoint x="375" y="239.6" />
+            </Array>
+            <mxPoint x="375" y="224.94" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;fontFamily=Cordia New;fontSize=13;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" target="uc3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="158" y="367" />
+              <mxPoint x="158" y="311.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;fontFamily=Cordia New;fontSize=13;" target="uc4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;fontFamily=Cordia New;fontSize=13;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;fontFamily=Cordia New;fontSize=13;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="i1" edge="1" parent="1" source="uc2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=open;fontFamily=Cordia New;fontSize=13;" target="uc2a" value="include">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="i2" edge="1" parent="1" source="uc3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=open;fontFamily=Cordia New;fontSize=13;" target="uc1" value="include">
+          <mxGeometry relative="1" x="0.0027" as="geometry">
+            <Array as="points">
+              <mxPoint x="230" y="271" />
+              <mxPoint x="230" y="113.6" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="i3" edge="1" parent="1" source="uc4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=open;fontFamily=Cordia New;fontSize=13;" target="uc1" value="include">
+          <mxGeometry relative="1" x="0.0017" as="geometry">
+            <Array as="points">
+              <mxPoint x="210" y="355" />
+              <mxPoint x="210" y="113.6" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="i4" edge="1" parent="1" source="uc6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=open;fontFamily=Cordia New;fontSize=13;" target="uc1" value="include">
+          <mxGeometry relative="1" x="-0.0003" as="geometry">
+            <Array as="points">
+              <mxPoint x="190" y="523" />
+              <mxPoint x="190" y="114.3" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="i5" edge="1" parent="1" source="uc4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=open;fontFamily=Cordia New;fontSize=13;" target="uc5" value="extend">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="170" y="355" />
+              <mxPoint x="170" y="439" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

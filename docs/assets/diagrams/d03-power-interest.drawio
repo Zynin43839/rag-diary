@@ -1,0 +1,25 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="d03-pim" name="Power-Interest">
+    <mxGraphModel dx="1100" dy="900" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="950" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="q2" value="Keep Satisfied" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eef2e6;strokeColor=#c9bfa8;dashed=1;verticalAlign=top;align=left;spacingLeft=8;spacingTop=6;fontFamily=Cordia New;fontSize=16;fontStyle=1;fontColor=#5f6b4f;" vertex="1" parent="1"><mxGeometry x="140" y="80" width="380" height="380" as="geometry"/></mxCell>
+        <mxCell id="q1" value="Manage Closely" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f6ead6;strokeColor=#c9bfa8;dashed=1;verticalAlign=top;align=right;spacingRight=8;spacingTop=6;fontFamily=Cordia New;fontSize=16;fontStyle=1;fontColor=#8a6d3b;" vertex="1" parent="1"><mxGeometry x="520" y="80" width="380" height="380" as="geometry"/></mxCell>
+        <mxCell id="q3" value="Monitor" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f0f0f0;strokeColor=#c9bfa8;dashed=1;verticalAlign=bottom;align=left;spacingLeft=8;spacingBottom=6;fontFamily=Cordia New;fontSize=16;fontStyle=1;fontColor=#7a7469;" vertex="1" parent="1"><mxGeometry x="140" y="460" width="380" height="380" as="geometry"/></mxCell>
+        <mxCell id="q4" value="Keep Informed" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e9eefa;strokeColor=#c9bfa8;dashed=1;verticalAlign=bottom;align=right;spacingRight=8;spacingBottom=6;fontFamily=Cordia New;fontSize=16;fontStyle=1;fontColor=#4f5f8a;" vertex="1" parent="1"><mxGeometry x="520" y="460" width="380" height="380" as="geometry"/></mxCell>
+        <mxCell id="ax" value="&lt;b&gt;ความสนใจ (Interest): ต่ำ → สูง&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Cordia New;fontSize=16;fontColor=#5a5248;" vertex="1" parent="1"><mxGeometry x="140" y="850" width="760" height="30" as="geometry"/></mxCell>
+        <mxCell id="ay" value="&lt;b&gt;อำนาจ (Power): ต่ำ → สูง&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;horizontal=0;fontFamily=Cordia New;fontSize=16;fontColor=#5a5248;" vertex="1" parent="1"><mxGeometry x="86" y="80" width="30" height="760" as="geometry"/></mxCell>
+        <mxCell id="m1" value="PO" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b9822e;fontFamily=Cordia New;fontSize=15;" vertex="1" parent="1"><mxGeometry x="760" y="130" width="110" height="30" as="geometry"/></mxCell>
+        <mxCell id="m2" value="BA/SA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b9822e;fontFamily=Cordia New;fontSize=15;" vertex="1" parent="1"><mxGeometry x="742" y="172" width="110" height="30" as="geometry"/></mxCell>
+        <mxCell id="m3" value="Dev Team" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b9822e;fontFamily=Cordia New;fontSize=15;" vertex="1" parent="1"><mxGeometry x="694" y="214" width="110" height="30" as="geometry"/></mxCell>
+        <mxCell id="m4" value="QA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b9822e;fontFamily=Cordia New;fontSize=15;" vertex="1" parent="1"><mxGeometry x="648" y="286" width="110" height="30" as="geometry"/></mxCell>
+        <mxCell id="m5" value="DPO" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#5f6b4f;fontFamily=Cordia New;fontSize=15;" vertex="1" parent="1"><mxGeometry x="300" y="180" width="110" height="30" as="geometry"/></mxCell>
+        <mxCell id="m6" value="Reflective User" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f5f8a;fontFamily=Cordia New;fontSize=15;" vertex="1" parent="1"><mxGeometry x="700" y="660" width="130" height="30" as="geometry"/></mxCell>
+        <mxCell id="m7" value="Ops" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f5f8a;fontFamily=Cordia New;fontSize=15;" vertex="1" parent="1"><mxGeometry x="600" y="600" width="110" height="30" as="geometry"/></mxCell>
+        <mxCell id="m8" value="Casual User" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7a7469;fontFamily=Cordia New;fontSize=15;" vertex="1" parent="1"><mxGeometry x="313" y="674" width="110" height="30" as="geometry"/></mxCell>
+        <mxCell id="m9" value="Suppliers" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7a7469;fontFamily=Cordia New;fontSize=15;" vertex="1" parent="1"><mxGeometry x="199" y="735" width="110" height="30" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,30 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="d13-seq01" name="SEQ-01">
+    <mxGraphModel dx="1100" dy="900" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="820" pageHeight="660" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="pU" value="ผู้ใช้" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f6ead6;strokeColor=#b9822e;fontFamily=Cordia New;fontSize=15;" vertex="1" parent="1"><mxGeometry x="40" y="40" width="150" height="36" as="geometry"/></mxCell>
+        <mxCell id="pFE" value="หน้าจอ" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eef2e6;strokeColor=#6b8e5a;fontFamily=Cordia New;fontSize=15;" vertex="1" parent="1"><mxGeometry x="230" y="40" width="150" height="36" as="geometry"/></mxCell>
+        <mxCell id="pAPI" value="เซิร์ฟเวอร์ API" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eef2e6;strokeColor=#6b8e5a;fontFamily=Cordia New;fontSize=15;" vertex="1" parent="1"><mxGeometry x="420" y="40" width="150" height="36" as="geometry"/></mxCell>
+        <mxCell id="pAUTH" value="Supabase Auth" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f0f0f0;strokeColor=#7a7469;fontFamily=Cordia New;fontSize=15;" vertex="1" parent="1"><mxGeometry x="610" y="40" width="150" height="36" as="geometry"/></mxCell>
+        <mxCell id="lU" style="endArrow=none;dashed=1;html=1;strokeColor=#9a9184;fontFamily=Cordia New;fontSize=13;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="115" y="76" as="sourcePoint"/><mxPoint x="115" y="620" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="lFE" style="endArrow=none;dashed=1;html=1;strokeColor=#9a9184;fontFamily=Cordia New;fontSize=13;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="305" y="76" as="sourcePoint"/><mxPoint x="305" y="620" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="lAPI" style="endArrow=none;dashed=1;html=1;strokeColor=#9a9184;fontFamily=Cordia New;fontSize=13;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="495" y="76" as="sourcePoint"/><mxPoint x="495" y="620" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="lAUTH" style="endArrow=none;dashed=1;html=1;strokeColor=#9a9184;fontFamily=Cordia New;fontSize=13;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="685" y="76" as="sourcePoint"/><mxPoint x="685" y="620" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="m1" value="กรอกอีเมลและรหัสผ่าน" style="html=1;endArrow=block;rounded=0;fontFamily=Cordia New;fontSize=13;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="115" y="110" as="sourcePoint"/><mxPoint x="305" y="110" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="m2" value="POST /auth/login" style="html=1;endArrow=block;rounded=0;fontFamily=Cordia New;fontSize=13;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="305" y="150" as="sourcePoint"/><mxPoint x="495" y="150" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="m3" value="ตรวจสอบข้อมูลเข้าสู่ระบบ" style="html=1;endArrow=block;rounded=0;fontFamily=Cordia New;fontSize=13;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="495" y="190" as="sourcePoint"/><mxPoint x="685" y="190" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="fr" value="alt  [ข้อมูลถูกต้อง]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#b9822e;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fontFamily=Cordia New;fontColor=#8a6d3b;fontSize=15;" vertex="1" parent="1"><mxGeometry x="200" y="215" width="560" height="330" as="geometry"/></mxCell>
+        <mxCell id="m4" value="เซสชัน" style="html=1;endArrow=open;dashed=1;rounded=0;fontFamily=Cordia New;fontSize=13;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="685" y="250" as="sourcePoint"/><mxPoint x="495" y="250" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="m5" value="Set-Cookie (httpOnly)" style="html=1;endArrow=open;dashed=1;rounded=0;fontFamily=Cordia New;fontSize=13;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="495" y="290" as="sourcePoint"/><mxPoint x="305" y="290" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="m6" value="เข้าสู่หน้าแรก" style="html=1;endArrow=open;dashed=1;rounded=0;fontFamily=Cordia New;fontSize=13;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="305" y="330" as="sourcePoint"/><mxPoint x="115" y="330" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="dv" value="else  [ข้อมูลไม่ถูกต้อง]" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Cordia New;fontColor=#b4452e;fontSize=15;" vertex="1" parent="1"><mxGeometry x="206" y="355" width="220" height="20" as="geometry"/></mxCell>
+        <mxCell id="dvl" style="endArrow=none;html=1;strokeColor=#b9822e;dashed=1;fontFamily=Cordia New;fontSize=13;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="200" y="375" as="sourcePoint"/><mxPoint x="760" y="375" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="m7" value="ข้อผิดพลาด" style="html=1;endArrow=open;dashed=1;rounded=0;fontFamily=Cordia New;fontSize=13;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="685" y="410" as="sourcePoint"/><mxPoint x="495" y="410" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="m8" value="401 พร้อมข้อความ" style="html=1;endArrow=open;dashed=1;rounded=0;fontFamily=Cordia New;fontSize=13;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="495" y="450" as="sourcePoint"/><mxPoint x="305" y="450" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="m9" value="แสดงข้อความให้ลองใหม่" style="html=1;endArrow=open;dashed=1;rounded=0;fontFamily=Cordia New;fontSize=13;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="305" y="490" as="sourcePoint"/><mxPoint x="115" y="490" as="targetPoint"/></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
