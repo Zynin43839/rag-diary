@@ -112,6 +112,20 @@ in the 14 Nov runs. Cause proved by moving `server/node_modules` aside locally a
 reproducing the three errors; fix is one step that installs the server dependencies
 before typecheck. First green run: `45424231687`, all three jobs.
 
+**Two more CI fixes on 25 Nov, both found by pushing rather than by reading:**
+
+1. The e2e job targeted the deployed URL, so it could be green while production ran
+   an older release — and that is what happened: the deployed app returns 404 for
+   four pages that exist in the repository. It now builds the commit under test,
+   serves it on :3010 and runs the same suite against it (T4 closed in
+   `.qa/TESTING.md`).
+2. That new build failed in 25 s with `Cannot find module 'elysia'`, the same
+   cause as the frontend job: `tsconfig` includes `../server/src/index.ts`. Both
+   jobs now install the server dependencies.
+
+Final state after those: run `45643200476`, e2e 41 s, server 8 s, frontend 33 s,
+all green.
+
 **RLS is verified locally, end to end on the policy level (24 Nov).** Two things
 exist now:
 
