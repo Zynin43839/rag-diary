@@ -196,11 +196,32 @@ and the second could not read, fetch, update or delete the first one's row. The 
 failure was `check_ip_rate_limit` (404). Two QA accounts remain
 (`qa-rls-*@example.com`); the probe rows are gone.
 
-**Pending operator step:** `%TEMP%\opencode\APPLY_PENDING_2026-11-25.sql` — ten
-migration files in README order, one transaction, dry-run on PostgreSQL 17 with
-the resulting shape checked (8 tables, 4 authenticated-only policies, the
-four-argument limiter, GIN index, 161 shape families, 48 mood states). Paste it into
-the Supabase SQL editor; the last block deletes the two QA accounts.
+**Applied on 25 Nov, and the product now works end to end.** Nine of the ten
+migration files ran in one transaction through the write-capable MCP connection
+(the bundle at `%TEMP%\opencode\APPLY_PENDING_2026-11-25.sql`; the whole thing
+rolls back if any statement fails, which was proven when the first attempt hit an
+error and left the two-table state untouched). `2026-11-23_vector_search_tuning.sql`
+cannot run on Supabase at all and was replaced by `2026-11-25_hnsw_ef_search.sql`
+(S19). Live state: 8 tables, 4 policies all `to authenticated`, the four-argument
+limiter, `check_ip_rate_limit`, the GIN index, 161 shape families, 48 mood states.
+
+**The bigger find: nothing wrote a mood.** `mixForEntry` threw "entry has no mood"
+for every entry, because the notes API accepted only `content`, `tag` and `allowAi`,
+and the composer had no mood control. The endpoint was therefore unreachable in
+practice no matter what the database contained (S18). Fixed by accepting `mood`,
+`moodIntensity` and `moodMix` on POST/PATCH and adding the eight-group selector to
+the composer. A real entry saved with `mood: joy, intensity 2` now renders an 80 KB
+JPEG.
+
+**Full product check:** `29/29` in one run of a throwaway account - every route,
+sign up, write, read, mood round trip, semantic search, chat, summarise, image,
+export, delete. The script lives in `%TEMP%\opencode\verify-site.mjs` and is not
+committed: it needs a live project, an AI key and network. Promote it into the repo
+if it should run on demand.
+
+Both QA accounts used by `check:rls` and every account the completeness run created
+have been deleted; 0 remain. The diary's own 15 entries were never read or changed.
+
 
 **Local DNS is unreliable for this host.** The router resolver answered `ENOTFOUND`
 for the project twice while Cloudflare over HTTPS returned 172.64.149.246 /

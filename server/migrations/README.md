@@ -25,10 +25,20 @@ functions), then the files below in order.
 | 9 | `2026-11-23_ip_rate_limit.sql` | `ip_rate_limits` + `check_ip_rate_limit` for anonymous routes | no |
 | 10 | `2026-11-23_fts_index.sql` | GIN index backing the keyword branch of search | no |
 | 11 | `2026-11-23_vector_search_tuning.sql` | `hnsw.ef_search = 100` on both search functions | **yes** |
+| 12 | `2026-11-25_hnsw_ef_search.sql` | the same setting, written so it can actually be applied on Supabase (`set_config` inside the function) | **yes** |
 
 `2026-11-23_vector_search_tuning.sql` cannot run on a Postgres without the
 `vector` extension, so it is last: everything before it works on a plain cluster
 and can be tested there.
+
+**File 11 does not apply on Supabase.** It stores `set hnsw.ef_search = 100` in the
+function header, and the `postgres` role there is not a real superuser, so
+PostgreSQL answers `42501: permission denied to set parameter "hnsw.ef_search"`.
+The same error comes back from `alter role ... set` and `alter database ... set`.
+File 12 replaces both functions with a version that calls
+`set_config('hnsw.ef_search', '100', true)` in the body, which runs once the
+extension is loaded and is scoped to the transaction. Apply 12 on Supabase and
+treat 11 as documentation of the intent.
 
 ## Verification
 

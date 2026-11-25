@@ -4,7 +4,31 @@ import { enforceRateLimit } from '../../lib/rate-limit';
 import { generateEmbedding } from '../ai/rag';
 
 /** Columns the client actually needs (no embedding, no user_id). */
-const PUBLIC_COLUMNS = 'id, content, tag, created_at';
+const PUBLIC_COLUMNS = 'id, content, tag, created_at, mood, mood_intensity';
+
+/**
+ * The eight Plutchik groups the palette is built from (see the mood_states
+ * migration). The database dropped its CHECK when mood_states became the single
+ * source of valid moods, so the API validates the list instead of accepting any
+ * string and failing later at render time.
+ */
+const MOOD_NAMES = t.Union([
+    t.Literal('joy'),
+    t.Literal('trust'),
+    t.Literal('fear'),
+    t.Literal('surprise'),
+    t.Literal('sadness'),
+    t.Literal('disgust'),
+    t.Literal('anger'),
+    t.Literal('anticipation'),
+]);
+
+/** One entry of a mixed mood: a group, its intensity, and how much it weighs. */
+const MOOD_WEIGHT = t.Object({
+    mood: MOOD_NAMES,
+    intensity: t.Integer({ minimum: 1, maximum: 3 }),
+    w: t.Number({ minimum: 0, maximum: 1 }),
+});
 
 /**
  * Embeddings come from an external provider, so they are opt-in.
@@ -62,6 +86,12 @@ export const noteRoutes = new Elysia()
                 tag: body.tag || 'General',
                 embedding,
                 user_id: user.id,
+                // The image endpoint paints from these. Until this existed nothing
+                // in the product ever wrote them, so every entry had no mood and
+                // /notes/:id/image could only answer "Note has no mood yet".
+                mood: body.mood ?? null,
+                mood_intensity: body.mood ? body.moodIntensity ?? 2 : null,
+                mood_mix: body.moodMix ?? null,
             }])
             .select(PUBLIC_COLUMNS);
 
@@ -72,7 +102,10 @@ export const noteRoutes = new Elysia()
         body: t.Object({
             content: t.String({ minLength: 1, maxLength: 20000 }),
             tag: t.Optional(t.String({ maxLength: 50 })),
-            allowAi: t.Optional(t.Boolean())
+            allowAi: t.Optional(t.Boolean()),
+            mood: t.Optional(MOOD_NAMES),
+            moodIntensity: t.Optional(t.Integer({ minimum: 1, maximum: 3 })),
+            moodMix: t.Optional(t.Array(MOOD_WEIGHT, { minItems: 1, maxItems: 3 }))
         })
     })
 
@@ -105,6 +138,16 @@ export const noteRoutes = new Elysia()
             content: body.content,
             tag: body.tag || 'General',
         };
+        // Editing the mood is allowed independently of the text, so an entry
+        // painted before the image endpoint had an input path can be fixed by
+        // re-saving it.
+        if (body.mood !== undefined) {
+            patch.mood = body.mood ?? null;
+            patch.mood_intensity = body.mood ? body.moodIntensity ?? 2 : null;
+        }
+        if (body.moodMix !== undefined) {
+            patch.mood_mix = body.moodMix ?? null;
+        }
         if (body.allowAi) {
             const embedding = await embedOrNull(body.content, true);
             if (embedding) patch.embedding = embedding;
@@ -128,6 +171,9 @@ export const noteRoutes = new Elysia()
         body: t.Object({
             content: t.String({ minLength: 1, maxLength: 20000 }),
             tag: t.Optional(t.String({ maxLength: 50 })),
-            allowAi: t.Optional(t.Boolean())
+            allowAi: t.Optional(t.Boolean()),
+            mood: t.Optional(MOOD_NAMES),
+            moodIntensity: t.Optional(t.Integer({ minimum: 1, maximum: 3 })),
+            moodMix: t.Optional(t.Array(MOOD_WEIGHT, { minItems: 1, maxItems: 3 }))
         })
     });

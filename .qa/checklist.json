@@ -460,6 +460,42 @@
       "placeholders": ["TODO", "TBD", "FIXME", "???"]
     },
     {
+      "name": "Notes API can store a mood",
+      "path": "server/src/modules/notes/note.ts",
+      "kind": "ts",
+      "must": [
+        "mood: t.Optional(MOOD_NAMES)",
+        "moodIntensity: t.Optional(t.Integer({ minimum: 1, maximum: 3 }))",
+        "mood_mix: body.moodMix ?? null",
+        "t.Literal('anticipation')"
+      ],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "The composer sends the mood",
+      "path": "frontend/src/components/diary/diaryForm.tsx",
+      "kind": "ts",
+      "must": ["const MOODS", "moodIntensity:", "setMood(", "'diary.moodLabel'"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "The applied ef_search migration exists",
+      "path": "server/migrations/2026-11-25_hnsw_ef_search.sql",
+      "kind": "sql",
+      "must": [
+        "set_config('hnsw.ef_search', '100', true)",
+        "create or replace function public.match_diary_entries",
+        "create or replace function public.search_diary_entries"
+      ],
+      "must_regex": [],
+      "forbid_regex": ["set hnsw\\.ef_search = 100\\s*$"],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
       "name": "Setup doc points at scripts that exist",
       "path": "server/SUPABASE-SETUP.md",
       "kind": "md",
