@@ -67,7 +67,7 @@ const app = new Elysia()
      * `?deep=1` adds a database round-trip so a monitor can tell "the process is
      * up" from "the process can reach its data". The probe is a HEAD count on a
      * table every signed-in user may read; RLS returns zero rows, which is all
-     * this needs â€” it is measuring reachability, not data.
+     * this needs — it is measuring reachability, not data.
      */
     .get(
         "/health",

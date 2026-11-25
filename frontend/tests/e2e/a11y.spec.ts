@@ -7,6 +7,10 @@ import AxeBuilder from '@axe-core/playwright'
  *
  * Only serious and critical violations fail the build: minor ones are reported
  * by axe but would block every commit for cosmetic reasons.
+ *
+ * Coverage: every page a visitor can reach without signing in. The signed-in
+ * pages need a session, so they are checked by hand and listed as a gap in
+ * .qa/ACCESSIBILITY.md rather than pretended here.
  */
 const BLOCKING = new Set(['serious', 'critical'])
 
@@ -21,12 +25,21 @@ const audit = async (page: Parameters<typeof AxeBuilder>[0]['page']) => {
   }))
 }
 
-test('the sign-in page has no blocking accessibility violations', async ({ page }) => {
-  await page.goto('/login')
-  await expect(page.locator('input[type="email"]')).toBeVisible()
-  const blocking = await audit(page)
-  expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([])
-})
+const PUBLIC_PAGES = [
+  { path: '/login', marker: 'input[type="email"]' },
+  { path: '/register', marker: 'input[type="email"]' },
+  { path: '/forgot-password', marker: 'input[type="email"]' },
+  { path: '/privacy', marker: 'h1' },
+]
+
+for (const { path, marker } of PUBLIC_PAGES) {
+  test(`${path} has no blocking accessibility violations`, async ({ page }) => {
+    await page.goto(path)
+    await expect(page.locator(marker)).toBeVisible()
+    const blocking = await audit(page)
+    expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([])
+  })
+}
 
 test('the sign-in page in English has no blocking accessibility violations', async ({ page }) => {
   await page.goto('/login')

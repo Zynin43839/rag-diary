@@ -25,6 +25,24 @@ SCAN = [
 
 SKIP_DIRS = {"node_modules", ".next", ".git", "test-results", "playwright-report"}
 
+# A double-encoded character (utf-8 bytes read as cp1252) contains no U+FFFD, so
+# the replacement-character test above does not see it. Build the map from the
+# characters themselves, the same way fix_mojibake.py does for the docs.
+TARGETS = (
+    "\u2500\u2502\u250c\u2510\u2514\u2518\u251c\u2524\u252c\u2534\u253c"
+    "\u2014\u2013\u2018\u2019\u201c\u201d\u2026\u00a0"
+    "\u2022\u00b7\u2192\u2190\u2713\u2717\u00d7"
+    "\u0e01\u0e02\u0e03\u0e04\u0e07\u0e0a\u0e0d\u0e11\u0e19\u0e1b\u0e1f\u0e23\u0e25\u0e27\u0e2a\u0e2b\u0e2d"
+)
+MOJIBAKE = {}
+for _ch in TARGETS:
+    try:
+        _broken = _ch.encode("utf-8").decode("cp1252")
+    except UnicodeDecodeError:
+        continue
+    if _broken != _ch and len(_broken) > 1:
+        MOJIBAKE[_broken] = _ch
+
 quiet = "--quiet" in sys.argv
 bad = []
 scanned = 0
@@ -43,12 +61,12 @@ for rel, exts in SCAN:
                 bad.append((path, "not valid UTF-8", []))
                 continue
             scanned += 1
-            if "\ufffd" in text:
-                hits = [
-                    (i, line.strip()[:90])
-                    for i, line in enumerate(text.split("\n"), 1)
-                    if "\ufffd" in line
-                ]
+            hits = [
+                (i, line.strip()[:90])
+                for i, line in enumerate(text.split("\n"), 1)
+                if "\ufffd" in line or any(seq in line for seq in MOJIBAKE)
+            ]
+            if hits:
                 bad.append((path, "%d line(s)" % len(hits), hits))
 
 print("scanned %d source file(s)" % scanned)
@@ -60,6 +78,6 @@ for path, detail, hits in bad:
 
 print()
 if bad:
-    print("RESULT: FAIL - %d file(s) contain U+FFFD" % len(bad))
+    print("RESULT: FAIL - %d file(s) contain U+FFFD or mojibake" % len(bad))
     sys.exit(1)
-print("RESULT: PASS - no U+FFFD in any scanned file")
+print("RESULT: PASS - no U+FFFD and no mojibake in any scanned file")

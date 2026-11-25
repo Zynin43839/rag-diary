@@ -426,6 +426,40 @@
       "placeholders": ["TODO", "TBD", "FIXME", "???"]
     },
     {
+      "name": "Integration test covers the unauthenticated surface",
+      "path": "server/tests/integration.test.ts",
+      "kind": "ts",
+      "must": [
+        "app.handle(new Request",
+        "process.env.VERCEL = '1'",
+        "every response carries a request id",
+        "personal-data routes refuse an anonymous caller",
+        "a foreign Origin is refused before the handler runs",
+        "not cacheable"
+      ],
+      "must_regex": [],
+      "forbid_regex": ["SUPABASE_URL = 'https://"],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "a11y spec covers every public page",
+      "path": "frontend/tests/e2e/a11y.spec.ts",
+      "kind": "ts",
+      "must": ["/login", "/register", "/forgot-password", "/privacy", "wcag2a", "wcag2aa"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "No remote image host is allowed",
+      "path": "frontend/next.config.ts",
+      "kind": "ts",
+      "must": ["remotePatterns: []"],
+      "must_regex": [],
+      "forbid_regex": ["blob\\.core\\.windows\\.net"],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
       "name": "Setup doc points at scripts that exist",
       "path": "server/SUPABASE-SETUP.md",
       "kind": "md",

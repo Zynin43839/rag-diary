@@ -9,12 +9,12 @@ from a command that was actually executed, not from reading a script name.
 
 | Suite | Files | Tests | Runs in CI | Time |
 | --- | --- | --- | --- | --- |
-| Server unit (`server/tests`) | 7 | **43 pass, 0 fail** | yes | ~0.1 s |
+| Server unit + integration (`server/tests`) | 8 | **53 pass, 0 fail** | yes | ~1.5 s |
 | Frontend unit (`frontend/tests`, e2e excluded) | 3 | **17 pass, 0 fail** | yes | ~0.1 s |
 | Image invariants (`server/scripts/image-harness.ts`) | 1 script | T1-T3, T21-T25 | yes (added this pass) | ~20 s at 3 seeds |
 | E2E smoke + a11y (`frontend/tests/e2e`) | 2 | Playwright | yes, against the deployed URL | ~1 min || Full QA checklist (`.qa/checklist.json`) | 1 config | **119 checks** | no, local only | ~2 min |
 
-Total unit tests: **60** (43 + 17).
+Total unit tests: **70** (53 + 17).
 
 ## 2. What each layer protects
 
@@ -74,6 +74,9 @@ which are gitignored, so a clean checkout does not contain them.
 | Date | Command | Result |
 | --- | --- | --- |
 | 2026-11-24 | `cd server && bun test` | 43 pass, 0 fail (5 `hashIp` tests added) |
+| 2026-11-25 | `cd server && bun test` | **53 pass, 0 fail** — 10 of them the new unauthenticated-surface integration test |
+| 2026-11-25 | integration test scope | `/health` shape, `x-request-id` on every response, eight personal-data routes answering 401, `no-store` on a 401 JSON, foreign Origin refused with 403, allowed Origin still 401, unknown route 404, malformed body 4xx not 5xx |
+| 2026-11-25 | `bun run test:e2e` against a local production build | **8 pass**: 4 public pages through axe + the English sign-in page + 3 smoke |
 | 2026-11-24 | `bun test frontend/tests --path-ignore-patterns "**/e2e/**"` | 17 pass, 0 fail |
 | 2026-11-24 | `bun run test:e2e` against a local production build on :3010 | 5 pass, 0 fail (4 smoke + 1 a11y file's 2 tests) |
 | 2026-11-24 | click-through of all 14 routes in Chrome, production build | every route rendered; unknown route 404; no page error |

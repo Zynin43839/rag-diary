@@ -51,9 +51,12 @@ const nextConfig: NextConfig = {
     ]
   },
   images: {
-    remotePatterns: [
-      { protocol: 'https', hostname: '**.blob.core.windows.net' },
-    ],
+    // No remote host is allowed on purpose. Every next/image source is a local
+    // asset (/samples/*, /Rag-Diary-Logo.png); generated pictures arrive as a
+    // data URL and render through a plain <img>. The previous entry allowed any
+    // Azure blob host, which nothing used - a wildcard that only widened what a
+    // compromised upstream could make the optimiser fetch.
+    remotePatterns: [],
   },
   async rewrites() {
     return [

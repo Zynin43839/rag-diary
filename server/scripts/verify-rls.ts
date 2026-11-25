@@ -139,10 +139,31 @@ console.log(`Supabase project: ${url}`);
 console.log(`Anon key: ${key.slice(0, 12)}... (${key.length} chars, not a service-role key)\n`);
 
 /**
- * A wrong project ref and a dead network produce the same generic connect error,
- * which is how "the project was deleted" gets misread as "this machine is
- * offline". Resolve the host first so the message names the real cause.
+ * A wrong project ref, a dead network and a filtering resolver produce the same
+ * generic connect error, which is how "the project was deleted" got misread as
+ * "this machine is offline" - and later, how a router filtering *.supabase.co got
+ * misread as a deleted project. Resolve the host first, and when the local
+ * resolver says the name does not exist, ask Cloudflare over HTTPS: if DoH knows
+ * the name, the resolver is the problem, not the project.
  */
+async function dohResolve(host: string): Promise<string[] | null> {
+    try {
+        const res = await fetch(
+            `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=A`,
+            {
+                headers: { accept: 'application/dns-json' },
+                signal: AbortSignal.timeout(8000),
+            }
+        );
+        if (!res.ok) return null;
+        const body = (await res.json()) as { Answer?: Array<{ type: number; data: string }> };
+        const ips = (body.Answer ?? []).filter((a) => a.type === 1).map((a) => a.data);
+        return ips.length ? ips : null;
+    } catch {
+        return null;
+    }
+}
+
 const host = new URL(url).host;
 console.log('0. DNS');
 try {
@@ -151,11 +172,22 @@ try {
 } catch (err) {
     const code = (err as { code?: string }).code;
     if (code === 'ENOTFOUND' || code === 'EAI_NODATA' || code === 'ENODATA') {
-        console.error(`  FAIL  ${host} does not exist (${code})`);
-        console.error('        Supabase only publishes DNS for a project that exists, and there is no');
-        console.error('        wildcard: a missing record means the ref is wrong, or the project was');
-        console.error('        deleted, restored elsewhere, or moved to another organisation.');
-        console.error('        Take the URL from Settings -> API -> Project URL and update server/.env.');
+        const viaDoh = await dohResolve(host);
+        if (viaDoh) {
+            console.error(`  FAIL  your resolver says ${host} does not exist (${code}), but it does`);
+            console.error(`        Cloudflare resolves it to ${viaDoh.join(', ')}.`);
+            console.error('        The project is fine: the DNS resolver this machine uses is');
+            console.error('        filtering or failing the name. Change the resolver (1.1.1.1 or');
+            console.error('        8.8.8.8) or turn on DNS-over-HTTPS, then re-run.');
+            console.error('        Until then the API cannot reach Supabase from here, even though');
+            console.error('        the deployed app can.');
+        } else {
+            console.error(`  FAIL  ${host} does not exist anywhere (${code})`);
+            console.error('        Cloudflare does not know the name either, so this is not a local');
+            console.error('        resolver problem. The ref is wrong, or the project was deleted,');
+            console.error('        restored elsewhere, or moved to another organisation.');
+            console.error('        Take the URL from Settings -> API -> Project URL and update server/.env.');
+        }
     } else {
         console.error(`  FAIL  DNS lookup failed: ${code ?? String(err)}`);
         console.error('        This one is a network problem, not a wrong ref.');

@@ -292,6 +292,7 @@ export default function AIGenerator() {
         <div className="mt-8 text-center">
           <p className="pa-label">{imageIsLocal ? t('ai.localCardAlt') : t('ai.saved')}</p>
           {/* The provider may return a data URL, which next/image cannot optimise. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={imageUrl}
             alt={imageIsLocal ? t('ai.localCardAlt') : t('ai.resultAlt')}

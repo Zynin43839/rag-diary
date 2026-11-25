@@ -129,19 +129,14 @@ exist now:
    first) fails with "B can see A rows", so the check is known to be able to fail.
 2. `server/scripts/verify-rls.ts` (`bun run check:rls`) does the same over the
    Supabase HTTP API and also checks that both search RPCs stay inside one
-   account. It has **not** run, and the reason is not the network: the ref in
-   `server/.env` (`vnxrcyedurtiwrglxzsw`) returns `ENOTFOUND`. DNS and egress are
-   fine - `supabase.co` and `github.com` resolve, npm and GitHub work - and
-   `*.supabase.co` has no wildcard, so a missing record means the project no
-   longer exists at that ref. The sibling `Microfish` project points at the same
-   dead ref. `check:rls` now resolves the host first and says exactly this instead
-   of reporting a generic connect failure; the earlier note that "this machine
-   cannot reach Supabase" was wrong and is corrected here.
+   account. **It ran on 25 Nov against the live project** and the isolation held:
+   B could not read, fetch, update or delete A's row, and A's row survived
+   unchanged. The only failure was `check_ip_rate_limit` (404), because that
+   migration was never applied - see S17 and the operator step above.
 
-What that leaves open: the Supabase HTTP layer and the two search RPCs. Run
-`bun run check:supabase && bun run check:rls` on a connected machine, then
-PEER_REVIEW #22 can close. `server/SUPABASE-SETUP.md` §6 points at these commands
-instead of the old script in `%TEMP%`, which was not a rebuild path.
+What that leaves open: applying the ten migrations, then re-running `check:rls`
+and rendering one real entry. `server/SUPABASE-SETUP.md` §6 points at these
+commands instead of the old script in `%TEMP%`, which was not a rebuild path.
 
 **Build trap found 24 Nov (not a code bug):** `next/font/google` downloads Noto Sans
 Thai during `next build`. When a previous download left a partial entry in
@@ -168,7 +163,39 @@ static routes including `/privacy`, `/forgot-password`, `/reset-password`,
 `/robots.txt` = `User-Agent: *` / `Disallow: /`, and `/login` carries
 `<meta name="robots" content="noindex, nofollow, nocache"/>`.
 
+**Supabase MCP and what it exposed (25 Nov).** The official remote MCP is now
+configured read-only (`https://mcp.supabase.com/mcp?read_only=true`, OAuth, no
+token). The OAuth grant is bound to the URL: changing the query string (for
+example dropping `read_only`) invalidates it and needs `opencode mcp auth supabase`
+again, which is why write work is handed over as a single SQL file instead of
+flipping the connection back and forth.
+
+What it showed, and it matters more than anything else in this file: **the deployed
+database is at `schema.sql` only.** Two public tables, one `check_rate_limit(uuid,
+int, int)` (the app calls the four-argument version), no `ip_rate_limits`, no GIN
+index, no `hnsw.ef_search`, and the four policies still `to public` — the
+performance advisor confirms with `auth_rls_initplan` ×4. Both rate limiters fail
+open, so **every rate limit in production is silently off** (S17).
+
+The RLS claim itself held in production: `bun run check:rls` created two accounts,
+and the second could not read, fetch, update or delete the first one's row. The only
+failure was `check_ip_rate_limit` (404). Two QA accounts remain
+(`qa-rls-*@example.com`); the probe rows are gone.
+
+**Pending operator step:** `%TEMP%\opencode\APPLY_PENDING_2026-11-25.sql` — ten
+migration files in README order, one transaction, dry-run on PostgreSQL 17 with
+the resulting shape checked (8 tables, 4 authenticated-only policies, the
+four-argument limiter, GIN index, 161 shape families, 48 mood states). Paste it into
+the Supabase SQL editor; the last block deletes the two QA accounts.
+
+**Local DNS is unreliable for this host.** The router resolver answered `ENOTFOUND`
+for the project twice while Cloudflare over HTTPS returned 172.64.149.246 /
+104.18.38.10 the whole time, which is what produced two wrong diagnoses in a row
+(offline machine, then deleted project). `check:rls` now resolves the host first,
+then cross-checks with DoH, and names which of the three cases it is.
+
 **Two decisions still open** (both need a human, not a measurement):
+
 - PEER_REVIEW #16: a light mixture reads faint on cream paper. Darken the paper
   per mixture, or accept a quieter picture?
 - PEER_REVIEW #17: fear purple next to disgust green reads as poisonous. Lower

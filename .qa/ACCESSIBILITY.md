@@ -1,8 +1,13 @@
 # Accessibility register — RAG-Diary
 
-Checked 24 November 2026 by reading the components and computing contrast from the
-colour tokens. An automated axe scan and a screen-reader pass have **not** been
-run; both need a browser against a running app.
+Checked 24–25 November 2026 by reading the components, computing contrast from the
+colour tokens, and running axe in a real browser through Playwright.
+
+**What is automated now:** the four public pages (`/login`, `/register`,
+`/forgot-password`, `/privacy`) and `/login` in English are scanned on every push,
+and only `serious` / `critical` violations fail the build. **What is still manual:**
+every signed-in page, and the screen-reader pass. Those need a session, so they are
+listed as a gap below rather than claimed.
 
 ---
 
@@ -10,6 +15,7 @@ run; both need a browser against a running app.
 
 | Item | Result |
 | --- | --- |
+| Automated axe coverage | **4 public pages** (`/login`, `/register`, `/forgot-password`, `/privacy`) plus `/login` in English, on every push (25 Nov). Signed-in pages are still checked by hand — see the gap below |
 | Document language | `lang="th"` on `<html>` |
 | Headings | 6 `h1` across pages, 9 `h2`; one `h1` per page |
 | Images | every `next/image` has `alt` (3/3) |
