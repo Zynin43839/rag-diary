@@ -98,7 +98,7 @@ The `docs/` folder holds a 25-document Business Analysis / System Analysis portf
 - Entry point: `docs/README.md` (folder map + index of all 25 documents + reading paths)
 - Central register: `docs/DOCUMENT-PLAN.md` (statuses, process, locked decisions L-01..L-07, per-document decision log)
 - Groups: case study (00), discovery (01), requirements (02), modeling (03), design (04), quality (05), delivery (06)
-- Key IDs: FR-01..15, NFR-01..08, UC-01..06, US-01..10, BR-01..10, GAP-01..06, R-01..R-11, TC-01..23, D-00..D-24
+- Key IDs: FR-01..15, NFR-01..08, UC-01..06, US-01..10, BR-01..10, GAP-01..07, R-01..R-11, TC-01..24, D-00..D-24
 - Export: PDFs are generated into `output/pdf/` (pandoc md->html, then headless Chrome print-to-pdf)
 
 When editing a document, update its status and decision log in `docs/DOCUMENT-PLAN.md`.

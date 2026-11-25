@@ -48,6 +48,7 @@ export const en = {
   'home.settingsDesc': 'Account and data',
 
   'auth.loginTitle': 'Log in',
+  'auth.checkFailed': 'Could not reach the server, so the session could not be checked. Your entries are safe; please try again later.',
   'auth.loginSubtitle': 'Log in to open your diary',
   'auth.email': 'Email',
   'auth.password': 'Password',

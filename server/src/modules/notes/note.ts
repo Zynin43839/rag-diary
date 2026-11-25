@@ -131,13 +131,31 @@ export const noteRoutes = new Elysia()
 
     .patch("/notes/:id", async ({ db, user, params, body, set }) => {
         await enforceRateLimit(db, user.id, 60, 60, 'notes.write');
-        // Re-embedding is opt-in like the first save. Without the flag the
-        // existing vector is left untouched, so a user who never consented does
-        // not start leaking text by editing a typo.
-        const patch: Record<string, unknown> = {
-            content: body.content,
-            tag: body.tag || 'General',
-        };
+
+        // Read the row first. Two decisions depend on what is already stored:
+        // whether the tag survives an edit that omits it, and whether the vector
+        // has to be rebuilt. Reading is one indexed row by primary key.
+        const { data: existing, error: readError } = await db
+            .from('diary_entries')
+            .select('id, content')
+            .eq('id', params.id)
+            .eq('user_id', user.id)
+            .maybeSingle();
+        if (readError) throw new Error(readError.message);
+        if (!existing) {
+            set.status = 404;
+            return { error: 'Note not found' };
+        }
+
+        const patch: Record<string, unknown> = { content: body.content };
+
+        // Keep the stored tag when the caller sends nothing or a blank string.
+        // The editor sends `tag: editTag` and editTag is '' when the user did not
+        // touch it, so `body.tag || 'General'` used to relabel every such edit.
+        if (typeof body.tag === 'string' && body.tag.trim()) {
+            patch.tag = body.tag.trim();
+        }
+
         // Editing the mood is allowed independently of the text, so an entry
         // painted before the image endpoint had an input path can be fixed by
         // re-saving it.
@@ -148,9 +166,22 @@ export const noteRoutes = new Elysia()
         if (body.moodMix !== undefined) {
             patch.mood_mix = body.moodMix ?? null;
         }
-        if (body.allowAi) {
-            const embedding = await embedOrNull(body.content, true);
-            if (embedding) patch.embedding = embedding;
+
+        // Only touch the vector when the text actually changed. Re-embedding
+        // identical text would spend a provider call for nothing, and clearing it
+        // on a tag-only edit would silently drop the row out of search.
+        if (body.content !== existing.content) {
+            if (body.allowAi) {
+                // Consent was given, so the text may go to the provider. A failure
+                // leaves null rather than a vector for text that no longer exists.
+                patch.embedding = await embedOrNull(body.content, true);
+            } else {
+                // No consent: the old vector describes text the entry no longer
+                // contains, so semantic search would keep returning it for the old
+                // wording. Clearing it is the honest state; /ai/index backfills it
+                // once the user opts in.
+                patch.embedding = null;
+            }
         }
         const { data, error } = await db
             .from('diary_entries')

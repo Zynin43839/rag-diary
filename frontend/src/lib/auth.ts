@@ -35,26 +35,41 @@ export async function login(email: string, password: string): Promise<AuthResult
   return (await postJson('/auth/login', { email, password })) as AuthResult
 }
 
+export interface MeResult {
+  user: AuthUser | null
+  /**
+   * True when the answer is "we could not ask" rather than "you are signed out".
+   * A 429 or a 5xx must not be read as a logout: that would hide the user's own
+   * entries behind a login wall and look like a session drop that never happened.
+   */
+  unavailable: boolean
+  status?: number
+}
+
 async function requestMe(): Promise<Response> {
   return fetch(`${API_BASE_URL}/auth/me`, { credentials: 'include' })
 }
 
-export async function fetchMe(): Promise<AuthUser | null> {
+export async function fetchMe(): Promise<MeResult> {
   try {
     let res = await requestMe()
     if (res.status === 401 && (await refreshAccessToken())) {
       res = await requestMe()
     }
+    if (res.status === 401) {
+      // A real 401 after the one refresh attempt: this browser has no session.
+      return { user: null, unavailable: false, status: 401 }
+    }
     if (!res.ok) {
-      // Anything other than a successful refresh (5xx / gateway error) leaves
-      // the cookie alone and reports "unknown" instead of signing out.
-      return null
+      // 429, a gateway error, anything else: the session may still be valid, so
+      // report "unknown" and leave the cookie alone.
+      return { user: null, unavailable: true, status: res.status }
     }
     const data = await res.json().catch(() => ({}))
-    return (data?.user as AuthUser) ?? null
+    return { user: (data?.user as AuthUser) ?? null, unavailable: false, status: res.status }
   } catch {
-    // Network failure must not leave the app stuck on `loading`.
-    return null
+    // Network failure: unknown, not signed out.
+    return { user: null, unavailable: true }
   }
 }
 

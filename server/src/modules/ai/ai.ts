@@ -56,8 +56,25 @@ export const aiRoutes = new Elysia()
                 console.warn('[ai.index] skipped one row:', (err as Error).message?.slice(0, 120));
             }
         }
-        const fetched = data?.length ?? 0;
-        return { indexed, remaining: Math.max(0, fetched - indexed) };
+        // `remaining` must mean "rows of this user that still have no vector", not
+        // "rows left over from this batch". The old value was fetched - indexed,
+        // which is 0 whenever all ten succeeded, so the client stopped after one
+        // round and a 25-row backlog would never clear.
+        //
+        // The count query is the cheapest way to report the true figure: the
+        // alternative (return hasMore and let the client probe until an empty
+        // batch) costs exactly one more request per backfill, from the client
+        // side, and this endpoint is capped at 6 calls a minute. One HEAD count
+        // inside a response the caller already made is the better trade.
+        const { count, error: countError } = await db
+            .from('diary_entries')
+            .select('id', { count: 'exact', head: true })
+            .eq('user_id', user.id)
+            .is('embedding', null);
+        if (countError) {
+            console.warn('[ai.index] could not count the backlog:', countError.message?.slice(0, 120));
+        }
+        return { indexed, remaining: count ?? 0 };
     })
 
     .post("/search/semantic", async ({ db, user, body }) => {

@@ -1,6 +1,7 @@
 'use client'
 
 import { api } from '@/lib/api'
+import { hasAiConsent } from '@/lib/consent'
 import { DIARY_ENTRIES_QUERY_KEY, useDiaryEntries } from '@/lib/hooks/useDiary'
 import { DiaryEntry } from '@/types/diary'
 import { useToast } from '@/components/ui/toast'
@@ -39,7 +40,10 @@ export default function DiaryList() {
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, content, tag }: { id: string; content: string; tag: string }) => {
-      const { error } = await api.notes({ id }).patch({ content, tag })
+      // Send the consent flag the same way the composer does. Without it the
+      // server must drop the old vector on a content edit (the text changed, so
+      // the stored embedding no longer describes this entry).
+      const { error } = await api.notes({ id }).patch({ content, tag, allowAi: hasAiConsent() })
       if (error) throw new Error(String(error.value))
     },
     onSuccess: () => {
