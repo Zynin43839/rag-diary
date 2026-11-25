@@ -40,6 +40,27 @@ File 12 replaces both functions with a version that calls
 extension is loaded and is scoped to the transaction. Apply 12 on Supabase and
 treat 11 as documentation of the intent.
 
+## State of the live project (26 Nov 2026)
+
+Everything above is applied to the project `vnxrcyedurtiwrglxzsw`. It was applied
+as raw SQL through the Supabase MCP, not through the CLI, so
+`supabase_migrations.schema_migrations` is **empty** and `list_migrations` reports
+nothing. That is expected here, not evidence that the files never ran:
+
+- Do not conclude "the database is empty" from an empty migration history.
+- Re-running a file is safe (they are idempotent), except
+  `2026-11-25_hnsw_ef_search.sql`, which replaces both search functions.
+- `2026-11-23_vector_search_tuning.sql` is skipped on Supabase: the `postgres` role
+  there is not a superuser, so the `set ... ` header form returns 42501. File 12 does
+  the same job with `set_config` inside the function.
+
+Verify the state with these two, both of which pass against the live project:
+
+| Date | Check | Result |
+| --- | --- | --- |
+| 2026-11-26 | `server/scripts/verify-schema.sql` | 15/15 claims true |
+| 2026-11-26 | `bun run check:rls` | 11/11, limiter returned `[true,true,false,false]` |
+
 ## Verification
 
 Every file was run twice on a throwaway Postgres 17 cluster and checked for the

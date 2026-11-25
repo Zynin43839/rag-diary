@@ -110,6 +110,9 @@ route cannot read another user's rows.
 | 2026-11-25 | mood round trip and image render | `POST /notes` with `mood: joy, intensity 2` returns it on read, and `/notes/:id/image` answers 200 `image/jpeg` 80 KB (S18 closed) |
 | 2026-11-25 | full product run, one throwaway account | 29/29: every route, sign up, write, read, mood, search, chat, summarise, image, export, delete (see `.qa/TESTING.md`) |
 | 2026-11-25 | QA accounts | 0 remain; all were `qa-*@example.com` and the diary itself was never read or modified |
+| 2026-11-26 | `verify-schema.sql` against the live project | **15/15** claims true (run as a file, not a hand-written query) |
+| 2026-11-26 | `bun run check:rls` after the migrations | **11/11**, including `check_ip_rate_limit` returning `[true,true,false,false]` and both search RPCs staying inside one account |
+| 2026-11-26 | the audit's own correctness | 3 false negatives found and fixed: the index checks compared `USING gin` case-sensitively, and the ef_search check read `proconfig` only, which misses the `set_config` form now in use |
 
 ## 6. Frontend dependency audit (2026-11-24) — critical closed, dev residue open
 

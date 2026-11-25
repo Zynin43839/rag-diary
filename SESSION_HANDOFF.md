@@ -223,6 +223,18 @@ Both QA accounts used by `check:rls` and every account the completeness run crea
 have been deleted; 0 remain. The diary's own 15 entries were never read or changed.
 
 
+**The audit was wrong until it was run (26 Nov).** `verify-schema.sql` had never
+been executed against the live project; it had only been exercised on a throwaway
+cluster. The first real run reported three failures that were the check's fault,
+not the database's: `pg_indexes.indexdef` returns `USING gin` in upper case, so a
+lower-case `like '%using gin%'` never matched, and the ef_search check read
+`proconfig` only, which is empty when the setting comes from `set_config` inside
+the function. Both fixed; the file now returns 15/15 on the project.
+
+**Migration history is empty by design.** The files were applied as raw SQL through
+the MCP, so `supabase_migrations.schema_migrations` has no rows and
+`list_migrations` shows nothing. `server/migrations/README.md` now says so, because
+the next person will otherwise read "no migrations" as "empty database".
 **Local DNS is unreliable for this host.** The router resolver answered `ENOTFOUND`
 for the project twice while Cloudflare over HTTPS returned 172.64.149.246 /
 104.18.38.10 the whole time, which is what produced two wrong diagnoses in a row

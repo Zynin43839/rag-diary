@@ -104,12 +104,16 @@ with checks as (
     -- 5. Vector recall tuning (2026-11-23_vector_search_tuning.sql).
     union all
     select
-        'search functions set hnsw.ef_search = 100',
+        'search functions raise hnsw.ef_search',
         (select count(*) = 2 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
           where n.nspname = 'public'
             and p.proname in ('match_diary_entries', 'search_diary_entries')
-            and array_to_string(p.proconfig, ',') like '%hnsw.ef_search=100%'),
-        (select coalesce(string_agg(p.proname || ':' || coalesce(array_to_string(p.proconfig, ','), 'none'), '; '), 'none')
+            and (array_to_string(p.proconfig, ',') like '%hnsw.ef_search=100%'
+                 or p.prosrc like '%set_config(''hnsw.ef_search''%')),
+        (select coalesce(string_agg(p.proname || ':' ||
+                    case when array_to_string(p.proconfig, ',') like '%hnsw.ef_search=100%' then 'proconfig'
+                         when p.prosrc like '%set_config(''hnsw.ef_search''%' then 'set_config'
+                         else 'none' end, '; '), 'none')
            from pg_proc p join pg_namespace n on n.oid = p.pronamespace
           where n.nspname = 'public'
             and p.proname in ('match_diary_entries', 'search_diary_entries'))
@@ -121,18 +125,21 @@ with checks as (
         'gin index on to_tsvector(content)',
         exists (select 1 from pg_indexes
                  where schemaname = 'public' and tablename = 'diary_entries'
-                   and indexdef like '%using gin%to_tsvector%'),
+                   and lower(indexdef) like '%using gin%'
+                   and lower(indexdef) like '%to_tsvector%'),
         (select coalesce(string_agg(indexname, ', '), 'none') from pg_indexes
-          where schemaname = 'public' and tablename = 'diary_entries' and indexdef like '%gin%')
+          where schemaname = 'public' and tablename = 'diary_entries'
+            and lower(indexdef) like '%using gin%')
 
     union all
     select
         'hnsw index on embedding',
         exists (select 1 from pg_indexes
                  where schemaname = 'public' and tablename = 'diary_entries'
-                   and indexdef like '%using hnsw%'),
+                   and lower(indexdef) like '%using hnsw%'),
         (select coalesce(string_agg(indexname, ', '), 'none') from pg_indexes
-          where schemaname = 'public' and tablename = 'diary_entries' and indexdef like '%hnsw%')
+          where schemaname = 'public' and tablename = 'diary_entries'
+            and lower(indexdef) like '%using hnsw%')
 
     -- 7. pgvector is present, which every vector migration depends on.
     union all
