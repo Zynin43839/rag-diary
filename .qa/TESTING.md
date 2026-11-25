@@ -35,7 +35,7 @@ Total unit tests: **70** (53 + 17).
 | **T1** | Major | The image invariants (proportion, cap, colour separation) were a **script only**; CI never ran them, so a broken renderer import could ship with all unit tests green. | Added an "Image invariants" step to the server job in `.github/workflows/ci.yml` | **Fixed** |
 | **T2** | Minor | The IP-limit bucket hash had no test. | Exported `hashIp` and added `rate-limit.test.ts` (5 tests) | **Fixed** |
 | **T3** | Minor | No coverage number anywhere. | Not added: coverage tooling is a decision, and the counts above are the working substitute | Open |
-| **T4** | Info | E2E runs against the deployed app, not a local build, so a PR can be green while the deployed URL is the previous release. | Acceptable for a smoke suite; the deploy step runs after CI | Accepted |
+| **T4** | Info | E2E ran against the deployed app, not the commit under test, so a PR could be green while production was the previous release. On 25 Nov that is exactly what happened: the deployed app returned 404 for four pages that exist in the repository. | **Closed 25 Nov**: the e2e job builds this commit and serves it on :3010, so the suite tests the code under review. The trade-off is one extra build (~40 s) per run | Closed |
 
 ## 4. CI shape (`.github/workflows/ci.yml`)
 
@@ -43,7 +43,7 @@ Total unit tests: **70** (53 + 17).
 | --- | --- |
 | `frontend` | checkout, bun, node 22, install, **install the server dependencies**, lint, audit (critical only), typecheck, unit tests, build |
 | `server` | checkout, bun, install, audit (critical only), typecheck, unit tests, **image invariants** |
-| `e2e` | checkout, bun, install, Playwright chromium, smoke + a11y against `E2E_BASE_URL` (defaults to the production URL) |
+| `e2e` | checkout, bun, install, **build this commit**, Playwright chromium, start the app on :3010, smoke + a11y against `http://localhost:3010` |
 
 **Why the frontend job installs the server dependencies:** `frontend/tsconfig.json`
 includes `../server/src/index.ts` so the Eden client is typed from the server's

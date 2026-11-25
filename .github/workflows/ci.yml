@@ -75,8 +75,11 @@ jobs:
         run: bun run scripts/image-harness.ts --seeds 3 --mode solve
 
   e2e:
-    # Smoke checks against the deployed app. They answer one question: can a user
-    # still sign in and switch language after this push?
+    # Smoke and accessibility checks against a build of *this commit*, not against
+    # whatever is currently deployed. Targeting the deployed URL meant a pull
+    # request could be green while production still ran an older release - which is
+    # exactly what happened on 25 Nov, when the deployed app returned 404 for four
+    # pages that exist in the repository.
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -86,10 +89,25 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - name: Install
         run: bun install
+      - name: Build
+        run: bun run build
       - name: Install browser
         run: npx playwright install --with-deps chromium
+      - name: Start the app and wait for it
+        run: |
+          nohup bun run start -- --port 3010 > /tmp/app.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:3010/login > /dev/null; then
+              echo "app is up after ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "the app did not start"
+          cat /tmp/app.log
+          exit 1
       - name: Smoke tests
         run: bun run test:e2e
         env:
           CI: '1'
-          E2E_BASE_URL: ${{ vars.E2E_BASE_URL || 'https://rag-diary-app.vercel.app' }}
+          E2E_BASE_URL: http://localhost:3010
