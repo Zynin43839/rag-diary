@@ -18,6 +18,7 @@ process.env.VERCEL = '1';
 // at a closed local port fails in microseconds and never leaves the machine.
 process.env.SUPABASE_URL = 'http://127.0.0.1:9';
 process.env.SUPABASE_ANON_KEY = 'stub-anon-key';
+process.env.GEMINI_API_KEY = 'stub-gemini-key';
 process.env.FRONTEND_ORIGIN = 'https://app.example';
 
 const { default: app } = await import('../src/index');
