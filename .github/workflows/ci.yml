@@ -25,14 +25,12 @@ jobs:
           node-version: 22
       - name: Install
         run: bun install
-      - name: Install the server dependencies too
-        # frontend/tsconfig.json includes ../server/src/index.ts, because the
-        # Eden client is typed from the server's App. The frontend typecheck and
-        # build therefore resolve the server's imports (@elysiajs/cors, openai,
-        # skia-canvas, ...). Locally server/node_modules exists; in CI it did not,
-        # so the frontend job failed with "Cannot find module 'elysia'". This was
-        # red on main since 14 Nov and is fixed here, not worked around.
-        run: cd ../server && bun install
+      # No server install here, on purpose. Until 26 Nov this job ran
+      # `cd ../server && bun install` because frontend/tsconfig.json included
+      # ../server/src/index.ts; that workaround is what kept a broken project
+      # reference green here while the Vercel build failed with "Cannot find
+      # module 'elysia'". The frontend now typechecks only its own files, and this
+      # job must keep failing the same way the host does if that regresses.
       - name: Lint
         # The newer eslint-config-next added rules the code did not satisfy, so
         # lint went red until it was fixed. A green build with a red linter is a

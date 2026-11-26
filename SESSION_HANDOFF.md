@@ -270,6 +270,24 @@ blended entry painted a 95 KB JPEG on the live host.
 The lesson worth keeping: **an optional native dependency must never be imported where
 the whole process depends on it.** A feature nobody used had taken the API offline.
 
+**Releases are automatic now, and that immediately found a second fault.** Both Vercel
+projects had been created by `vercel deploy`, which links only the local folder:
+`project inspect` said `Git Repository: Not connected`, so the eleven pushes on 25
+November could not have deployed anything. After `vercel git connect` and setting
+`rootDirectory` to `frontend` / `server` (a Git build at the repo root has no
+`package.json`), the first Git build failed: `frontend/tsconfig.json` still listed
+`../server/src/index.ts` in `include`, so `next build` typechecked 446 server files
+that had no `node_modules` installed. The entry came from the Eden Treaty commit and
+nothing has imported `@server` since the client started casting the treaty boundary
+once in `lib/api.ts`. Removing it, plus the unused alias and `rootDir: ".."`, fixed the
+build; the QA gate now fails if `../server` returns to that tsconfig.
+
+The lesson here is different from D7 and worth its own line: **a CLI deploy hides
+cross-folder coupling.** Uploading one folder makes a parent-relative path resolve to
+nothing, so a repository that only ever shipped by CLI can carry a broken TypeScript
+project reference indefinitely. Build the way the host will build before trusting a
+green local run.
+
 **Migration history is empty by design.** The files were applied as raw SQL through
 the MCP, so `supabase_migrations.schema_migrations` has no rows and
 `list_migrations` shows nothing. `server/migrations/README.md` now says so, because
