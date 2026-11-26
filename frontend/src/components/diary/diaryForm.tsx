@@ -10,7 +10,7 @@ import { friendlyError } from '@/lib/errors'
 import { useT, type MessageKey } from '@/lib/i18n'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRequireAuth } from '@/utils/auth-context'
-import { MOODS, LEVELS } from '@/lib/moods'
+import { MOODS, LEVELS, buildMix } from '@/lib/moods'
 
 const TAGS: { value: string; labelKey: MessageKey }[] = [
   { value: 'General', labelKey: 'diary.tagGeneral' },
@@ -24,6 +24,10 @@ export default function DiaryForm({ onSaved }: { onSaved?: () => void }) {
   const [tag, setTag] = useState('General')
   const [mood, setMood] = useState<string | null>(null)
   const [intensity, setIntensity] = useState<1 | 2 | 3>(2)
+  // A second feeling is optional. One mood paints in that family's hue; two blend
+  // two families, which is what makes the painting read as more than one colour.
+  const [secondMood, setSecondMood] = useState<string | null>(null)
+  const [showSecond, setShowSecond] = useState(false)
   const [lastSavedTag, setLastSavedTag] = useState<string | null>(null)
   const queryClient = useQueryClient()
   const ensureAuth = useRequireAuth()
@@ -31,7 +35,7 @@ export default function DiaryForm({ onSaved }: { onSaved?: () => void }) {
   const t = useT()
 
   const mutation = useMutation({
-    mutationFn: async (payload: { content: string; tag: string; mood: string | null; intensity: number }) => {
+    mutationFn: async (payload: { content: string; tag: string; mood: string | null; intensity: number; secondMood: string | null }) => {
       const { data, error } = await api.notes.post({
         content: payload.content,
         tag: payload.tag,
@@ -42,6 +46,8 @@ export default function DiaryForm({ onSaved }: { onSaved?: () => void }) {
         // endpoint says so instead of inventing one.
         mood: payload.mood ?? undefined,
         moodIntensity: payload.mood ? payload.intensity : undefined,
+        // A blend goes in mood_mix, which the route prefers over the single mood.
+        moodMix: buildMix(payload.mood, payload.secondMood, payload.intensity) ?? undefined,
       })
       if (error) throw new Error(String(error.value))
       return data
@@ -62,7 +68,7 @@ export default function DiaryForm({ onSaved }: { onSaved?: () => void }) {
     e.preventDefault()
     if (!ensureAuth()) return
     if (!content.trim()) return
-    mutation.mutate({ content: content.trim(), tag, mood, intensity })
+    mutation.mutate({ content: content.trim(), tag, mood, intensity, secondMood })
   }
 
   return (
@@ -98,7 +104,7 @@ export default function DiaryForm({ onSaved }: { onSaved?: () => void }) {
 
       <p className="pa-label mt-1">{t('diary.moodLabel')}</p>
       <p className="mb-2 text-xs text-pa-pencil">{t('diary.moodHint')}</p>
-      <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label={t('diary.moodLabel')}>
         {MOODS.map((item) => (
           <button
             type="button"
@@ -113,7 +119,7 @@ export default function DiaryForm({ onSaved }: { onSaved?: () => void }) {
       </div>
 
       {mood ? (
-        <div className="mb-5 flex flex-wrap items-center gap-2">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
           <span className="pa-label mb-0">{t('diary.intensityLabel')}</span>
           {LEVELS.map((level) => (
             <button
@@ -129,6 +135,40 @@ export default function DiaryForm({ onSaved }: { onSaved?: () => void }) {
         </div>
       ) : (
         <p className="mb-5 text-xs text-pa-pencil">{t('diary.moodNone')}</p>
+      )}
+
+      {mood && (
+        <div className="mb-5">
+          <button
+            type="button"
+            className="pa-btn pa-btn-ghost text-sm"
+            onClick={() => {
+              setShowSecond(!showSecond)
+              if (showSecond) setSecondMood(null)
+            }}
+          >
+            {showSecond ? t('diary.moodSecondDone') : t('diary.moodSecond')}
+          </button>
+
+          {showSecond && (
+            <div className="mt-3">
+              <p className="mb-2 text-xs text-pa-pencil">{t('diary.moodMixHint')}</p>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label={t('diary.moodSecond')}>
+                {MOODS.filter((item) => item.value !== mood).map((item) => (
+                  <button
+                    type="button"
+                    key={item.value}
+                    onClick={() => setSecondMood(secondMood === item.value ? null : item.value)}
+                    aria-pressed={secondMood === item.value}
+                    className={`pa-tab justify-center py-2 ${secondMood === item.value ? 'pa-tab-active' : ''}`}
+                  >
+                    {t(item.labelKey)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       )}
 
       <button type="submit" className="pa-btn pa-btn-ink w-full" disabled={mutation.isPending}>

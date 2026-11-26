@@ -446,12 +446,22 @@
       "path": "frontend/src/components/diary/diaryList.tsx",
       "kind": "ts",
       "must": [
-        "moodLabelKey(note.mood)",
+        "moodLabelKey(m.mood)",
         "setEditMood",
         "renderEntryImage(id",
         "'diary.makeImage'",
-        "'diary.reroll'"
+        "'diary.reroll'",
+        "mixOf(note)"
       ],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Composer can blend two feelings",
+      "path": "frontend/src/components/diary/diaryForm.tsx",
+      "kind": "ts",
+      "must": ["buildMix(payload.mood", "'diary.moodSecond'", "secondMood"],
       "must_regex": [],
       "forbid_regex": [],
       "placeholders": ["TODO", "TBD", "FIXME", "???"]

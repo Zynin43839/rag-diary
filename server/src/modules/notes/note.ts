@@ -4,7 +4,7 @@ import { enforceRateLimit } from '../../lib/rate-limit';
 import { generateEmbedding } from '../ai/rag';
 
 /** Columns the client actually needs (no embedding, no user_id). */
-const PUBLIC_COLUMNS = 'id, content, tag, created_at, mood, mood_intensity';
+const PUBLIC_COLUMNS = 'id, content, tag, created_at, mood, mood_intensity, mood_mix';
 
 /**
  * The eight Plutchik groups the palette is built from (see the mood_states
@@ -29,6 +29,15 @@ const MOOD_WEIGHT = t.Object({
     intensity: t.Integer({ minimum: 1, maximum: 3 }),
     w: t.Number({ minimum: 0, maximum: 1 }),
 });
+
+/**
+ * A blend of one to three feelings. `null` is accepted on PATCH so a client can
+ * flatten a blended entry back to a single mood; an empty array would be an
+ * awkward way to say the same thing.
+ */
+const MOOD_MIX = t.Optional(
+    t.Union([t.Array(MOOD_WEIGHT, { minItems: 1, maxItems: 3 }), t.Null()])
+);
 
 /**
  * Embeddings come from an external provider, so they are opt-in.
@@ -105,7 +114,7 @@ export const noteRoutes = new Elysia()
             allowAi: t.Optional(t.Boolean()),
             mood: t.Optional(MOOD_NAMES),
             moodIntensity: t.Optional(t.Integer({ minimum: 1, maximum: 3 })),
-            moodMix: t.Optional(t.Array(MOOD_WEIGHT, { minItems: 1, maxItems: 3 }))
+            moodMix: MOOD_MIX
         })
     })
 
@@ -205,6 +214,6 @@ export const noteRoutes = new Elysia()
             allowAi: t.Optional(t.Boolean()),
             mood: t.Optional(MOOD_NAMES),
             moodIntensity: t.Optional(t.Integer({ minimum: 1, maximum: 3 })),
-            moodMix: t.Optional(t.Array(MOOD_WEIGHT, { minItems: 1, maxItems: 3 }))
+            moodMix: MOOD_MIX
         })
     });

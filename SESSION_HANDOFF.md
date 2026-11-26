@@ -239,9 +239,19 @@ been verified with an API script, which is why the gap survived my own check.
 
 Now closed: `lib/moods.ts` holds the eight groups and three levels shared by the
 composer and the list, `types/diary.ts` carries `mood`/`mood_intensity`, the list
-shows a badge, the editor can change the mood, and a **Make an illustration** button
+shows badges, the editor can change the mood, and a **Make an illustration** button
 renders the entry and offers a reroll. Verified in a browser (badge, 960x540 render,
 reroll, joy -> trust) rather than by curl.
+
+**Why the painting looked single-colour (26 Nov).** Each mood state's palette is five
+shades of one hue, because hue identifies the emotion family, and the renderer picks
+one colour per form from that pool. Measured on the output: one mood puts 95-96% of
+the paint inside a 20 degree band. That is the design, not a bug, but it is not what
+a writer expects from "an illustration of my day". The composer can now add a
+**second feeling**; the API already stored `mood_mix` and the renderer already
+preferred it. joy 0.6 + trust 0.4 measured 13 hue buckets with ~24% in the green
+band. Changing the palette itself (widening the hue spread per family) was rejected
+for now because it would reopen PEER_REVIEW #16 and #17.
 
 **Migration history is empty by design.** The files were applied as raw SQL through
 the MCP, so `supabase_migrations.schema_migrations` has no rows and

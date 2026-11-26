@@ -2,7 +2,7 @@
 
 import { api, renderEntryImage } from '@/lib/api'
 import { hasAiConsent } from '@/lib/consent'
-import { MOODS, LEVELS, moodLabelKey, levelLabelKey } from '@/lib/moods'
+import { MOODS, LEVELS, moodLabelKey, levelLabelKey, mixOf } from '@/lib/moods'
 import { DIARY_ENTRIES_QUERY_KEY, useDiaryEntries } from '@/lib/hooks/useDiary'
 import { DiaryEntry } from '@/types/diary'
 import { useToast } from '@/components/ui/toast'
@@ -23,6 +23,9 @@ export default function DiaryList() {
   // but until this existed a saved entry could never be repainted.
   const [editMood, setEditMood] = useState<string | null>(null)
   const [editIntensity, setEditIntensity] = useState<1 | 2 | 3>(2)
+  // The mood the entry had when the editor opened. If the user leaves it alone the
+  // stored blend is preserved; changing it flattens the entry to one feeling.
+  const [editOriginalMood, setEditOriginalMood] = useState<string | null>(null)
   // One illustration at a time, keyed by entry, because each is ~80 KB.
   const [image, setImage] = useState<{ id: string; url: string; reroll: number } | null>(null)
   const [imageBusy, setImageBusy] = useState(false)
@@ -47,7 +50,7 @@ export default function DiaryList() {
   })
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, content, tag, mood, intensity }: { id: string; content: string; tag: string; mood: string | null; intensity: number }) => {
+    mutationFn: async ({ id, content, tag, mood, intensity, clearMix }: { id: string; content: string; tag: string; mood: string | null; intensity: number; clearMix: boolean }) => {
       // Send the consent flag the same way the composer does. Without it the
       // server must drop the old vector on a content edit (the text changed, so
       // the stored embedding no longer describes this entry).
@@ -57,6 +60,9 @@ export default function DiaryList() {
         allowAi: hasAiConsent(),
         mood: mood ?? undefined,
         moodIntensity: mood ? intensity : undefined,
+        // Only when the writer actually changed the mood: otherwise the stored
+        // blend survives an edit to the text.
+        ...(clearMix ? { moodMix: null } : {}),
       })
       if (error) throw new Error(String(error.value))
     },
@@ -75,11 +81,19 @@ export default function DiaryList() {
     setEditContent(note.content)
     setEditTag(note.tag || '')
     setEditMood(note.mood ?? null)
+    setEditOriginalMood(note.mood ?? null)
     setEditIntensity((note.mood_intensity as 1 | 2 | 3) ?? 2)
   }
 
   const saveEdit = (id: string) => {
-    updateMutation.mutate({ id, content: editContent, tag: editTag, mood: editMood, intensity: editIntensity })
+    updateMutation.mutate({
+      id,
+      content: editContent,
+      tag: editTag,
+      mood: editMood,
+      intensity: editIntensity,
+      clearMix: editMood !== editOriginalMood,
+    })
   }
 
   /**
@@ -231,19 +245,23 @@ export default function DiaryList() {
                   <span className="font-mono text-xs text-pa-pencil">
                     {new Date(note.created_at).toLocaleString(locale === 'th' ? 'th-TH' : 'en-GB')}
                   </span>
-                  {moodLabelKey(note.mood) && (
-                    <span className="border border-pa-olive bg-pa-sticky px-2 py-0.5 text-xs font-semibold text-pa-ink">
-                      {t(moodLabelKey(note.mood)!)} · {t(levelLabelKey(note.mood_intensity))}
-                    </span>
-                  )}
+                  {mixOf(note).map((m) => {
+                    const key = moodLabelKey(m.mood)
+                    if (!key) return null
+                    return (
+                      <span key={m.mood} className="border border-pa-olive bg-pa-sticky px-2 py-0.5 text-xs font-semibold text-pa-ink">
+                        {t(key)} · {t(levelLabelKey(m.intensity))}
+                      </span>
+                    )
+                  })}
                 </span>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     className="pa-btn pa-btn-ghost text-sm"
                     onClick={() => makeImage(note.id, 0)}
-                    disabled={imageBusy || !note.mood}
-                    title={note.mood ? undefined : t('diary.imageNeedsMood')}
+                    disabled={imageBusy || mixOf(note).length === 0}
+                    title={mixOf(note).length ? undefined : t('diary.imageNeedsMood')}
                   >
                     {t('diary.makeImage')}
                   </button>

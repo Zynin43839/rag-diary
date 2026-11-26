@@ -238,8 +238,8 @@ sequenceDiagram
     participant DB as Supabase/pgvector
 
     Note over User,DB: 📝 Write Diary Entry (embedding is opt-in)
-    User->>Frontend: content + tag + mood + consent flag
-    Frontend->>Server: POST /notes { content, tag, mood, moodIntensity, allowAi }
+    User->>Frontend: content + tag + mood (and an optional second feeling) + consent flag
+    Frontend->>Server: POST /notes { content, tag, mood, moodIntensity, moodMix, allowAi }
     alt allowAi = true
         Server->>Gemini: gemini-embedding-001 (content)
         Gemini-->>Server: vector[1536]
@@ -274,9 +274,9 @@ sequenceDiagram
     Frontend-->>User: 💬 answer
 
     Note over User,DB: 🎨 Mood Illustration (no AI call)
-    Frontend->>Server: POST /notes/:id/image { seed? }
+    Frontend->>Server: POST /notes/:id/image { seed?, mix? }
     Server->>DB: read mood / mood_mix for the entry
-    DB-->>Server: stored mood
+    DB-->>Server: stored mood (one group, or up to three blended)
     Server->>Server: lib/image render with skia-canvas
     Server-->>Frontend: image/jpeg + ETag
 
