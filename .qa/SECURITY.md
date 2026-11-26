@@ -116,6 +116,8 @@ route cannot read another user's rows.
 | 2026-11-26 | mood UI, in a browser | 5/5: badge shows the saved mood, the paint button returns a 960x540 JPEG, reroll changes the seed, and the mood can be changed from joy to trust |
 | 2026-11-26 | blended mood, in a browser | 3/3: two feelings selected in the composer, `mood_mix` stored as `[{joy,0.6},{trust,0.4}]`, the entry paints a 101 KB JPEG |
 | 2026-11-26 | single vs blended hue spread | one mood: 5 hue buckets, 95-96% inside 30-50 deg. joy 0.6 + trust 0.4: 13 buckets, ~24% in the 100-120 deg band, measured on the rendered JPEGs |
+| 2026-11-26 | production deploy | frontend: `/privacy`, `/forgot-password`, `/reset-password` 200, `robots.txt` disallow, `noindex` present. API: `/health` 200, `/health?deep=1` 200 with `database.ok` 680 ms |
+| 2026-11-26 | production image render | a blended entry painted a 95 KB JPEG on `rag-diary-api.vercel.app` after the lazy-import fix (D7) |
 
 ## 6. Frontend dependency audit (2026-11-24) — critical closed, dev residue open
 

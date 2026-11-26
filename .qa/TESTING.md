@@ -80,6 +80,7 @@ which are gitignored, so a clean checkout does not contain them.
 | 2026-11-26 | `bun run test:e2e` with the mobile projects | **30 pass**: desktop 8, iPhone 13 on WebKit 11, Pixel 7 on Chromium 11 — axe on every public page plus the layout checks |
 | 2026-11-26 | phone layout, both engines | horizontal overflow 0px on `/`, `/diary`, `/search`, `/login`, `/register`, `/forgot-password`, `/privacy`; controls on `/login` ≥36px |
 | 2026-11-26 | flake found and fixed | the first full run failed one WebKit axe test at the 30s default; WebKit is ~3x slower (16.7s vs 4.5s for the same scan), so the iPhone project now has a 60s timeout |
+| 2026-11-26 | `bun run test:e2e` **against production** (`E2E_BASE_URL=https://rag-diary-app.vercel.app`) | **108 pass** in 2.3 min across all seven projects |
 | 2026-11-25 | full product run, one throwaway account (Playwright, real API) | **29/29**: 13 routes render, sign up, session, write, read, mood round trip, semantic search, chat, summarise, **image render (80 KB JPEG)**, export, delete, 4 signed-in pages |
 | 2026-11-24 | `bun test frontend/tests --path-ignore-patterns "**/e2e/**"` | 17 pass, 0 fail |
 | 2026-11-24 | `bun run test:e2e` against a local production build on :3010 | 5 pass, 0 fail (4 smoke + 1 a11y file's 2 tests) |

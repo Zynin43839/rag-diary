@@ -253,6 +253,23 @@ preferred it. joy 0.6 + trust 0.4 measured 13 hue buckets with ~24% in the green
 band. Changing the palette itself (widening the hue spread per family) was rejected
 for now because it would reopen PEER_REVIEW #16 and #17.
 
+**Deployed to production on 26 Nov, and the first deploy exposed a real fault.**
+`vercel deploy --prod` from `frontend/` and `server/` (device-code login; no token
+stored on the machine). The frontend now serves `/privacy`, `/forgot-password` and
+`/reset-password` with 200, `robots.txt` disallows everything and `/login` carries
+`noindex`.
+
+The API answered **500 on every route**, `/health` included. The Vercel log said
+`ResolveMessage {} / Bun process exited with exit status: 1`: Bun could not resolve a
+module at start-up, because `lib/image/render.ts` imported `skia-canvas` - a native
+binary - at module scope. Deferring that import to the first render fixed it, and the
+image route now answers `503 image_unavailable` instead of taking the process with it.
+After the fix: `/health` 200, `/health?deep=1` 200 with `database.ok` in 680 ms, and a
+blended entry painted a 95 KB JPEG on the live host.
+
+The lesson worth keeping: **an optional native dependency must never be imported where
+the whole process depends on it.** A feature nobody used had taken the API offline.
+
 **Migration history is empty by design.** The files were applied as raw SQL through
 the MCP, so `supabase_migrations.schema_migrations` has no rows and
 `list_migrations` shows nothing. `server/migrations/README.md` now says so, because

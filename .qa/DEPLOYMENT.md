@@ -98,11 +98,12 @@ deployment" in the project's Deployments tab. Two things make it safe here:
 | **D3** | `/health` is shallow | Says nothing about the database | **Done**: `?deep=1` runs a HEAD count and returns `{ ok, ms, reason }` |
 | **D4** | No uptime monitor | Nobody is told when the host is down | **Done**: scheduled workflow every 15 minutes, fails on non-200 or `ok:false`. Set `HEALTH_URL` as a repo variable to point it elsewhere |
 | **D5** | Rollback undocumented in the repo | The next person may redeploy instead of promoting | **Done**: README section "Deploy and rollback", detail here |
-| **D6** | **The deployed build is behind the repository** | 25 Nov: `https://rag-diary-app.vercel.app` answers `/`, `/login` = 200 but `/privacy`, `/forgot-password`, `/reset-password`, `/robots.txt` = **404**, and the served HTML still carries the `fredoka` font class that was removed before these commits. `https://rag-diary-api.vercel.app/health` = **404**, so the API predates the health route too | **Open**: ten commits reached GitHub on 25 Nov and production did not change, so the Vercel project is not deploying `main` (connection, branch or build failure). Until this is fixed the e2e job only proves the old build still signs in |
+| **D6** | **The deployed build was behind the repository** | 25 Nov: `https://rag-diary-app.vercel.app` answered `/`, `/login` = 200 but `/privacy`, `/forgot-password`, `/reset-password`, `/robots.txt` = **404**, and the served HTML still carried the `fredoka` font class that was removed before these commits. `https://rag-diary-api.vercel.app/health` = **404**, so the API predated the health route too | **Deployed 26 Nov**: `vercel deploy --prod` from `frontend/` and `server/`, both aliased. The pages now answer 200, `/robots.txt` says `Disallow: /`, `/login` carries `noindex, nofollow, nocache`, and `/health?deep=1` returns `database.ok` in 680 ms. **Still unverified**: why a push to `main` did not trigger a deploy (project Git settings need dashboard access), so every release is manual until that is fixed |
+| **D7** | **The first API deploy returned 500 on every route** | The Vercel log said `ResolveMessage {} / Bun process exited with exit status: 1`: Bun failed to resolve a module at start-up. `server/src/lib/image/render.ts` imported `skia-canvas`, a native binary, at module scope, so the whole function died before serving `/health` | **Fixed 26 Nov**: the import is deferred to the first render. If the host cannot load the binary the image route answers `503 image_unavailable` and every other route keeps working. Verified on production: health 200, deep 200, and a blended entry painted a 95 KB JPEG |
 
-**Still open after D1-D6:** metrics (latency and error rate per route), a vendor
-error tracker, and the deployment link in D6. The first two need a decision about
-cost; D6 needs someone with Vercel access to see why `main` is not deploying.
+**Still open after D1-D7:** metrics (latency and error rate per route), a vendor
+error tracker, the reason a push does not deploy (D6), and a deployment that keeps
+the native image renderer available without the lazy-load fallback.
 
 ## 7. Verification
 
