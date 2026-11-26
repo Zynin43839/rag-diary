@@ -28,13 +28,13 @@ the next person can re-run the check rather than trust this file.
 | V8 | One Node version everywhere | see V8a | **Fixed 26 Nov** |
 | V9 | Functions are stateless: no filesystem writes | no write calls in `server/src`; the renderer only reads `paper.jpg` | Pass |
 | V10 | No mutable state shared between requests | see V10a | **Fixed 26 Nov** |
-| V11 | Functions run near the database | functions in `iad1` (US East), database in `eu-central-1` | **Open, fix prepared** |
+| V11 | Functions run near the database | functions were `iad1` (US East), database `eu-central-1`. Moved the API to `fra1`. Medians from this machine, before → after: `/health` 574 → 489 ms, `/health?deep=1` 626 → 396 ms (83 ms warm), authenticated `GET /notes` **1,113 → 420 ms** | **Fixed 26 Nov** |
 | V12 | Configuration fails fast | `reportEnv()` at boot, `/health` lists missing names, `/health?deep=1` checks the database | Pass |
 | V13 | Secrets live in the environment and are never logged | four variables in project settings; `reportError` writes a JSON line without values | Pass |
 | V14 | Durations are known | default 300 s; worst measured: chat 20-70 s, illustration 2.4-2.9 s | Pass |
 | V15 | A failure is never a success with an empty body | see V15a | **Open (D10)** |
 | V16 | No unused dependency ships | see V16a | **Fixed 26 Nov** |
-| V17 | An asset the code reads is actually bundled | the paper texture path is built at run time, so tracing cannot see it; a one-time warning now reports the fallback | Detected, awaiting a production log |
+| V17 | An asset the code reads is actually bundled | the function log said `[image] paper texture missing, painting on a flat sheet`; the texture is now a generated module, and no warning appears in the production log after the fix | **Fixed 26 Nov** |
 
 ### The rows that were not true
 
@@ -44,7 +44,9 @@ before `bun.lock`, so builds ran `npm install`, and that lock had **37 entries a
 `skia-canvas`** - a direct dependency. The build worked only because `npm install`
 resolves missing entries from the registry, which means the deployed tree could drift
 from the tested one on any release. Both `package-lock.json` files are deleted, so
-`bun.lock` is the only source and the host installs what the repository pins.
+`bun.lock` is the only source and the host installs what the repository pins. Verified
+in the next preview build log: `bun install v1.3.14`, the same version as this machine,
+finishing in 12 s.
 
 **V8a - three Node versions in one project.** CI ran Node 22, Vercel ran 26.x, and
 neither `package.json` declared anything. Both packages now carry
@@ -69,11 +71,22 @@ in `src`, `scripts` or `tests`; `postgres` is used only by `scripts/apply-schema
 therefore belongs in `devDependencies`. Removing them from the function's dependency
 list drops four packages from the bundle and from the install.
 
-**V11a - the functions are on the wrong continent.** `serverlessFunctionRegion` is
+**V11a - the functions were on the wrong continent.** `serverlessFunctionRegion` was
 `iad1`; the Supabase project is `eu-central-1`. Baseline medians measured from this
 machine: `/health` 574 ms, `/health?deep=1` 626 ms, authenticated `GET /notes`
-1,113 ms. The fix is to move the functions to `fra1` and re-measure; the number after
-the change belongs in this row.
+1,113 ms. The API now runs in `fra1`: the same medians are 489 ms, 396 ms (83 ms on a
+warm instance) and **420 ms**. The authenticated read, which pays two database round
+trips, improved by 62%.
+
+**V17a - the texture was never in the bundle.** The renderer built the texture path at
+run time, so no tracer could see it. A one-time warning was added, deployed, and it
+fired on the first render: `[image] paper texture missing, painting on a flat sheet:
+/var/task/server/src/lib/image/paper.jpg`. The texture is now generated into
+`paper.data.ts` by `design-notes/emit_paper.py` (338,137 bytes in, round-trip sha256
+`5695d4e02d0e1cdf`) and decoded once per instance. After the fix the production log has
+no warning, and the illustration payload moved from ~70 KB to ~96 KB because the grain
+is really there. This also removed the last filesystem read and the `import.meta.dir`
+branch from the server.
 
 ## Structure (the "spaghetti" question)
 

@@ -128,6 +128,10 @@ alone, suspect the host before the product.
 | 2026-11-26 | production API + database suite, 21 measured checks | **20 pass**, 1 fail: `/chat` returned `200` with **0 bytes** after 19.6 s (T5, provider quota) |
 | 2026-11-26 | production browser suite, 16 measured checks | **16 pass**: badges `ดีใจ · ปานกลาง / ไว้วางใจ · ปานกลาง`, image 87-94 KB at 960x540 in 2.4-2.9 s, reroll changed the SHA-256, mood edit left one badge, no console errors |
 | 2026-11-26 | database read-back of the browser-created entry | `mood=trust`, `mood_intensity=2`, `mood_mix=null`, no embedding: matches the UI exactly |
+| 2026-11-26 | renderer RNG isolation (`server/tests/image-rng.test.ts`) | **before**: two parallel seeded sequences differed from their sequential results; **after**: identical. The test now runs in the suite (55 tests) |
+| 2026-11-26 | API latency before and after moving the functions to `fra1` | medians `/health` 574 → 489 ms, `/health?deep=1` 626 → 396 ms (83 ms warm), authenticated `GET /notes` **1,113 → 420 ms** |
+| 2026-11-26 | production build install command | `bun install v1.3.14` (same as this machine), 12 s, after removing the competing `package-lock.json` |
+| 2026-11-26 | paper texture reaches the function | warning line proved it was missing; after embedding it, no warning in the production log and the illustration payload is 96,676 bytes (was ~70 KB flat) |
 | 2026-11-26 | `tsc --listFiles` on the frontend project | 0 server files compiled (was 446). This is the check that would have caught D8 before Vercel did |
 | 2026-11-26 | the new QA guard, fed the old tsconfig | the `\.\./server` rule fires on the old content and stays quiet on the current file, so the guard is proven rather than assumed |
 | 2026-11-25 | full product run, one throwaway account (Playwright, real API) | **29/29**: 13 routes render, sign up, session, write, read, mood round trip, semantic search, chat, summarise, **image render (80 KB JPEG)**, export, delete, 4 signed-in pages |

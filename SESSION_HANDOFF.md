@@ -307,6 +307,29 @@ Also found: `PATCH /notes/:id` requires `content`, so a mood-only update is a `4
 The editor always sends `content`, so no user is affected, but the contract is not
 documented anywhere except `.qa/TESTING.md` (T6).
 
+**A deploy audit found four things the tests could not see.** `.qa/VERCEL-CHECKLIST.md`
+holds the rules, their sources (Vercel's own docs plus nodebestpractices) and the
+measurement behind each verdict. What changed:
+
+1. **Two lockfiles, and the wrong one won.** Vercel prefers `package-lock.json` over
+   `bun.lock`, and the server's `package-lock.json` had 37 entries and no `skia-canvas`,
+   so every build resolved a direct dependency from the registry. Both
+   `package-lock.json` files are gone; the build log now shows `bun install v1.3.14`.
+2. **Three Node versions.** CI 22, Vercel 26.x, neither package declared one. Both now
+   pin `engines.node: 26.x` and CI moved to 26.
+3. **The renderer shared one RNG.** `withSeed` swapped a module-level generator, so two
+   renders in one instance interleaved. Measured: parallel seeded sequences differed
+   from sequential ones; after moving the generator into `AsyncLocalStorage` they match,
+   and `image-rng.test.ts` keeps it that way.
+4. **The paper texture never reached the function.** The path was built at run time, so
+   the bundler skipped the file and production painted on a flat sheet. A one-time
+   warning proved it, the texture is now a generated module, and the warning is gone.
+
+Plus two performance/config changes: unused dependencies (`cors`, `file-type`, `zod`,
+and `postgres` moved to dev) no longer ship, and the API moved from `iad1` to `fra1`,
+next to the Supabase project in `eu-central-1`. Authenticated `GET /notes` went from
+1,113 ms to 420 ms.
+
 The lesson worth keeping: **an optional native dependency must never be imported where
 the whole process depends on it.** A feature nobody used had taken the API offline.
 

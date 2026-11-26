@@ -390,12 +390,12 @@
       "placeholders": []
     },
     {
-      "name": "The asset directory is portable, not Bun-only",
+      "name": "The paper texture is bundled, not read by path",
       "path": "server/src/modules/image/image.ts",
       "kind": "txt",
-      "must": ["fileURLToPath(new URL("],
+      "must": ["paper.data", "paper: PAPER_JPEG"],
       "must_regex": [],
-      "forbid_regex": [],
+      "forbid_regex": ["paperPath"],
       "placeholders": []
     },
     {
