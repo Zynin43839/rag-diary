@@ -36,6 +36,34 @@ Total unit tests: **70** (53 + 17).
 | **T2** | Minor | The IP-limit bucket hash had no test. | Exported `hashIp` and added `rate-limit.test.ts` (5 tests) | **Fixed** |
 | **T3** | Minor | No coverage number anywhere. | Not added: coverage tooling is a decision, and the counts above are the working substitute | Open |
 | **T4** | Info | E2E ran against the deployed app, not the commit under test, so a PR could be green while production was the previous release. On 25 Nov that is exactly what happened: the deployed app returned 404 for four pages that exist in the repository. | **Closed 25 Nov**: the e2e job builds this commit and serves it on :3010, so the suite tests the code under review. The trade-off is one extra build (~40 s) per run | Closed |
+| **T5** | Major | **`/chat` answers `200` with an empty body when the provider fails.** The route returns a stream, so the status is committed before the first token; the AI SDK then retries three times and throws, and the client receives nothing. A user sees a blank reply and no error | Not yet fixed. The fix is to send a typed error event (or to pre-flight the provider) and let the client show it; propose it separately because the provider quota is exhausted until the next day, so a fix could not be verified today | **Open** |
+| **T6** | Minor | `PATCH /notes/:id` requires `content`; a mood-only update is rejected `400 invalid value`. The editor always sends `content`, so no user sees this, but an API client that sends only a mood fails | Documented here and in the run notes; either relax the schema or state the contract in the docs. Not a user-facing defect | Open (by design, undocumented) |
+
+**Production functional run, 26 Nov (the run behind T5/T6).** Two suites, both against
+`rag-diary-app.vercel.app` / `rag-diary-api.vercel.app`, every assertion a status code, a
+field value, a byte count, an image dimension or a hash:
+
+- **API and database, 21 checks, 20 pass.** Guest refused (401), two accounts, cookie
+  flags (`httpOnly`, `Secure`, `SameSite`, `Path=/`), blended entry stored and returned
+  byte for byte, unknown mood rejected (400), four feelings rejected (400), second
+  account sees 0 entries and cannot patch the first account's entry (404), mood change
+  flattens the blend (`mood_mix: null` in the database), image `200 image/jpeg`
+  70-95 KB with `ETag` and a `304` on revalidation, same seed deterministic
+  (`4a7a9317…` twice), reroll different (`34a4be23…`), render **2,355-2,464 ms** over
+  three calls, entry with consent gets a 1536-dim vector, semantic search returns 1 hit,
+  a login burst returns `429,429` after ten attempts. The one failure is T5.
+- **Browser, 16 checks, 16 pass.** Sign-in through the form, composer keeps the text,
+  entry saved (201), both feelings stored, both badges rendered, illustration
+  `960x540`, 87-94 KB, **2,435-2,933 ms**, JPEG magic bytes `255,216,255`, reroll
+  returns a different SHA-256, mood edit accepted (200), one badge after the edit, no
+  console errors and no failed API calls once the pre-login 401 checks are excluded.
+- **Database cross-check.** The entry the browser created
+  (`a94bd71b-55b8-4a83-ba47-fc8881361c8f`) reads back `mood=trust`,
+  `mood_intensity=2`, `mood_mix=null`, no embedding, exactly matching what the UI left.
+  Schema: `mood_mix` is `jsonb`, RLS enabled with 4 policies all for `authenticated`,
+  HNSW + GIN indexes present, both rate-limit functions in `public` with the expected
+  signatures. 26 test accounts were removed afterwards; entries returned to the 15 that
+  belong to other accounts.
 
 ## 4. CI shape (`.github/workflows/ci.yml`)
 
@@ -97,6 +125,9 @@ alone, suspect the host before the product.
 | 2026-11-26 | one production API request, measured 5x | `/health` 0.44-0.57 s, `GET /notes` without a session 0.46-0.50 s from this machine. Cold starts dominate; the work itself is milliseconds |
 | 2026-11-26 | full production matrix in **one** run (7 engines at once) | 104 pass, **4 fail**, 8.7 min. Every failure was a timeout (two `page.goto`, one 45 s test timeout, one redirect poll), not a wrong response |
 | 2026-11-26 | the same matrix in **two batches** (Chromium family: 58; Firefox + WebKit + iPhone: 50) | **108 pass**, 3.2 min + 3.7 min. Same tests, same build, half the concurrent engines |
+| 2026-11-26 | production API + database suite, 21 measured checks | **20 pass**, 1 fail: `/chat` returned `200` with **0 bytes** after 19.6 s (T5, provider quota) |
+| 2026-11-26 | production browser suite, 16 measured checks | **16 pass**: badges `ดีใจ · ปานกลาง / ไว้วางใจ · ปานกลาง`, image 87-94 KB at 960x540 in 2.4-2.9 s, reroll changed the SHA-256, mood edit left one badge, no console errors |
+| 2026-11-26 | database read-back of the browser-created entry | `mood=trust`, `mood_intensity=2`, `mood_mix=null`, no embedding: matches the UI exactly |
 | 2026-11-26 | `tsc --listFiles` on the frontend project | 0 server files compiled (was 446). This is the check that would have caught D8 before Vercel did |
 | 2026-11-26 | the new QA guard, fed the old tsconfig | the `\.\./server` rule fires on the old content and stays quiet on the current file, so the guard is proven rather than assumed |
 | 2026-11-25 | full product run, one throwaway account (Playwright, real API) | **29/29**: 13 routes render, sign up, session, write, read, mood round trip, semantic search, chat, summarise, **image render (80 KB JPEG)**, export, delete, 4 signed-in pages |

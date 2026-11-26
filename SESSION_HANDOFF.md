@@ -293,6 +293,20 @@ refuses to boot without its four variables, which are now set in the Preview sco
 for a preview frontend's CORS). Without both, a preview answers an auth wall or
 `{"ok":false,"missing":[...]}`, not the thing under test.
 
+**The new features work together on production, with two honest defects.** A measured
+run on 26 Nov covered the whole path (browser, API, database): 16/16 browser checks and
+20/21 API checks. The illustration paints in 2.4-2.9 s at 960x540, reroll changes the
+hash, a mood edit flattens `mood_mix` to `null` in the database, and the entry the
+browser created reads back exactly as the UI left it. What failed: `/chat` returned
+`200` with **0 bytes** three times in a row (D10). The cause is the Gemini free tier
+(20 requests per day, 5 per minute), and separately our own error path, which commits
+`200` before the stream starts and then has nothing to send. Fixing it needs a typed
+error event and could not be verified while the quota is exhausted.
+
+Also found: `PATCH /notes/:id` requires `content`, so a mood-only update is a `400`.
+The editor always sends `content`, so no user is affected, but the contract is not
+documented anywhere except `.qa/TESTING.md` (T6).
+
 The lesson worth keeping: **an optional native dependency must never be imported where
 the whole process depends on it.** A feature nobody used had taken the API offline.
 
