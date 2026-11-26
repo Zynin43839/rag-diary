@@ -69,16 +69,15 @@ field value, a byte count, an image dimension or a hash:
 
 | Job | Steps |
 | --- | --- |
-| `frontend` | checkout, bun, node 22, install, **install the server dependencies**, lint, audit (critical only), typecheck, unit tests, build |
+| `frontend` | checkout, bun, node 26, install, lint, audit (critical only), typecheck, unit tests, build. It deliberately does **not** install the server packages any more (D8) |
 | `server` | checkout, bun, install, audit (critical only), typecheck, unit tests, **image invariants** |
-| `e2e` | checkout, bun, install, **build this commit**, Playwright chromium **and webkit**, start the app on :3010, 30 tests across three projects: `desktop`, `mobile-iphone` (WebKit, iPhone 13), `mobile-android` (Chromium, Pixel 7) |
+| `e2e` | checkout, bun, install, **build this commit**, start the API with stub env, start the app on :3010, Playwright across seven projects: Chromium / Firefox / WebKit, iPad, iPhone (WebKit), Pixel (Chromium), desktop. 108 tests; 2m19s-2m31s |
 
-**Why the frontend job installs the server dependencies:** `frontend/tsconfig.json`
-includes `../server/src/index.ts` so the Eden client is typed from the server's
-`App`. The frontend typecheck and `next build` therefore resolve the server's
-imports (`@elysiajs/cors`, `openai`, `skia-canvas`, ...). CI only installed
-`frontend/`, so `main` was red from 14 Nov with `Cannot find module 'elysia'`.
-Fixed on 24 Nov; reproduced locally by moving `server/node_modules` aside.
+**The frontend job used to install the server packages.** `frontend/tsconfig.json`
+included `../server/src/index.ts`, so the typecheck resolved the server's imports. CI
+supplied them with `cd ../server && bun install`, which is exactly why the Vercel build
+failed while CI stayed green (D8). Both the include and the step are gone; the job now
+fails the way the host does.
 
 **First green run:** `45424231687` - server 11 s, frontend 30 s, e2e 2m24s, all
 three green. The only annotations are warnings: `actions/checkout@v4` and
@@ -92,7 +91,7 @@ which are gitignored, so a clean checkout does not contain them.
 
 | Gap | Why it matters | What would close it |
 | --- | --- | --- |
-| No API integration test | The routes (auth, notes, AI, image) are only exercised by hand | A test that boots Elysia with a stubbed Supabase client |
+| No API integration test | ~~The routes are only exercised by hand~~ | **Closed 25 Nov**: `server/tests/*.test.ts` boots the real Elysia app with a stubbed client and asserts the unauthenticated surface (eight routes 401, `no-store`, origin refusal, request id) |
 | No database test | RLS and the migrations run on a throwaway Postgres by hand | A CI job with `postgres:17` + a small SQL fixture. The fixture now exists: `design-notes/local_rls_check.py` runs the real policies and asserts nine behaviours, and `--mutate` proves it can fail. What is missing is wiring it into a job, which needs its own push to verify |
 | No coverage report | Cannot see which branch is untested | `bun test --coverage` once the team agrees on a threshold |
 | No load test | Rate limits and the render endpoint under concurrency are unmeasured | k6 script against a deployed instance |

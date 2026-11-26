@@ -1,14 +1,18 @@
 # Session Handoff
 
-Last updated: 24 November 2026
+Last updated: 27 November 2026
 
 This file is the continuity record for the RAG-Diary project. It states what is
 verified, what is still open, and which actions need a human because an agent
 cannot perform them.
 
+**Start with `.qa/STATUS.md`.** It is one page: every open problem with its fix, what
+was closed this week, and where each register lives. The sections below are the
+detailed history behind it.
+
 ---
 
-## 0. Resume here (state captured before compaction, 14 Nov 2026)
+## 0. Resume here (state captured before compaction, 14 Nov 2026 — historical)
 
 **Active task:** the image generator is mid-build. Phase 0-1 is done; the rest of
 the plan is below, in the order it blocks.

@@ -138,6 +138,7 @@ Data Sources (News, Market, Portfolio)
 | `docs/README.md` | Entry point for the BA/SA doc set | Start here for documentation work |
 | `docs/DOCUMENT-PLAN.md` | Register + process + locked decisions + decision log | Before editing any doc |
 | `SESSION_HANDOFF.md` | Verified state, open work, actions only a human can take | Resuming after a break |
+| `.qa/STATUS.md` | **One page: every open problem with its fix, what closed this week, where each register lives** | First thing to read when asking "what is left" |
 | `design-notes/IMAGE-METHOD.md` | Diary-to-painting pipeline: emotions, 4,830-form library, Hertzmann pass, licensing, porting options | Building or changing the mood-image generator |
 | `.qa/PEER_REVIEW.md` | Register of concerns a reviewer would raise, with status | Before declaring the image work ready |
 | `.qa/SECURITY.md` | Where user text can leave the app, controls, findings, residual risk | Before any change to auth, AI calls or export |

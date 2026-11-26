@@ -399,6 +399,15 @@
       "placeholders": []
     },
     {
+      "name": "Status page lists the open problems and the closed ones",
+      "path": ".qa/STATUS.md",
+      "kind": "md",
+      "must": ["How to fix it", "**D10**", "**S1**", "Closed this week", "PEER 16"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
       "name": "Reset page keeps tokens out of history",
       "path": "frontend/app/(auth)/reset-password/page.tsx",
       "kind": "ts",
