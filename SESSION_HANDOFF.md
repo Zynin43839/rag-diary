@@ -264,8 +264,19 @@ The API answered **500 on every route**, `/health` included. The Vercel log said
 module at start-up, because `lib/image/render.ts` imported `skia-canvas` - a native
 binary - at module scope. Deferring that import to the first render fixed it, and the
 image route now answers `503 image_unavailable` instead of taking the process with it.
-After the fix: `/health` 200, `/health?deep=1` 200 with `database.ok` in 680 ms, and a
-blended entry painted a 95 KB JPEG on the live host.
+After the fix: `/health` 200, `/health?deep=1` 200 with `database.ok` in 680 ms.
+
+**The illustration feature does not work on Vercel, and an earlier note here said it
+did.** That note came from a browser test whose base URL was silently `localhost:3000`
+while a local server was running, so it measured the local machine. Re-run against the
+host, `POST /notes/:id/image` answers `503 image_unavailable`, and the function log
+gives the reason: `Cannot find package 'skia-canvas' from
+/var/task/server/src/lib/image/render.js`. The Bun preset bundles the server and ships
+no `node_modules`, so a native package cannot be loaded; `functions.includeFiles` only
+applies to functions under `api/`, and dropping `bunVersion` to force the Node runtime
+returns `FUNCTION_INVOCATION_FAILED` without an adapter. Everything else on the API
+works, because everything else is bundled. The options are written in
+`.qa/DEPLOYMENT.md` D9.
 
 The lesson worth keeping: **an optional native dependency must never be imported where
 the whole process depends on it.** A feature nobody used had taken the API offline.
