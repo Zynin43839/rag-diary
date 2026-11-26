@@ -64,7 +64,12 @@ export type RenderOptions = {
   seed?: number;
   width?: number;
   height?: number;
-  paperPath: string;
+  /**
+   * The paper texture, as encoded bytes. Embedded rather than read from disk: a path
+   * built at run time is not traced into the function bundle, so the host painted on a
+   * flat sheet (measured 26 Nov). Pass `undefined` to render without a texture.
+   */
+  paper?: Buffer;
   /** Skip painting; return only the composition statistics. */
   statsOnly?: boolean;
   /** Return the composited pixels so a test can measure visible area. */

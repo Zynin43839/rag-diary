@@ -5,12 +5,13 @@
  * Run: bun run scripts/image-compare.ts [seed]
  */
 import { join } from "path";
+import { PAPER_JPEG_BASE64 } from "../src/lib/image/paper.data";
 import { writeFileSync } from "fs";
 import { render } from "../src/lib/image/render";
 import type { MixEntry } from "../src/lib/image/types";
 
 const seed = Number(process.argv[2] ?? 0);
-const PAPER = join(import.meta.dir, "..", "src", "lib", "image", "paper.jpg");
+const PAPER = Buffer.from(PAPER_JPEG_BASE64, "base64");
 const OUT = join(import.meta.dir, "..", "..", "output", "mood-palette-check");
 
 // Month one: 30 entries, weighted by how many days each emotion carried.
@@ -29,7 +30,7 @@ for (const mode of ["solve", "scale"] as const) {
     seed,
     width: 960,
     height: 540,
-    paperPath: PAPER,
+    paper: PAPER,
     areaMode: mode,
   });
   const file = join(OUT, `month1_${mode}_s${seed}.jpg`);

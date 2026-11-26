@@ -10,6 +10,7 @@
  * Run: bun run scripts/image-visible.ts [--seeds 3]
  */
 import { join } from "path";
+import { PAPER_JPEG_BASE64 } from "../src/lib/image/paper.data";
 import { render } from "../src/lib/image/render";
 import { STATES } from "../src/lib/image/palette";
 import type { MixEntry } from "../src/lib/image/types";
@@ -17,7 +18,7 @@ import type { MixEntry } from "../src/lib/image/types";
 const argv = process.argv.slice(2);
 const i = argv.indexOf("--seeds");
 const SEEDS = i >= 0 && argv[i + 1] ? Number(argv[i + 1]) : 3;
-const PAPER_PATH = join(import.meta.dir, "..", "src", "lib", "image", "paper.jpg");
+const PAPER_PATH = Buffer.from(PAPER_JPEG_BASE64, "base64");
 
 // Must match the MASK array in render.ts.
 const MASK: [number, number, number][] = [
@@ -59,7 +60,7 @@ for (const g of GOLDEN) {
       seed,
       width: 960,
       height: 540,
-      paperPath: PAPER_PATH,
+      paper: PAPER_PATH,
       maskMode: true,
     });
     if (!pixels) throw new Error("no pixels");

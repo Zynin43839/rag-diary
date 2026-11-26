@@ -8,6 +8,7 @@
  * Run: bun run scripts/image-harness.ts [--seeds N] [--mode solve|scale]
  */
 import { join } from "path";
+import { PAPER_JPEG_BASE64 } from "../src/lib/image/paper.data";
 import { render, LIBRARY_SIZE } from "../src/lib/image/render";
 import { CONFIG } from "../src/lib/image/shapes";
 import { STATES } from "../src/lib/image/palette";
@@ -22,7 +23,7 @@ const arg = (name: string, fallback: string): string => {
 
 const SEEDS = Number(arg("seeds", "50"));
 const MODE = arg("mode", CONFIG.areaMode) as "solve" | "scale";
-const PAPER = join(import.meta.dir, "..", "src", "lib", "image", "paper.jpg");
+const PAPER = Buffer.from(PAPER_JPEG_BASE64, "base64");
 
 const MOODS = [...new Set(STATES.map((s) => s.mood))];
 
@@ -83,7 +84,7 @@ for (const g of GOLDEN) {
       seed,
       width: 960,
       height: 540,
-      paperPath: PAPER,
+      paper: PAPER,
       statsOnly: true,
       areaMode: MODE,
     });

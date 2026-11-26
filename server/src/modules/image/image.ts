@@ -1,27 +1,19 @@
 import { Elysia, t } from "elysia";
-import { join } from "path";
-import { fileURLToPath } from "url";
 import { authGuard } from "../../lib/auth.js";
 import { enforceRateLimit } from "../../lib/rate-limit.js";
 import { render } from "../../lib/image/render.js";
 import { CONFIG } from "../../lib/image/shapes.js";
 import { imageSeed, mixForEntry, mixKey, normaliseWeights } from "../../lib/image/mix.js";
+import { PAPER_JPEG_BASE64 } from "../../lib/image/paper.data.js";
 import type { MixEntry } from "../../lib/image/types.js";
 
 /**
- * The paper texture is a runtime asset. It sits next to this module, and the
- * renderer falls back to a flat sheet if the bundler drops it, so a missing file
- * costs texture, not the whole request.
- *
- * `import.meta.dir` is a Bun extension; on Node it is undefined, which turned
- * `join()` into a boot-time crash. `import.meta.url` exists on both, so the
- * directory is derived from it and the Bun shortcut is kept when it is there.
+ * The paper texture is embedded, not read from disk. A path built at run time is not
+ * traced into the Vercel function bundle, so production was painting on a flat sheet
+ * until the texture became a module import (measured in the function log, 26 Nov).
+ * Decoding once per instance keeps the render path free of file IO.
  */
-const HERE =
-  typeof (import.meta as ImportMeta & { dir?: unknown }).dir === "string"
-    ? (import.meta as ImportMeta & { dir: string }).dir
-    : fileURLToPath(new URL(".", import.meta.url));
-const PAPER = join(HERE, "..", "..", "lib", "image", "paper.jpg");
+const PAPER_JPEG = Buffer.from(PAPER_JPEG_BASE64, "base64");
 
 const WIDTH = 960;
 
@@ -77,7 +69,7 @@ export const imageRoutes = new Elysia()
           seed,
           width: WIDTH,
           height: Math.round(WIDTH * 0.5625),
-          paperPath: PAPER,
+          paper: PAPER_JPEG,
         });
         buf = result.buf;
       } catch (err) {

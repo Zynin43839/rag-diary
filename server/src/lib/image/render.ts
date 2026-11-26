@@ -623,13 +623,10 @@ async function renderInSeed(options: RenderOptions): Promise<RenderResult> {
   oc.fillStyle = PAPER;
   oc.fillRect(0, 0, W, H);
 
-  const paper = await loadImage(options.paperPath).catch(() => null);
-  if (!paper && options.paperPath && !paperWarned) {
-    // The texture path is built at run time, so the bundler has no reason to include
-    // the file. One warning is enough to tell us whether the host shipped it; silence
-    // here would mean every entry on that host is painted on a flat sheet.
+  const paper = options.paper ? await loadImage(options.paper).catch(() => null) : null;
+  if (!paper && options.paper && !paperWarned) {
     paperWarned = true;
-    console.warn("[image] paper texture missing, painting on a flat sheet:", options.paperPath);
+    console.warn("[image] the embedded paper texture could not be decoded; painting on a flat sheet");
   }
   if (paper) oc.drawImage(paper, 0, 0, W, H);
   oc.drawImage(pc, 0, 0);
