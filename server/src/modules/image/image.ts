@@ -1,5 +1,6 @@
 import { Elysia, t } from "elysia";
 import { join } from "path";
+import { fileURLToPath } from "url";
 import { authGuard } from "../../lib/auth.js";
 import { enforceRateLimit } from "../../lib/rate-limit.js";
 import { render } from "../../lib/image/render.js";
@@ -12,11 +13,14 @@ import type { MixEntry } from "../../lib/image/types.js";
  * renderer falls back to a flat sheet if the bundler drops it, so a missing file
  * costs texture, not the whole request.
  *
- * `import.meta.dir` is a Bun extension. It is typed locally because the frontend
- * type-checks this file through the exported App type, and the frontend does not
- * load bun-types.
+ * `import.meta.dir` is a Bun extension; on Node it is undefined, which turned
+ * `join()` into a boot-time crash. `import.meta.url` exists on both, so the
+ * directory is derived from it and the Bun shortcut is kept when it is there.
  */
-const HERE = (import.meta as ImportMeta & { dir: string }).dir;
+const HERE =
+  typeof (import.meta as ImportMeta & { dir?: unknown }).dir === "string"
+    ? (import.meta as ImportMeta & { dir: string }).dir
+    : fileURLToPath(new URL(".", import.meta.url));
 const PAPER = join(HERE, "..", "..", "lib", "image", "paper.jpg");
 
 const WIDTH = 960;
