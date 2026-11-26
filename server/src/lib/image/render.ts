@@ -21,6 +21,7 @@ type SkiaModule = typeof import("skia-canvas");
 let skia: SkiaModule | null = null;
 let Canvas!: SkiaModule["Canvas"];
 let loadImage!: SkiaModule["loadImage"];
+let paperWarned = false;
 
 async function loadSkia(): Promise<SkiaModule> {
   if (skia) return skia;
@@ -109,6 +110,13 @@ function stateOf(mood: string, intensity: number): PaletteState | null {
 }
 
 export async function render(options: RenderOptions): Promise<RenderResult> {
+  // Every random draw in this render must come from this render's generator. Both the
+  // composition-level draws and the per-form draws sit inside this context, so two
+  // concurrent renders cannot advance each other's sequence.
+  return withSeed(options.seed ?? 0, () => renderInSeed(options));
+}
+
+async function renderInSeed(options: RenderOptions): Promise<RenderResult> {
   const mod = await loadSkia();
   Canvas = mod.Canvas;
   loadImage = mod.loadImage;
@@ -616,6 +624,13 @@ export async function render(options: RenderOptions): Promise<RenderResult> {
   oc.fillRect(0, 0, W, H);
 
   const paper = await loadImage(options.paperPath).catch(() => null);
+  if (!paper && options.paperPath && !paperWarned) {
+    // The texture path is built at run time, so the bundler has no reason to include
+    // the file. One warning is enough to tell us whether the host shipped it; silence
+    // here would mean every entry on that host is painted on a flat sheet.
+    paperWarned = true;
+    console.warn("[image] paper texture missing, painting on a flat sheet:", options.paperPath);
+  }
   if (paper) oc.drawImage(paper, 0, 0, W, H);
   oc.drawImage(pc, 0, 0);
 

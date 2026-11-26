@@ -2,6 +2,9 @@
   "name": "backend",
   "version": "1.0.50",
   "type": "module",
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "test": "bun test",
     "dev": "bun run --watch src/index.ts",
@@ -19,17 +22,14 @@
     "@elysiajs/eden": "^1.4.9",
     "@supabase/supabase-js": "^2.119.2",
     "ai": "^6.0.336",
-    "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "elysia": "^1.4.32",
-    "file-type": "^21.3.1",
     "openai": "^6.49.0",
-    "postgres": "^4.0.0",
-    "skia-canvas": "^4.0.0",
-    "zod": "^4.6.7"
+    "skia-canvas": "^4.0.0"
   },
   "devDependencies": {
-    "bun-types": "latest"
+    "bun-types": "latest",
+    "postgres": "^4.0.0"
   },
   "overrides": {
     "file-type": "^21.3.1"

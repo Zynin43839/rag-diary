@@ -6,6 +6,8 @@
  * (a centre line with a width profile plus dry-brush bristles).
  */
 
+import { AsyncLocalStorage } from "node:async_hooks";
+
 export type Pt = [number, number];
 
 export type StrokeOptions = {
@@ -42,18 +44,22 @@ function mulberry(seed: number): () => number {
   };
 }
 
-let rng = mulberry(20260924);
+/**
+ * One generator per render, not one per process.
+ *
+ * `withSeed` used to swap a module-level generator, which is correct only while one
+ * render runs at a time. Two requests in one instance interleaved and produced
+ * different pictures for the same seed: measured on 26 Nov, four concurrent renders
+ * all differed from their sequential results. AsyncLocalStorage keeps the generator in
+ * the async context of the call, so concurrent renders cannot see each other.
+ */
+const rngContext = new AsyncLocalStorage<() => number>();
+const fallbackRng = mulberry(20260924);
 
-export const rnd = (a = 0, b = 1): number => a + (b - a) * rng();
+export const rnd = (a = 0, b = 1): number => a + (b - a) * (rngContext.getStore() ?? fallbackRng)();
 
 export function withSeed<T>(seed: number, fn: () => T): T {
-  const keep = rng;
-  rng = mulberry(seed);
-  try {
-    return fn();
-  } finally {
-    rng = keep;
-  }
+  return rngContext.run(mulberry(seed), fn);
 }
 
 export const clamp = (x: number, a = 0, b = 1): number => Math.max(a, Math.min(b, x));

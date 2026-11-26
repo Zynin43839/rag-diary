@@ -362,9 +362,10 @@
       "kind": "json",
       "must": [
         "\"elysia\": \"^1.4.32\"",
-        "\"zod\": \"^4.6.7\"",
-        "\"file-type\": \"^21.3.1\"",
-        "\"openai\": \"^6.49.0\""
+        "\"openai\": \"^6.49.0\"",
+        "\"skia-canvas\": \"^4.0.0\"",
+        "\"node\": \"26.x\"",
+        "\"overrides\""
       ],
       "must_regex": [],
       "forbid_regex": [],
