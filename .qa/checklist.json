@@ -348,6 +348,15 @@
       "placeholders": ["TODO", "TBD", "FIXME", "???"]
     },
     {
+      "name": "Frontend typecheck covers the frontend only",
+      "path": "frontend/tsconfig.json",
+      "kind": "txt",
+      "must": ["next-env.d.ts", "@/*"],
+      "must_regex": [],
+      "forbid_regex": ["\\.\\./server"],
+      "placeholders": []
+    },
+    {
       "name": "Server dependencies are pinned past the advisories",
       "path": "server/package.json",
       "kind": "json",

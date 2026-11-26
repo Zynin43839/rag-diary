@@ -14,7 +14,6 @@
     "jsx": "react-jsx",
     "allowImportingTsExtensions": true,
     "incremental": true,
-    "rootDir": "..",
     "baseUrl": ".",
     "plugins": [
       {
@@ -22,8 +21,7 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"],
-      "@server/*": ["../server/src/*"]
+      "@/*": ["./src/*"]
     }
   },
   "include": [
@@ -32,8 +30,7 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "**/*.mts",
-    "../server/src/index.ts"
+    "**/*.mts"
   ],
   "exclude": ["node_modules", "tests"]
 }
