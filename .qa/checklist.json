@@ -442,10 +442,28 @@
       "placeholders": ["TODO", "TBD", "FIXME", "???"]
     },
     {
+      "name": "Compatibility matrix covers three engines and three sizes",
+      "path": "frontend/playwright.config.ts",
+      "kind": "ts",
+      "must": ["matrix-chromium", "matrix-firefox", "matrix-webkit", "tablet-ipad", "phone-iphone", "phone-android"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Compat spec walks public and protected routes",
+      "path": "frontend/tests/e2e/compat.spec.ts",
+      "kind": "ts",
+      "must": ["PUBLIC_ROUTES", "PROTECTED_ROUTES", "/robots.txt", "toBeLessThanOrEqual(1)", "uncaught errors"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
       "name": "Mobile layout runs on both engines",
       "path": "frontend/playwright.config.ts",
       "kind": "ts",
-      "must": ["mobile-iphone", "mobile-android", "iPhone 13", "Pixel 7", "timeout: 60_000"],
+      "must": ["phone-iphone", "phone-android", "iPhone 13", "Pixel 7", "timeout: 60_000"],
       "must_regex": [],
       "forbid_regex": [],
       "placeholders": ["TODO", "TBD", "FIXME", "???"]

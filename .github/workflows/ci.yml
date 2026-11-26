@@ -94,10 +94,33 @@ jobs:
         run: cd ../server && bun install
       - name: Build
         run: bun run build
+      - name: Start the API with stub credentials
+        # The compatibility matrix asserts that a guest is sent to /login, which
+        # only happens when /auth/me answers 401. Without a backend it answers 5xx
+        # and the app deliberately shows "session unknown" instead - correct
+        # behaviour, but it would make the assertion meaningless. Stub values are
+        # enough: the 401 paths never touch the database.
+        run: |
+          cd ../server
+          SUPABASE_URL=http://127.0.0.1:9 \
+          SUPABASE_ANON_KEY=stub-anon-key \
+          GEMINI_API_KEY=stub-gemini-key \
+          FRONTEND_ORIGIN=http://localhost:3010 \
+            nohup bun run src/index.ts > /tmp/api.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -sf http://localhost:3001/health > /dev/null; then
+              echo "api is up after ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "the api did not start"
+          cat /tmp/api.log
+          exit 1
       - name: Install browser
-        # webkit is the engine behind the iPhone project; chromium covers desktop
-        # and the Pixel project.
-        run: npx playwright install --with-deps chromium webkit
+        # Three engines for the compatibility matrix: chromium (desktop and
+        # Android), firefox, and webkit (the engine behind Safari and the iPhone).
+        run: npx playwright install --with-deps chromium firefox webkit
       - name: Start the app and wait for it
         run: |
           nohup bun run start -- --port 3010 > /tmp/app.log 2>&1 &
