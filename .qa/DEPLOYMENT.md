@@ -135,6 +135,28 @@ reported against production while their script hardcoded `localhost:3000` and a 
 server was running, which is how D9 reached a "verified" state that was false. A
 browser check must print the origin it hit, and take it from `BASE`, not a literal.
 
+**How "is production the same as my repository?" is answered.** Three things, in order,
+because any one alone can be true while the others are false:
+
+1. **The tree.** Every tracked file is hashed as a git blob and compared with the blob
+   recorded in `HEAD`, plus `git diff --numstat HEAD`. 26 Nov: 302 files, 58,200 lines,
+   220 byte-identical, 82 identical after CRLF -> LF, **0 different**, working tree clean.
+2. **The deployment.** Both production deployments report the same commit as `HEAD`
+   (`0deca93`), branch `main`, and their build logs say
+   `Cloning github.com/Zynin43839/rag-diary (Branch: main, Commit: 0deca93)`.
+3. **The served output.** Strings that exist only in the current source are looked for
+   in the bytes the host actually sends. 26 Nov: the deployed chunk
+   `/_next/static/immutable/chunks/3rgz1fr9wljdg.js` contains `เพิ่มอารมณ์ที่สอง` and
+   `ภาพจะผสมสองอารมณ์เข้าด้วยกัน` from `frontend/src/lib/i18n/th.ts`, and `/` returns
+   `สร้างภาพประกอบ`.
+
+**What cannot be compared.** Vercel does not expose the built file tree
+(`GET /v6/deployments/:id/files` answers `File tree not found`), so the deployed
+artifacts cannot be diffed byte for byte from outside. A commit match plus served bytes
+plus behaviour is the strongest available evidence, and it is what the entries above
+record. If a byte-level artifact diff is ever required, it needs the build output
+mirrored somewhere (for example `vercel build` in CI, uploaded as an artifact).
+
 ## 7. Verification
 
 | Date | Check | Result |
