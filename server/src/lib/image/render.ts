@@ -10,7 +10,32 @@
  *
  * Both are kept so the choice can be made on measurements instead of taste.
  */
-import { Canvas, loadImage } from "skia-canvas";
+/**
+ * skia-canvas ships a native binary, and importing it at module scope means a host
+ * that cannot resolve that binary fails to start at all: on 26 Nov the whole API
+ * answered 500 because of an optional feature. The import is deferred to the first
+ * render, so auth, notes, search, chat and /health keep working and only the image
+ * route reports its own failure.
+ */
+type SkiaModule = typeof import("skia-canvas");
+let skia: SkiaModule | null = null;
+let Canvas!: SkiaModule["Canvas"];
+let loadImage!: SkiaModule["loadImage"];
+
+async function loadSkia(): Promise<SkiaModule> {
+  if (skia) return skia;
+  try {
+    skia = await import("skia-canvas");
+    return skia;
+  } catch (err) {
+    const failure = new Error(
+      `image renderer unavailable: ${(err as Error).message?.slice(0, 140)}`
+    ) as Error & { code?: string };
+    failure.code = "image_unavailable";
+    throw failure;
+  }
+}
+
 import { mk, drawS, rgba, rnd, withSeed, PAPER } from "./engine";
 import { STATES } from "./palette";
 import { KINDS, FAMILIES, CONFIG } from "./shapes";
@@ -84,6 +109,10 @@ function stateOf(mood: string, intensity: number): PaletteState | null {
 }
 
 export async function render(options: RenderOptions): Promise<RenderResult> {
+  const mod = await loadSkia();
+  Canvas = mod.Canvas;
+  loadImage = mod.loadImage;
+
   const W = options.width ?? 1920;
   const H = options.height ?? 1080;
   const seed = options.seed ?? 0;

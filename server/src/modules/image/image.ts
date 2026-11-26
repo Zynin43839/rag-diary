@@ -78,6 +78,12 @@ export const imageRoutes = new Elysia()
         buf = result.buf;
       } catch (err) {
         console.error("[image] render failed:", (err as Error).message?.slice(0, 200));
+        // The renderer is a native module. If the host cannot load it, that is a
+        // missing capability, not a bug in this request.
+        if ((err as Error & { code?: string }).code === "image_unavailable") {
+          set.status = 503;
+          return { error: "The illustration renderer is unavailable", code: "image_unavailable" };
+        }
         set.status = 500;
         return { error: "Could not render the painting", code: "image_render_failed" };
       }
