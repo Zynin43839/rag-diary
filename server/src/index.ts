@@ -1,15 +1,15 @@
 import { Elysia, t } from 'elysia';
 import { cors } from '@elysiajs/cors';
-import { noteRoutes } from './modules/notes/note';
-import { aiRoutes } from './modules/ai/ai';
-import { authRoutes } from './modules/user/auth';
-import { dataRoutes } from './modules/data/data';
-import { imageRoutes } from './modules/image/image';
-import { errorHandler } from './lib/error';
-import { isOriginAllowed, SAFE_METHODS } from './lib/origin';
-import { missingEnv, reportEnv } from './lib/env-check';
-import { attachRequestId } from './lib/request-id';
-import { supabase } from './lib/db';
+import { noteRoutes } from './modules/notes/note.js';
+import { aiRoutes } from './modules/ai/ai.js';
+import { authRoutes } from './modules/user/auth.js';
+import { dataRoutes } from './modules/data/data.js';
+import { imageRoutes } from './modules/image/image.js';
+import { errorHandler } from './lib/error.js';
+import { isOriginAllowed, SAFE_METHODS } from './lib/origin.js';
+import { missingEnv, reportEnv } from './lib/env-check.js';
+import { attachRequestId } from './lib/request-id.js';
+import { supabase } from './lib/db.js';
 
 /**
  * Allowed browser origins. Set FRONTEND_ORIGIN to a comma-separated list in

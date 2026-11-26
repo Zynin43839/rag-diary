@@ -1,6 +1,6 @@
 import { Elysia } from 'elysia';
-import { authGuard } from '../../lib/auth';
-import { enforceRateLimit } from '../../lib/rate-limit';
+import { authGuard } from '../../lib/auth.js';
+import { enforceRateLimit } from '../../lib/rate-limit.js';
 
 /** Columns the client needs; never expose embedding or user_id. */
 const EXPORT_COLUMNS = 'id, content, tag, created_at';

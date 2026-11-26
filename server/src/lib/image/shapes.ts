@@ -1,5 +1,5 @@
 // Generated from design-notes/shape_library.json by design-notes/emit_render_modules.py. Do not edit by hand.
-import type { ShapeConfig, ShapeFamily } from './types';
+import type { ShapeConfig, ShapeFamily } from './types.js';
 
 export const KINDS: string[] = ["blob", "torn", "shard", "band", "twist", "field"];
 

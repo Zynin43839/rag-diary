@@ -1,6 +1,6 @@
 import { Elysia } from 'elysia';
-import { supabase, userClient } from './db';
-import { readSessionCookies } from './cookies';
+import { supabase, userClient } from './db.js';
+import { readSessionCookies } from './cookies.js';
 
 export class UnauthorizedError extends Error {
     constructor(message = 'Unauthorized') {

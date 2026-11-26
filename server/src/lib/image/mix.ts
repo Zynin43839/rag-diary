@@ -4,7 +4,7 @@
  * Kept separate from the route so the rules can be tested without a database:
  * which mixture an entry produces, and which seed that mixture gets.
  */
-import type { MixEntry } from "./types";
+import type { MixEntry } from "./types.js";
 
 /** The shape of the entry fields this module reads. */
 export type EntryMood = {

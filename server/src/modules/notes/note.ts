@@ -1,7 +1,7 @@
 import { Elysia, t } from 'elysia';
-import { authGuard } from '../../lib/auth';
-import { enforceRateLimit } from '../../lib/rate-limit';
-import { generateEmbedding } from '../ai/rag';
+import { authGuard } from '../../lib/auth.js';
+import { enforceRateLimit } from '../../lib/rate-limit.js';
+import { generateEmbedding } from '../ai/rag.js';
 
 /** Columns the client actually needs (no embedding, no user_id). */
 const PUBLIC_COLUMNS = 'id, content, tag, created_at, mood, mood_intensity, mood_mix';

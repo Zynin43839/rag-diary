@@ -1,12 +1,12 @@
 import { Elysia, t } from 'elysia';
-import { supabase, freshAuthClient } from '../../lib/db';
-import { requireUser } from '../../lib/auth';
-import { enforceIpRateLimit } from '../../lib/rate-limit';
+import { supabase, freshAuthClient } from '../../lib/db.js';
+import { requireUser } from '../../lib/auth.js';
+import { enforceIpRateLimit } from '../../lib/rate-limit.js';
 import {
     clearSessionCookies,
     readSessionCookies,
     setSessionCookies,
-} from '../../lib/cookies';
+} from '../../lib/cookies.js';
 
 /**
  * Tokens stay on the server: they are written to httpOnly cookies and never

@@ -1,11 +1,11 @@
 import { Elysia, t } from "elysia";
 import { join } from "path";
-import { authGuard } from "../../lib/auth";
-import { enforceRateLimit } from "../../lib/rate-limit";
-import { render } from "../../lib/image/render";
-import { CONFIG } from "../../lib/image/shapes";
-import { imageSeed, mixForEntry, mixKey, normaliseWeights } from "../../lib/image/mix";
-import type { MixEntry } from "../../lib/image/types";
+import { authGuard } from "../../lib/auth.js";
+import { enforceRateLimit } from "../../lib/rate-limit.js";
+import { render } from "../../lib/image/render.js";
+import { CONFIG } from "../../lib/image/shapes.js";
+import { imageSeed, mixForEntry, mixKey, normaliseWeights } from "../../lib/image/mix.js";
+import type { MixEntry } from "../../lib/image/types.js";
 
 /**
  * The paper texture is a runtime asset. It sits next to this module, and the

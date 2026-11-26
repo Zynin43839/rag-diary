@@ -1,5 +1,5 @@
 // Generated from design-notes/palette_v3_pools.json by design-notes/emit_render_modules.py. Do not edit by hand.
-import type { PaletteState } from './types';
+import type { PaletteState } from './types.js';
 
 export const STATES: PaletteState[] = [
   {

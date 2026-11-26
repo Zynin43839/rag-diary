@@ -36,10 +36,10 @@ async function loadSkia(): Promise<SkiaModule> {
   }
 }
 
-import { mk, drawS, rgba, rnd, withSeed, PAPER } from "./engine";
-import { STATES } from "./palette";
-import { KINDS, FAMILIES, CONFIG } from "./shapes";
-import type { MixEntry, PaletteState, RenderOptions, RenderResult, RenderStats } from "./types";
+import { mk, drawS, rgba, rnd, withSeed, PAPER } from "./engine.js";
+import { STATES } from "./palette.js";
+import { KINDS, FAMILIES, CONFIG } from "./shapes.js";
+import type { MixEntry, PaletteState, RenderOptions, RenderResult, RenderStats } from "./types.js";
 
 type Form = { kind: string; n: number; rough: number; aspect: number; bend: number; seed: number };
 

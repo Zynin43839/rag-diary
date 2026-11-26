@@ -1,9 +1,9 @@
 import { Elysia } from 'elysia';
-import { UnauthorizedError } from './auth';
-import { describeValidation } from './validation-message';
-import { RateLimitError } from './rate-limit';
-import { requestIdOf } from './request-id';
-import { buildReport, reportError } from './report-error';
+import { UnauthorizedError } from './auth.js';
+import { describeValidation } from './validation-message.js';
+import { RateLimitError } from './rate-limit.js';
+import { requestIdOf } from './request-id.js';
+import { buildReport, reportError } from './report-error.js';
 
 export const errorHandler = new Elysia()
     .onError({ as: 'global' }, ({ error, code, set, request }) => {

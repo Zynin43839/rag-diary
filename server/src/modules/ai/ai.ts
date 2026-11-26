@@ -2,17 +2,17 @@ import { Elysia, t } from 'elysia';
 import OpenAI from 'openai';
 import { streamText } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
-import { findSimilarEntries, formatContext, generateEmbedding } from './rag';
-import { authGuard } from '../../lib/auth';
-import { imageFailure } from '../../lib/ai-errors';
-import { enforceRateLimit } from '../../lib/rate-limit';
+import { findSimilarEntries, formatContext, generateEmbedding } from './rag.js';
+import { authGuard } from '../../lib/auth.js';
+import { imageFailure } from '../../lib/ai-errors.js';
+import { enforceRateLimit } from '../../lib/rate-limit.js';
 import {
     CHAT_MODEL,
     GEMINI_API_BASE,
     GEMINI_OPENAI_BASE,
     IMAGE_MODEL,
     requireGeminiKey,
-} from '../../lib/ai-config';
+} from '../../lib/ai-config.js';
 
 const QUERY = t.String({ minLength: 1, maxLength: 500 });
 

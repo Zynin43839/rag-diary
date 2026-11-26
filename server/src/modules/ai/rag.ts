@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { EMBED_DIM, EMBED_MODEL, GEMINI_API_BASE, requireGeminiKey } from '../../lib/ai-config';
+import { EMBED_DIM, EMBED_MODEL, GEMINI_API_BASE, requireGeminiKey } from '../../lib/ai-config.js';
 
 export type MatchDiaryRow = {
     id: string;
