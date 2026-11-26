@@ -10,34 +10,13 @@ import { friendlyError } from '@/lib/errors'
 import { useT, type MessageKey } from '@/lib/i18n'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRequireAuth } from '@/utils/auth-context'
+import { MOODS, LEVELS } from '@/lib/moods'
 
 const TAGS: { value: string; labelKey: MessageKey }[] = [
   { value: 'General', labelKey: 'diary.tagGeneral' },
   { value: 'Work', labelKey: 'diary.tagWork' },
   { value: 'Idea', labelKey: 'diary.tagIdea' },
   { value: 'Feeling', labelKey: 'diary.tagFeeling' },
-]
-
-/**
- * The eight Plutchik groups the palette is built from. The api validates the same
- * list, and the image endpoint paints from the stored mood, so until this existed
- * an entry could never be painted: nothing in the product wrote `mood`.
- */
-const MOODS: { value: string; labelKey: MessageKey }[] = [
-  { value: 'joy', labelKey: 'mood.joy' },
-  { value: 'trust', labelKey: 'mood.trust' },
-  { value: 'anticipation', labelKey: 'mood.anticipation' },
-  { value: 'surprise', labelKey: 'mood.surprise' },
-  { value: 'fear', labelKey: 'mood.fear' },
-  { value: 'sadness', labelKey: 'mood.sadness' },
-  { value: 'disgust', labelKey: 'mood.disgust' },
-  { value: 'anger', labelKey: 'mood.anger' },
-]
-
-const LEVELS: { value: 1 | 2 | 3; labelKey: MessageKey }[] = [
-  { value: 1, labelKey: 'diary.level1' },
-  { value: 2, labelKey: 'diary.level2' },
-  { value: 3, labelKey: 'diary.level3' },
 ]
 
 export default function DiaryForm({ onSaved }: { onSaved?: () => void }) {

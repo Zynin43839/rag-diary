@@ -4,6 +4,10 @@ export interface DiaryEntry {
   tag: string
   created_at: string
   embedding?: number[]
+  /** One of the eight Plutchik groups; null when the writer picked none. */
+  mood?: string | null
+  /** 1..3, only meaningful together with `mood`. */
+  mood_intensity?: number | null
 }
 
 export interface SearchResult {

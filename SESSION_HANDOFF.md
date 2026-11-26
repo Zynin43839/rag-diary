@@ -231,10 +231,23 @@ lower-case `like '%using gin%'` never matched, and the ef_search check read
 `proconfig` only, which is empty when the setting comes from `set_config` inside
 the function. Both fixed; the file now returns 15/15 on the project.
 
+**The mood feature was only half wired (corrected 26 Nov).** The API and the
+composer were done on 25 Nov, and I reported the feature as working end to end on
+that basis. It was not: nothing in the UI called `/notes/:id/image`, the entry list
+never showed a mood, and an existing entry could not change one. The endpoint had
+been verified with an API script, which is why the gap survived my own check.
+
+Now closed: `lib/moods.ts` holds the eight groups and three levels shared by the
+composer and the list, `types/diary.ts` carries `mood`/`mood_intensity`, the list
+shows a badge, the editor can change the mood, and a **Make an illustration** button
+renders the entry and offers a reroll. Verified in a browser (badge, 960x540 render,
+reroll, joy -> trust) rather than by curl.
+
 **Migration history is empty by design.** The files were applied as raw SQL through
 the MCP, so `supabase_migrations.schema_migrations` has no rows and
 `list_migrations` shows nothing. `server/migrations/README.md` now says so, because
 the next person will otherwise read "no migrations" as "empty database".
+
 **Local DNS is unreliable for this host.** The router resolver answered `ENOTFOUND`
 for the project twice while Cloudflare over HTTPS returned 172.64.149.246 /
 104.18.38.10 the whole time, which is what produced two wrong diagnoses in a row

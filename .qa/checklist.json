@@ -442,6 +442,30 @@
       "placeholders": ["TODO", "TBD", "FIXME", "???"]
     },
     {
+      "name": "Entry list shows mood, edits it, and paints the entry",
+      "path": "frontend/src/components/diary/diaryList.tsx",
+      "kind": "ts",
+      "must": [
+        "moodLabelKey(note.mood)",
+        "setEditMood",
+        "renderEntryImage(id",
+        "'diary.makeImage'",
+        "'diary.reroll'"
+      ],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Mood vocabulary is shared, not duplicated",
+      "path": "frontend/src/lib/moods.ts",
+      "kind": "ts",
+      "must": ["export const MOODS", "export const LEVELS", "moodLabelKey", "levelLabelKey"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
       "name": "Compatibility matrix covers three engines and three sizes",
       "path": "frontend/playwright.config.ts",
       "kind": "ts",
@@ -513,7 +537,7 @@
       "name": "The composer sends the mood",
       "path": "frontend/src/components/diary/diaryForm.tsx",
       "kind": "ts",
-      "must": ["const MOODS", "moodIntensity:", "setMood(", "'diary.moodLabel'"],
+      "must": ["from '@/lib/moods'", "moodIntensity:", "setMood(", "'diary.moodLabel'"],
       "must_regex": [],
       "forbid_regex": [],
       "placeholders": ["TODO", "TBD", "FIXME", "???"]

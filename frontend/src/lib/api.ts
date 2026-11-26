@@ -44,6 +44,27 @@ export async function postChatPlainText(query: string): Promise<string> {
   return res.text()
 }
 
+/**
+ * Render the illustration for one entry and return it as an object URL.
+ *
+ * The route answers binary JPEG with an ETag, so it cannot go through the Eden
+ * treaty client (which parses JSON). `reroll` asks the server for a different
+ * seed of the same mood; the caller revokes the URL when it is replaced.
+ */
+export async function renderEntryImage(id: string, reroll = 0): Promise<string> {
+  const res = await fetch(`${API_BASE_URL}/notes/${id}/image`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reroll }),
+  })
+  if (!res.ok) {
+    const text = await res.text().catch(() => res.statusText)
+    throw new Error(text?.trim() || `Image failed (${res.status})`)
+  }
+  return URL.createObjectURL(await res.blob())
+}
+
 export const ragApi = {
   search: {
     semantic: (query: string, threshold?: number, limit?: number) =>
