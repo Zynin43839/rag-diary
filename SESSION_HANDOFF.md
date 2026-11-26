@@ -266,17 +266,32 @@ binary - at module scope. Deferring that import to the first render fixed it, an
 image route now answers `503 image_unavailable` instead of taking the process with it.
 After the fix: `/health` 200, `/health?deep=1` 200 with `database.ok` in 680 ms.
 
-**The illustration feature does not work on Vercel, and an earlier note here said it
-did.** That note came from a browser test whose base URL was silently `localhost:3000`
-while a local server was running, so it measured the local machine. Re-run against the
-host, `POST /notes/:id/image` answers `503 image_unavailable`, and the function log
-gives the reason: `Cannot find package 'skia-canvas' from
-/var/task/server/src/lib/image/render.js`. The Bun preset bundles the server and ships
-no `node_modules`, so a native package cannot be loaded; `functions.includeFiles` only
-applies to functions under `api/`, and dropping `bunVersion` to force the Node runtime
-returns `FUNCTION_INVOCATION_FAILED` without an adapter. Everything else on the API
-works, because everything else is bundled. The options are written in
-`.qa/DEPLOYMENT.md` D9.
+**The illustration feature now works on Vercel, and getting there found three real
+defects.** The earlier note here said the painting worked on the host; that was wrong,
+and the reason is worth keeping: the test script hardcoded `localhost:3000` while a local
+server was running. Run against the host, the route answered `503 image_unavailable`,
+because the Bun runtime bundles the server and ships no `node_modules`, so `skia-canvas`
+was simply absent.
+
+The API now runs on the **Node runtime** (Elysia: Bun needs `bunVersion`, Node needs
+`type: module`). That surfaced, in order:
+
+1. **No `type: module`** - the function failed at invoke with no useful log.
+2. **45 relative imports without extensions** - Node ESM does not guess:
+   `Cannot find module '/var/task/server/src/modules/notes/note'`.
+3. **`import.meta.dir`** - a Bun extension that is `undefined` on Node, so
+   `join(HERE, ...)` threw `ERR_INVALID_ARG_TYPE` while the module was loading.
+
+All three are fixed in the code, not worked around. Verified on a preview deployment
+first (6/6), then on production (6/6): `POST /notes/:id/image` returns `200 image/jpeg`,
+89,490 bytes, and `/health?deep=1` reaches the database in 142 ms.
+
+**Testing a preview needs two things.** Previews sit behind Vercel Authentication, so a
+script sends `x-vercel-protection-bypass` with the project's bypass secret; and the API
+refuses to boot without its four variables, which are now set in the Preview scope
+(`FRONTEND_ORIGIN` there is the production frontend origin, fine for API tests and wrong
+for a preview frontend's CORS). Without both, a preview answers an auth wall or
+`{"ok":false,"missing":[...]}`, not the thing under test.
 
 The lesson worth keeping: **an optional native dependency must never be imported where
 the whole process depends on it.** A feature nobody used had taken the API offline.

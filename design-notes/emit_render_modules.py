@@ -32,7 +32,7 @@ def palette_module():
     return (
         "// Generated from design-notes/palette_v3_pools.json by "
         "design-notes/emit_render_modules.py. Do not edit by hand.\n"
-        "import type { PaletteState } from './types';\n\n"
+        "import type { PaletteState } from './types.js';\n\n"
         "export const STATES: PaletteState[] = " + body + ";\n"
     ), len(states)
 
@@ -58,7 +58,7 @@ def shapes_module():
     return (
         "// Generated from design-notes/shape_library.json by "
         "design-notes/emit_render_modules.py. Do not edit by hand.\n"
-        "import type { ShapeConfig, ShapeFamily } from './types';\n\n"
+        "import type { ShapeConfig, ShapeFamily } from './types.js';\n\n"
         "export const KINDS: string[] = " + kinds + ";\n\n"
         "export const FAMILIES: ShapeFamily[] = " + families + ";\n\n"
         "export const CONFIG: ShapeConfig = " + config_body + ";\n\n"

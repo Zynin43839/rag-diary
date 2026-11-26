@@ -10,7 +10,8 @@
 Frontend     Next.js 16 (App Router) + React 19 + TypeScript 5 + Tailwind 4
 State        TanStack React Query v5
 Client API   Elysia Eden Treaty (type-safe HTTP client)
-Server       Elysia v1 (Bun runtime) + TypeScript — 124-line entry, routes live in modules/
+Server       Elysia v1 + TypeScript — Bun locally, Node runtime on Vercel (D9);
+             124-line entry, routes live in modules/
 Database     Supabase (PostgreSQL 17 + pgvector 0.8.2)
 AI/ML        Gemini (Google AI Studio): gemini-embedding-001 at 1536 dims,
              gemini-3.5-flash for chat, gemini-3.1-flash-image for /ai/imagine
@@ -18,13 +19,22 @@ AI/ML        Gemini (Google AI Studio): gemini-embedding-001 at 1536 dims,
 Auth         Supabase Auth (email/password) + httpOnly session cookies + RLS per user
 ```
 
+**The server runs on two runtimes, so write code that works on both.** Bun locally,
+Node on Vercel. Three rules follow from that, each learned from a production failure:
+
+- Relative imports carry `.js` (Node ESM does not guess; Bun maps it to the `.ts`).
+- No Bun-only interop: `import.meta.dir` is `undefined` on Node, so the directory is
+  derived from `import.meta.url` (see `modules/image/image.ts`).
+- A native package (skia-canvas) needs the Node runtime, because the Bun runtime on
+  Vercel bundles the code and ships no `node_modules`.
+
 ---
 
 ## Directory Layout
 
 ```
 RAG-Diary/
-├── server/                              # Elysia backend (Bun)
+├── server/                              # Elysia backend (Bun locally, Node on Vercel)
 │   ├── package.json
 │   ├── .env                             # SUPABASE_URL, SUPABASE_ANON_KEY, GEMINI_API_KEY, FRONTEND_ORIGIN
 │   ├── migrations/                      # 12 ordered .sql files + README with the run order

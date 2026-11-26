@@ -11,7 +11,7 @@ the live hosts were **not** contacted during this pass, so treat the URLs as
 | Part | Host | Config in repo |
 | --- | --- | --- |
 | Frontend (Next.js 16) | Vercel | `frontend/next.config.ts`; `/api/*` is rewritten to the API host |
-| API (Elysia on Bun) | Vercel, Bun runtime | `server/vercel.json` (`bunVersion: "1.x"`) |
+| API (Elysia) | Vercel, **Node runtime** (Bun locally) | `server/vercel.json` (no `bunVersion`) + `"type": "module"` |
 | Database | Supabase (Postgres + pgvector) | `server/src/lib/schema.sql` + `server/migrations/` |
 
 The browser only talks to the Next.js origin; the API is reached through the
@@ -100,14 +100,27 @@ deployment" in the project's Deployments tab. Two things make it safe here:
 | **D5** | Rollback undocumented in the repo | The next person may redeploy instead of promoting | **Done**: README section "Deploy and rollback", detail here |
 | **D6** | **The deployed build was behind the repository** | 25 Nov: `https://rag-diary-app.vercel.app` answered `/`, `/login` = 200 but `/privacy`, `/forgot-password`, `/reset-password`, `/robots.txt` = **404**, and the served HTML still carried the `fredoka` font class that was removed before these commits. `https://rag-diary-api.vercel.app/health` = **404**, so the API predated the health route too. **Cause, found 26 Nov**: both projects were created by `vercel deploy` from the CLI, which links only the local folder (`.vercel/project.json`); `project inspect` showed `Git Repository: Not connected`, so no push could ever have deployed | **Closed 26 Nov**: `vercel git connect` on both projects, then `rootDirectory` set to `frontend` / `server` through the Vercel API, because a Git build at the repo root has no `package.json` for either app. Proof: the push of `cad7057` produced `source=git` deployments for both projects, and the production domains carry that deployment (`alias` includes `rag-diary-app.vercel.app`, `-git-main-…` and the same for the API). API uptime reset to 103 s on the new build |
 | **D7** | **The first API deploy returned 500 on every route** | The Vercel log said `ResolveMessage {} / Bun process exited with exit status: 1`: Bun failed to resolve a module at start-up. `server/src/lib/image/render.ts` imported `skia-canvas`, a native binary, at module scope, so the whole function died before serving `/health` | **Fixed 26 Nov**: the import is deferred to the first render, so a host without the binary loses the image route only. Verified on production: health 200, deep 200 with `database.ok`. The paint itself is D9 |
-| **D9** | **The illustration route answers 503 on Vercel** | `POST /notes/:id/image` returns `{"code":"image_unavailable"}`; the function log says `Cannot find package 'skia-canvas' from /var/task/server/src/lib/image/render.js`, while every other route works. The Bun preset bundles the server and ships no `node_modules`, so a native package cannot be loaded. `functions.includeFiles` cannot help: with this preset it fails the build (`The pattern "src/index.ts" defined in functions doesn't match any Serverless Functions inside the api directory`). Removing `bunVersion` to get the Node runtime returns `FUNCTION_INVOCATION_FAILED` at request time, because the app is not wrapped in an adapter | **Open, with the options measured**: (1) migrate the API to the Node runtime with `@elysiajs/node` - the source contains no Bun-only API, so this is an entry/settings change, and the Node runtime traces `node_modules` and native binaries, which is exactly what is missing; medium risk, must be proven on a preview deployment against auth, chat and the image route; (2) draw in the browser, porting `render.ts` (Canvas2D) and keeping only the seed and stats on the server - removes the native dependency and server CPU, but changes the API contract and the tests; (3) accept the 503 and probe the capability in the UI so nobody presses a button that cannot work |
+| **D9** | **The illustration route answered 503 on Vercel** | `POST /notes/:id/image` returned `{"code":"image_unavailable"}`; the function log said `Cannot find package 'skia-canvas' from /var/task/server/src/lib/image/render.js`, while every other route worked. The Bun preset bundles the server and ships no `node_modules`, so a native package cannot be loaded. `functions.includeFiles` cannot help: with this preset it fails the build (`The pattern "src/index.ts" defined in functions doesn't match any Serverless Functions inside the api directory`) | **Closed 26 Nov, option 1**: the API now runs on the **Node runtime**. `bunVersion` is gone from `vercel.json` and `package.json` has `"type": "module"` - Elysia documents both requirements, and the first attempt failed at invoke because the second was missing. Node functions are traced with npm's file tracer, which copies `node_modules` and the `@skia-canvas/linux-x64-glibc` binary. **Two real portability bugs surfaced and were fixed**: 45 relative imports had no extension (Node ESM does not guess), and `import.meta.dir` is a Bun extension that is `undefined` on Node, so `join()` threw at module load. Verified: preview 6/6, then production 6/6 with `POST /notes/:id/image` returning `200 image/jpeg`, 89,490 bytes |
 | **D8** | **The first Git build of the frontend failed to typecheck** | `../server/src/modules/notes/note.ts(...): TS7031` on every handler and `Cannot find module 'elysia'`, ending in `Failed to type check`. `frontend/tsconfig.json` still listed `../server/src/index.ts` in `include`, a leftover from the Eden Treaty commit, so `next build` compiled **446 server files**. Nothing in the frontend imports `@server` any more; the client casts the treaty boundary once in `lib/api.ts`. CI had masked it since 14 Nov: the frontend job ran `cd ../server && bun install`, so the typecheck always found the server's packages | **Fixed 26 Nov**: the include entry, the unused `@server/*` path alias and `rootDir: ".."` are gone, and `tsc --listFiles` now shows **0** server files. That install step is removed from the frontend CI job, so CI fails the way the host does if this returns. The QA gate also fails on `../server` in that tsconfig, proven by feeding it the old content (the rule fires; it stays quiet on the current file). A CLI deploy could not have caught this either: it uploads one folder, so the parent path resolved to nothing |
 
-**Still open after D1-D9:** metrics (latency and error rate per route), a vendor
-error tracker, a deployment that keeps the native image renderer available (D9), and
-a decision on which D9 option to take. Every push to `main` now builds both projects,
-so a push that breaks one of them fails visibly in Vercel rather than silently leaving
-an old build in place.
+**Still open after D1-D9:** metrics (latency and error rate per route) and a vendor
+error tracker. Every push to `main` now builds both projects, so a push that breaks one
+of them fails visibly in Vercel rather than silently leaving an old build in place.
+
+**Which runtime, and why it matters.** Locally the server runs on Bun
+(`bun run src/index.ts`). On Vercel it now runs on the **Node runtime**, because the Bun
+runtime bundles the server and ships no `node_modules`, which makes any native package
+unusable (D9). Two consequences worth remembering: relative imports must carry `.js`,
+and `import.meta.dir` does not exist. Both are fixed in the code, and the preview
+deployment is the cheapest place to catch the next one.
+
+**Preview deployments need their own variables.** Vercel scopes variables per
+environment, and the API refuses to boot without `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
+`GEMINI_API_KEY` and `FRONTEND_ORIGIN`. The first three are copied into the Preview
+scope; `FRONTEND_ORIGIN` is set to the production frontend origin there, which is enough
+for API tests and wrong for a preview frontend's CORS - set it per preview if that is
+ever needed. Previews are behind Vercel Authentication; the project has a protection
+bypass secret, and a test sends it as `x-vercel-protection-bypass`.
 
 **How a release works now.** Push to `main`; Vercel builds `frontend` and `server`
 separately from the same commit and reassigns both production domains when the build

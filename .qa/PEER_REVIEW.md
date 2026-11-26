@@ -40,8 +40,8 @@ Status values: open / answered / closed.
 ## Notes
 
 - Concern 1 and concern 4 are the two that decide whether the pipeline can ship.
-  Neither is answerable from this machine alone: 1 needs a deployment, 4 needs a
-  Bun runtime.
+  Both were answered on 26 Nov: 1 by deploying, and 4 by moving the API to the Node
+  runtime, which ships the native renderer (D9).
 - Concern 9 is the newest and the one most likely to change the design: if the
   six moods read as one picture in different colours, the shape families need to
   be re-chosen before any UI work starts.

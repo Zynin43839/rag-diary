@@ -69,6 +69,16 @@ which are gitignored, so a clean checkout does not contain them.
 | No coverage report | Cannot see which branch is untested | `bun test --coverage` once the team agrees on a threshold |
 | No load test | Rate limits and the render endpoint under concurrency are unmeasured | k6 script against a deployed instance |
 
+**Running the matrix against production from this machine: use two batches.** The full
+suite is 108 tests across seven engines. One run with all seven at once takes 8-9
+minutes and loses a few tests to timeouts (measured 26 Nov: 4 failures, every one a
+`page.goto` or poll timeout, on a different test each time). Split into the Chromium
+family (58) and Firefox + WebKit + iPhone (50), the same build passes 108/108 in
+about 7 minutes. The cause is this laptop: four cores running seven browser engines,
+while the API answers in about half a second per request. CI runs all seven in one job
+because a runner has more headroom (2m19s-2m31s); if a test fails in one run and passes
+alone, suspect the host before the product.
+
 ## 6. Verification
 
 | Date | Command | Result |
@@ -82,6 +92,11 @@ which are gitignored, so a clean checkout does not contain them.
 | 2026-11-26 | flake found and fixed | the first full run failed one WebKit axe test at the 30s default; WebKit is ~3x slower (16.7s vs 4.5s for the same scan), so the iPhone project now has a 60s timeout |
 | 2026-11-26 | `bun run test:e2e` **against production** (`E2E_BASE_URL=https://rag-diary-app.vercel.app`) | **108 pass** in 2.3 min across all seven projects |
 | 2026-11-26 | same run against the **first Git-built deployment** (`cad7057`) | **108 pass** in 2.6 min. The build that the repository now produces is the build that was tested |
+| 2026-11-26 | six API checks against a protected **preview** of the Node runtime (`aed6475`) | 6/6: health, deep health (468 ms), register with cookie, session accepted, note created, `POST /notes/:id/image` 200 `image/jpeg` 93,134 bytes |
+| 2026-11-26 | the same six checks against **production** after the runtime switch | 6/6: image 89,490 bytes, deep health 142 ms. This is the check that had been reported passing while it was hitting localhost |
+| 2026-11-26 | one production API request, measured 5x | `/health` 0.44-0.57 s, `GET /notes` without a session 0.46-0.50 s from this machine. Cold starts dominate; the work itself is milliseconds |
+| 2026-11-26 | full production matrix in **one** run (7 engines at once) | 104 pass, **4 fail**, 8.7 min. Every failure was a timeout (two `page.goto`, one 45 s test timeout, one redirect poll), not a wrong response |
+| 2026-11-26 | the same matrix in **two batches** (Chromium family: 58; Firefox + WebKit + iPhone: 50) | **108 pass**, 3.2 min + 3.7 min. Same tests, same build, half the concurrent engines |
 | 2026-11-26 | `tsc --listFiles` on the frontend project | 0 server files compiled (was 446). This is the check that would have caught D8 before Vercel did |
 | 2026-11-26 | the new QA guard, fed the old tsconfig | the `\.\./server` rule fires on the old content and stays quiet on the current file, so the guard is proven rather than assumed |
 | 2026-11-25 | full product run, one throwaway account (Playwright, real API) | **29/29**: 13 routes render, sign up, session, write, read, mood round trip, semantic search, chat, summarise, **image render (80 KB JPEG)**, export, delete, 4 signed-in pages |

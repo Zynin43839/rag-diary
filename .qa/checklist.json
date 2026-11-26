@@ -371,6 +371,33 @@
       "placeholders": ["TODO", "TBD", "FIXME", "???"]
     },
     {
+      "name": "Server is an ES module so the Node runtime can load it",
+      "path": "server/package.json",
+      "kind": "json",
+      "must": ["\"type\": \"module\""],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": []
+    },
+    {
+      "name": "API runs on the Node runtime, not the bundling Bun preset",
+      "path": "server/vercel.json",
+      "kind": "json",
+      "must": ["$schema"],
+      "must_regex": [],
+      "forbid_regex": ["bunVersion"],
+      "placeholders": []
+    },
+    {
+      "name": "The asset directory is portable, not Bun-only",
+      "path": "server/src/modules/image/image.ts",
+      "kind": "txt",
+      "must": ["fileURLToPath(new URL("],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": []
+    },
+    {
       "name": "Reset page keeps tokens out of history",
       "path": "frontend/app/(auth)/reset-password/page.tsx",
       "kind": "ts",

@@ -115,8 +115,10 @@ cd frontend && bun run dev
 ## Deploy and rollback
 
 Both parts deploy to Vercel: `frontend/` as a Next.js project, `server/` on the
-Bun runtime (`server/vercel.json`). The browser only talks to the frontend origin;
-`/api/*` is rewritten to the API, so the session cookie stays first-party.
+Node runtime (Bun is used only for local development). The server is an ES module
+(`"type": "module"`), so relative imports carry `.js`. The browser only talks to the
+frontend origin; `/api/*` is rewritten to the API, so the session cookie stays
+first-party.
 
 **Health:** `GET /health` returns `{ ok, uptimeSeconds, missing }`. Add `?deep=1`
 for a database round-trip. The scheduled `Uptime` workflow probes the deep form

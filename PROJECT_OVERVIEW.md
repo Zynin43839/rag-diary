@@ -78,7 +78,7 @@ server/
 - React Server Components
 
 ### Backend
-- ElysiaJS (Bun runtime)
+- ElysiaJS (Bun locally, Node runtime on Vercel)
 - TypeScript
 - Supabase (PostgreSQL with pgvector)
 - OpenAI API
