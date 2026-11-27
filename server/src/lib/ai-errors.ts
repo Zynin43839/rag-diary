@@ -27,3 +27,35 @@ export function imageFailure(providerStatus: number, detail: string): ImageFailu
         },
     };
 }
+
+/**
+ * Does this failure come from the AI provider, or from our own code?
+ *
+ * The distinction matters at the HTTP boundary: a dead provider is "try again later"
+ * (503 with `ai_unavailable`), while our own bug must stay a 500 so it is not
+ * disguised as an outage. The provider speaks through several layers - the AI SDK,
+ * Gemini's OpenAI-compatible endpoint, and an AbortSignal timeout - so the decision is
+ * made from the name and the message.
+ */
+const PROVIDER_HINTS = [
+    'embedding provider failed',
+    'api key',
+    'quota',
+    'rate limit',
+    'resource_exhausted',
+    'unavailable',
+    'fetch failed',
+    'timed out',
+    'timeout',
+    'aborted',
+];
+
+export function isProviderFailure(error: unknown): boolean {
+    const name = String((error as { name?: string })?.name ?? '');
+    if (name === 'AbortError' || name === 'TimeoutError') return true;
+
+    const message = String((error as Error)?.message ?? error ?? '').toLowerCase();
+    if (!message) return false;
+    if (PROVIDER_HINTS.some((hint) => message.includes(hint))) return true;
+    return /\b(400|401|403|429|500|502|503|504)\b/.test(message);
+}

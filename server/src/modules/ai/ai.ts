@@ -23,22 +23,9 @@ function geminiClient() {
 
 /**
  * A provider failure is "the assistant cannot answer right now"; anything else is our
- * bug and must keep its 500. The messages come from the AI SDK and from Gemini's
- * OpenAI-compatible layer, which reports through an HTTP status in the text.
+ * bug and must keep its 500. See `lib/ai-errors.ts` for how the message is classified.
  */
-function isProviderFailure(message: string): boolean {
-    const text = message.toLowerCase();
-    return (
-        text.includes('embedding provider failed') ||
-        text.includes('api key') ||
-        text.includes('quota') ||
-        text.includes('rate limit') ||
-        text.includes('resource_exhausted') ||
-        text.includes('unavailable') ||
-        text.includes('fetch failed') ||
-        /\b(400|401|403|429|500|502|503)\b/.test(text)
-    );
-}
+import { isProviderFailure } from "../../lib/ai-errors.js";
 
 export const aiRoutes = new Elysia()
     .use(authGuard)
@@ -175,7 +162,7 @@ export const aiRoutes = new Elysia()
             // The retrieval step embeds the query, so a dead provider fails before the
             // generation call. Both are "the assistant cannot answer now", not a bug in
             // this route; anything else is ours and must stay a 500 in the log.
-            if (isProviderFailure(message)) {
+            if (isProviderFailure(error)) {
                 set.status = 503;
                 return { error: "The assistant is unavailable right now", code: "ai_unavailable" };
             }
