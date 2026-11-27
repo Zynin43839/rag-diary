@@ -24,7 +24,7 @@ export const en = {
   'landing.kicker': 'Portfolio project',
   'landing.title': 'A diary you can search by meaning',
   'landing.pitch': 'Write an entry, then ask about it. The system finds related entries with vector search, answers with your own notes as context, and paints an illustration from the mood of that day.',
-  'landing.tryDemo': 'Try the demo',
+  'landing.tryDemo': 'Start writing',
   'landing.source': 'View the code on GitHub',
   'landing.demoTitle': 'Demo account (sample data)',
   'landing.demoEmail': 'Email',
