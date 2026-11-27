@@ -85,7 +85,7 @@ describe('the unauthenticated surface', () => {
             headers: { 'content-type': 'application/json', origin: 'https://evil.example' },
         });
         expect(res.status).toBe(403);
-        expect(await res.json()).toEqual({ error: 'Origin not allowed' });
+        expect(await res.json()).toEqual({ error: 'Origin not allowed', code: 'origin_not_allowed' });
     });
 
     test('an allowed Origin still has to authenticate', async () => {

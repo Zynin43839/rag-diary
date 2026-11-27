@@ -38,7 +38,7 @@ export const authRoutes = new Elysia({ prefix: '/auth' })
                 set.status = 400;
                 // Generic on purpose: "User already registered" tells an
                 // attacker which addresses have accounts.
-                return { error: 'Registration failed. Try signing in instead.' };
+                return { error: 'Registration failed. Try signing in instead.', code: 'registration_failed' };
             }
 
             const tokens = sessionTokens(data.session);
@@ -133,7 +133,7 @@ export const authRoutes = new Elysia({ prefix: '/auth' })
             }
             if (setError || !session) {
                 set.status = 400;
-                return { error: 'Invalid or expired reset link' };
+                return { error: 'Invalid or expired reset link', code: 'invalid_reset_link' };
             }
             let updateError: Error | null = null;
             try {
@@ -145,7 +145,7 @@ export const authRoutes = new Elysia({ prefix: '/auth' })
             }
             if (updateError) {
                 set.status = 400;
-                return { error: 'Could not set the new password' };
+                return { error: 'Could not set the new password', code: 'password_not_set' };
             }
             const { data: after } = await client.auth.getSession();
             const finalSession: SessionPair = after.session
@@ -183,7 +183,7 @@ export const authRoutes = new Elysia({ prefix: '/auth' })
                 // A generic message: the provider's text distinguishes "wrong
                 // password" from "no such account" and from "email not
                 // confirmed", which is an account-enumeration oracle.
-                return { error: 'Invalid email or password' };
+                return { error: 'Invalid email or password', code: 'invalid_credentials' };
             }
 
             const tokens = sessionTokens(data.session);
@@ -227,7 +227,7 @@ export const authRoutes = new Elysia({ prefix: '/auth' })
 
             if (!token) {
                 set.status = 401;
-                return { error: 'Missing refresh token' };
+                return { error: 'Missing refresh token', code: 'refresh_missing' };
             }
 
             const { data, error } = await supabase.auth.refreshSession({
@@ -237,7 +237,7 @@ export const authRoutes = new Elysia({ prefix: '/auth' })
             if (error || !data.session) {
                 clearSessionCookies(cookie);
                 set.status = 401;
-                return { error: error?.message ?? 'Invalid refresh token' };
+                return { error: 'Invalid refresh token', code: 'refresh_invalid' };
             }
 
             setSessionCookies(cookie, data.session);

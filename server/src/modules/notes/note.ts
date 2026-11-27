@@ -119,7 +119,7 @@ export const noteRoutes = new Elysia()
         if (error) throw new Error(error.message);
         if (!data || data.length === 0) {
             set.status = 404;
-            return { error: 'Note not found' };
+            return { error: 'Note not found', code: 'not_found' };
         }
         return { success: true };
     }, {
@@ -143,7 +143,7 @@ export const noteRoutes = new Elysia()
         if (readError) throw new Error(readError.message);
         if (!existing) {
             set.status = 404;
-            return { error: 'Note not found' };
+            return { error: 'Note not found', code: 'not_found' };
         }
 
         const patch: Record<string, unknown> = {};
@@ -199,7 +199,7 @@ export const noteRoutes = new Elysia()
         if (error) throw new Error(error.message);
         if (!data || data.length === 0) {
             set.status = 404;
-            return { error: 'Note not found' };
+            return { error: 'Note not found', code: 'not_found' };
         }
         return { success: true };
     }, {

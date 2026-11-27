@@ -52,7 +52,7 @@ const app = new Elysia()
 
         if (!isOriginAllowed(headers['origin'], headers['host'], allowedOrigins)) {
             set.status = 403;
-            return { error: 'Origin not allowed' };
+            return { error: 'Origin not allowed', code: 'origin_not_allowed' };
         }
     })
     .use(authRoutes)

@@ -41,7 +41,7 @@ export const imageRoutes = new Elysia()
       if (error) throw new Error(error.message);
       if (!data) {
         set.status = 404;
-        return { error: "Note not found" };
+        return { error: "Note not found", code: "not_found" };
       }
 
       let mix: MixEntry[];
@@ -49,7 +49,7 @@ export const imageRoutes = new Elysia()
         mix = body?.mix ? normaliseWeights(body.mix) : mixForEntry(data);
       } catch {
         set.status = 400;
-        return { error: "Note has no mood yet" };
+        return { error: "Note has no mood yet", code: "mood_missing" };
       }
 
       const reroll = body?.reroll ?? 0;
