@@ -122,18 +122,18 @@ export const STATES: PaletteState[] = [
     "name": "boredom",
     "colours": [
       "#adbd89",
-      "#acc589",
-      "#c0ca93",
-      "#b6c18d",
-      "#b4c697"
+      "#a5bd91",
+      "#7d8f56",
+      "#7e8f5d",
+      "#78915f"
     ],
     "shapes": [
       "torn",
       "band",
       "field"
     ],
-    "valence": 0.526,
-    "arousal": -0.019
+    "valence": 0.422,
+    "arousal": -0.022
   },
   {
     "mood": "disgust",
@@ -141,18 +141,18 @@ export const STATES: PaletteState[] = [
     "name": "disgust",
     "colours": [
       "#829654",
-      "#82a64e",
-      "#a1b159",
-      "#8f9f56",
-      "#8da960"
+      "#779a5a",
+      "#7c8f53",
+      "#7f905e",
+      "#77915e"
     ],
     "shapes": [
       "torn",
       "band",
       "field"
     ],
-    "valence": 0.41,
-    "arousal": 0.04
+    "valence": 0.374,
+    "arousal": 0.004
   },
   {
     "mood": "disgust",
@@ -160,18 +160,18 @@ export const STATES: PaletteState[] = [
     "name": "loathing",
     "colours": [
       "#5b7128",
-      "#598123",
-      "#7d9127",
-      "#697b28",
-      "#678a2e"
+      "#4e7430",
+      "#718b3a",
+      "#738c42",
+      "#688f44"
     ],
     "shapes": [
       "torn",
       "band",
       "field"
     ],
-    "valence": 0.346,
-    "arousal": 0.213
+    "valence": 0.341,
+    "arousal": 0.129
   },
   {
     "mood": "sadness",
@@ -237,17 +237,17 @@ export const STATES: PaletteState[] = [
     "colours": [
       "#e2dfca",
       "#e7e6cb",
-      "#eae4d2",
-      "#e5e0cd",
-      "#e8e7d3"
+      "#a7904e",
+      "#a29154",
+      "#999550"
     ],
     "shapes": [
       "twist",
       "blob",
       "band"
     ],
-    "valence": 0.663,
-    "arousal": -0.067
+    "valence": 0.502,
+    "arousal": 0.006
   },
   {
     "mood": "joy",
@@ -256,17 +256,17 @@ export const STATES: PaletteState[] = [
     "colours": [
       "#cec58d",
       "#d5d48c",
-      "#d8c896",
-      "#d1c390",
-      "#d5d299"
+      "#a9903f",
+      "#a69145",
+      "#9a963f"
     ],
     "shapes": [
       "twist",
       "blob",
       "band"
     ],
-    "valence": 0.578,
-    "arousal": 0.041
+    "valence": 0.469,
+    "arousal": 0.09
   },
   {
     "mood": "joy",
@@ -275,17 +275,17 @@ export const STATES: PaletteState[] = [
     "colours": [
       "#d0bf4e",
       "#d8d64c",
-      "#dab956",
-      "#d3b751",
-      "#d6cf5b"
+      "#b18e27",
+      "#ac902b",
+      "#9c9627"
     ],
     "shapes": [
       "twist",
       "blob",
       "band"
     ],
-    "valence": 0.535,
-    "arousal": 0.187
+    "valence": 0.461,
+    "arousal": 0.221
   },
   {
     "mood": "trust",
@@ -294,17 +294,17 @@ export const STATES: PaletteState[] = [
     "colours": [
       "#afd4b9",
       "#afdabf",
-      "#b6ddbb",
-      "#b2d7b8",
-      "#b9dac4"
+      "#4ca457",
+      "#54a261",
+      "#55a26f"
     ],
     "shapes": [
       "blob",
       "field",
       "twist"
     ],
-    "valence": 0.608,
-    "arousal": -0.042
+    "valence": 0.483,
+    "arousal": 0.016
   },
   {
     "mood": "trust",
@@ -313,17 +313,17 @@ export const STATES: PaletteState[] = [
     "colours": [
       "#70c285",
       "#6eca90",
-      "#78cd83",
-      "#73c581",
-      "#7cc996"
+      "#3da64b",
+      "#44a455",
+      "#44a464"
     ],
     "shapes": [
       "blob",
       "field",
       "twist"
     ],
-    "valence": 0.522,
-    "arousal": 0.067
+    "valence": 0.449,
+    "arousal": 0.1
   },
   {
     "mood": "trust",
@@ -332,17 +332,17 @@ export const STATES: PaletteState[] = [
     "colours": [
       "#33c157",
       "#2dce68",
-      "#35d34a",
-      "#33c84c",
-      "#3bcd6c"
+      "#25a936",
+      "#2ba840",
+      "#2ba754"
     ],
     "shapes": [
       "blob",
       "field",
       "twist"
     ],
-    "valence": 0.479,
-    "arousal": 0.212
+    "valence": 0.438,
+    "arousal": 0.229
   },
   {
     "mood": "anticipation",
@@ -351,17 +351,17 @@ export const STATES: PaletteState[] = [
     "colours": [
       "#cdb3a2",
       "#d3bba1",
-      "#d6b5a8",
-      "#d0b2a4",
-      "#d3bfab"
+      "#bc8570",
+      "#b68872",
+      "#b08c67"
     ],
     "shapes": [
       "twist",
       "field",
       "band"
     ],
-    "valence": 0.58,
-    "arousal": -0.03
+    "valence": 0.51,
+    "arousal": 0.003
   },
   {
     "mood": "anticipation",
@@ -370,17 +370,17 @@ export const STATES: PaletteState[] = [
     "colours": [
       "#bc8662",
       "#c5945f",
-      "#c88469",
-      "#bf8165",
-      "#c3976e"
+      "#c78165",
+      "#c18469",
+      "#bb8859"
     ],
     "shapes": [
       "twist",
       "field",
       "band"
     ],
-    "valence": 0.496,
-    "arousal": 0.079
+    "valence": 0.488,
+    "arousal": 0.084
   },
   {
     "mood": "anticipation",
@@ -389,17 +389,17 @@ export const STATES: PaletteState[] = [
     "colours": [
       "#b1632f",
       "#be7629",
-      "#c8582b",
-      "#b85a2f",
-      "#c27731"
+      "#d97851",
+      "#d37c53",
+      "#cd8039"
     ],
     "shapes": [
       "twist",
       "field",
       "band"
     ],
-    "valence": 0.452,
-    "arousal": 0.225
+    "valence": 0.489,
+    "arousal": 0.208
   },
   {
     "mood": "surprise",
@@ -408,17 +408,17 @@ export const STATES: PaletteState[] = [
     "colours": [
       "#b5d4d9",
       "#b5d4de",
-      "#bce1e1",
-      "#b7dadb",
-      "#bed8df"
+      "#47a0a0",
+      "#509fa1",
+      "#599cad"
     ],
     "shapes": [
       "shard",
       "twist",
       "blob"
     ],
-    "valence": 0.627,
-    "arousal": -0.035
+    "valence": 0.493,
+    "arousal": 0.025
   },
   {
     "mood": "surprise",
@@ -427,17 +427,17 @@ export const STATES: PaletteState[] = [
     "colours": [
       "#7bb8c1",
       "#7ab5c9",
-      "#83cbcd",
-      "#7ec1c5",
-      "#87bac9"
+      "#419fa2",
+      "#4a9ea4",
+      "#539cb1"
     ],
     "shapes": [
       "shard",
       "twist",
       "blob"
     ],
-    "valence": 0.529,
-    "arousal": 0.037
+    "valence": 0.455,
+    "arousal": 0.07
   },
   {
     "mood": "surprise",
@@ -446,16 +446,16 @@ export const STATES: PaletteState[] = [
     "colours": [
       "#26a7ba",
       "#209dc7",
-      "#22cfd2",
-      "#25bac1",
-      "#27a8cc"
+      "#1ba2a5",
+      "#20a1a8",
+      "#259fc0"
     ],
     "shapes": [
       "shard",
       "twist",
       "blob"
     ],
-    "valence": 0.469,
-    "arousal": 0.273
+    "valence": 0.443,
+    "arousal": 0.284
   }
 ];

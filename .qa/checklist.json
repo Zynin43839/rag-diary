@@ -399,10 +399,19 @@
       "placeholders": []
     },
     {
+      "name": "Chat answers a status code, never an empty 200",
+      "path": "server/src/modules/ai/ai.ts",
+      "kind": "txt",
+      "must": ["ai_unavailable", "result.text", "maxRetries: 0"],
+      "must_regex": [],
+      "forbid_regex": ["toTextStreamResponse"],
+      "placeholders": []
+    },
+    {
       "name": "Status page lists the open problems and the closed ones",
       "path": ".qa/STATUS.md",
       "kind": "md",
-      "must": ["How to fix it", "**D10**", "**S1**", "Closed this week", "PEER 16"],
+      "must": ["How to fix it", "**S1**", "Closed this week", "PEER 1", "D10"],
       "must_regex": [],
       "forbid_regex": [],
       "placeholders": ["TODO", "TBD", "FIXME", "???"]
@@ -861,8 +870,8 @@
       "expect_exit": 0
     },
     {
-      "name": "mood v4 sql matches palette json",
-      "cmd": "python design-notes/fill_migration_v4.py --check",
+      "name": "mood v5 sql matches palette json",
+      "cmd": "python design-notes/emit_palette_migration.py --check",
       "expect_exit": 0
     }
   ]

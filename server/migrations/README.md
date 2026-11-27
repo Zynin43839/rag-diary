@@ -26,6 +26,7 @@ functions), then the files below in order.
 | 10 | `2026-11-23_fts_index.sql` | GIN index backing the keyword branch of search | no |
 | 11 | `2026-11-23_vector_search_tuning.sql` | `hnsw.ef_search = 100` on both search functions | **yes** |
 | 12 | `2026-11-25_hnsw_ef_search.sql` | the same setting, written so it can actually be applied on Supabase (`set_config` inside the function) | **yes** |
+| 13 | `2026-11-27_palette_v5_contrast.sql` | palette v5: five pale pools moved darker, disgust desaturated; versions 3 and 4 deactivated | no |
 
 `2026-11-23_vector_search_tuning.sql` cannot run on a Postgres without the
 `vector` extension, so it is last: everything before it works on a plain cluster

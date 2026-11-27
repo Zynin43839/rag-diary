@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Caveat, Fraunces, Mali, Noto_Sans_Thai, Nunito, Roboto_Mono, Taviraj } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import Providers from "@/utils/providers";
 
@@ -65,6 +66,11 @@ export default function RootLayout({
         <Providers>
           {children}
         </Providers>
+        {/* Vercel's own measurement: page views from the platform, no vendor account
+            and no third-party script. Speed Insights would add Core Web Vitals, but the
+            CLI refuses to enable it without an interactive paid-tier upgrade, so the
+            component is not shipped until that decision is made. */}
+        <Analytics />
       </body>
     </html>
   );
