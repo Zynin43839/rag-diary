@@ -8,7 +8,7 @@ that owns the detail and the evidence.
 
 | Fact | Value |
 | --- | --- |
-| Production commit | `78a34fe` on both Vercel projects, deployed from `main` by push |
+| Production commit | `e72bcc7` on both Vercel projects, deployed from `main` by push (the commit after it is documentation only) |
 | Database | Supabase `eu-central-1`, 8 tables, RLS with 4 `authenticated` policies, 1 HNSW index, both rate-limit functions live, palette v5 active |
 | Tests | 59 server, 19 frontend, 108 Playwright (7 engines), 250 QA checks |
 | Coverage | server **69.85% lines / 72.18% functions** (`bun test --coverage`) |
