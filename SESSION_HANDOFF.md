@@ -12,6 +12,32 @@ detailed history behind it.
 
 ---
 
+## 0.1 Session 27 November 2026 — the project got its own one page
+
+**Decision (B1, confirmed by the owner):** `rag-diary-app.vercel.app` is the home of the
+project. Its `/` is the full one page; `oranut-blueprint` (the BA/SA case study) and
+`dao-space` (the portfolio) link to it instead of retelling it.
+
+| What changed | Where | Verified how |
+| --- | --- | --- |
+| The one page: hero, problem, four features, three screenshots, how it works, security with numbers, measured results, honest limits, footer | `frontend/src/components/marketing/landing.tsx`, 40 `landing.*` keys in both dictionaries | Rendered on production in Thai and English at 1280 px and 390 px; 0 console errors |
+| A demo account a visitor can open | `server/src/modules/demo/demo.ts`, `POST /demo/reset` | `200 {"ok":true,"deleted":0,"inserted":6,"embedded":3}`; six entries, six moods; `403` without `x-demo-key`; policy in `.qa/SECURITY.md` §8 |
+| No session probe on pages that never use it | `frontend/src/lib/public-routes.ts`, `frontend/src/utils/auth-context.tsx` | The landing loaded with 2 console errors (two 401s) and now loads with 0; `loading` is derived, so a protected route still waits for its answer |
+| A Thai/English switch on the page itself | `LocaleToggle` in the landing header | Toggled on production; the whole page swaps, `<html lang>` follows |
+| README and LICENSE to match the deployed system | `README.md`, `LICENSE` (MIT) | Says Gemini, the Node runtime, httpOnly cookies and the demo account; the gate's rollback check still passes |
+
+**Open at the end of this session:** link edits in `oranut-blueprint` and `dao-space` (a
+different repository each, so they need a separate approval), a Vercel Cron entry for the
+demo reset (currently manual), the privacy notice and the two recovery screens are still
+Thai-only, and `docs/06-delivery/USER-GUIDE.md` screenshots 02/03 still show the previous
+composer.
+
+**One cache note for whoever screenshots next:** the landing is prerendered, so a new
+deploy can sit behind a warm CDN copy for a minute. Verify with a cache-busting query
+string before concluding a change did not ship.
+
+---
+
 ## 0. Resume here (state captured before compaction, 14 Nov 2026 — historical)
 
 **Active task:** the image generator is mid-build. Phase 0-1 is done; the rest of
@@ -473,6 +499,13 @@ Commits: `rag-diary` `b009021`, `oranut-blueprint` (this session), `Microfish` `
 
 ## 2. Image generation method (for the diary's mood images)
 
+> **Status 27 Nov 2026: shipped and superseded.** The renderer now runs in the API
+> (`server/src/lib/image/render.ts` on `skia-canvas`, paper texture embedded in the
+> bundle) and paints each entry from its stored mood values, so the entry text is never
+> sent anywhere to make a picture. `/ai/imagine` still exists for a prompt-driven image
+> and answers through Gemini. The analysis below is kept as the record of how the method
+> was chosen.
+
 `/ai/imagine` currently depends on an external image API that answers
 `image_unavailable`, and the fallback is an on-device SVG card. A second path has
 been built and verified outside this repo, and it needs no image API.
@@ -562,5 +595,8 @@ against the plan, so no action is required unless the plan lapses.
   Python script and read back to confirm there is no U+FFFD.
 - Documents are edited in place; nothing is regenerated to apply a change.
 - `docs/DOCUMENT-PLAN.md` is the single source of truth for document status.
-- The three portfolios stay separate, with no cross-links between them.
-- Nothing is committed or pushed without approval.
+- The portfolio sites link to the product's own one page (decided 27 Nov 2026, option B1);
+  each site still owns its own content, and nothing is duplicated by copy and paste.
+- Nothing is committed or pushed without approval. **This rule was relaxed during the
+  27 Nov session, which pushed each verified step to `main` to deploy it; it is back in
+  force now.**

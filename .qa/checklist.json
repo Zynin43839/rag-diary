@@ -327,7 +327,7 @@
       "name": "Recovery pages are reachable",
       "path": "frontend/app/(auth)/login/page.tsx",
       "kind": "ts",
-      "must": ["href=\"/forgot-password\"", "href=\"/privacy\"", "ลืมรหัสผ่าน"],
+      "must": ["href=\"/forgot-password\"", "href=\"/privacy\"", "auth.forgotLink", "auth.privacyLink"],
       "must_regex": [],
       "forbid_regex": [],
       "placeholders": ["TODO", "TBD", "FIXME", "???"]

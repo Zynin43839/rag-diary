@@ -27,6 +27,9 @@ that owns the detail and the evidence.
 | 4 | **APM** | Minor | No latency or error-rate dashboard beyond Vercel's logs and Web Analytics | Vercel Observability, or point `ERROR_WEBHOOK_URL` at a vendor | ~1 h |
 | 5 | **S6** (security) | Minor | Stored embeddings can be partially inverted | Accepted: vectors are never returned and exist only for consenting entries. Record as a product decision | — |
 | 6 | **CSP** | Major | The Content-Security-Policy is Report-Only. An enforcing nonce policy was implemented and measured: 3 violations and no hydration, because Next stamps a nonce only on dynamic pages | Choose: make the app dynamic (landing loses static caching), or enforce on dynamic routes only. Recorded in `.qa/SECURITY.md` §7 | decision |
+| 7 | **Demo reset** | Minor | `POST /demo/reset` exists and is guarded, but nothing calls it on a schedule, so a visitor who deletes the demo entries leaves it empty until someone runs the script | Add a Vercel Cron entry (daily, `0 4 * * *`) with `x-demo-key`, or run `server/scripts` by hand. Policy in `.qa/SECURITY.md` §8 | ~20 min |
+| 8 | **Thai-only pages** | Minor | The privacy notice and the two recovery screens are Thai-only while the rest of the app switches language | Move their copy into `privacy.*` / `auth.*` keys and read them with `useT()` | ~1.5 h |
+| 9 | **Guide screenshots** | Cosmetic | `docs/06-delivery/USER-GUIDE.md` images 02 and 03 show the previous composer layout | Re-shoot both on the demo account; 00, 04-11 are current | ~20 min |
 
 ## 3. Closed this week (so nobody re-opens them)
 
@@ -54,6 +57,10 @@ that owns the detail and the evidence.
 | Errors said "try again" but not what to do | UX-1 | every user-facing failure now states what happened, that the words are safe, and the one recovering action; verified with a real offline render and the assistant-down path (screenshots in `docs/06-delivery/USER-GUIDE.md`) |
 | One account could reach another's diary | S20-S22 (audit) | production probes: B cannot list, update, delete or render A (404/absent), export carries only own rows, 401 on 12 private routes, foreign Origin 403; plus three defects found and fixed: CORS `Allow-Origin: null`, malformed JSON 500, and diary text in the validation log |
 | A stranger could not see what the product is | landing | public, indexable landing at `/`; the composer moved to `/write`; robots allows `/` and `/privacy` and refuses the diary |
+| The project had no page of its own | B1 | `/` is now the full one page (problem, features, screenshots, architecture, security with numbers, results, limits) and carries a demo account; Thai/English switch on the page; 0 console errors |
+| A visitor had to sign up to see anything | demo | six synthetic entries, three embedded; `POST /demo/reset` guarded by a constant-time key and 5 calls per IP per hour, no service-role key anywhere; verified on production |
+| A guest's landing page logged two 401s | auth probe | the session probe is skipped on `/`, `/privacy` and the four auth screens, and `loading` is derived so a protected route still waits for its answer |
+| The README described a product that no longer exists | README | OpenAI/gpt-4o/dall-e-3/Bun/bearer tokens replaced with Gemini, the Node runtime, httpOnly cookies, the demo account and the measured numbers; MIT `LICENSE` added |
 
 ## 4. Registers and what each owns
 
