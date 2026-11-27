@@ -118,9 +118,9 @@ export default function LandingPage() {
 
             <div className="mt-6 rounded-md border border-pa-rule bg-pa-sticky/60 p-4 text-sm">
               <p className="font-semibold">{t('landing.demoTitle')}</p>
-              <dl className="mt-2 grid gap-2 text-pa-pencil sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-x-4">
+              <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 text-pa-pencil sm:gap-x-4">
                 <dt>{t('landing.demoEmail')}</dt>
-                <dd className="font-mono text-pa-ink">demo@rag-diary.app</dd>
+                <dd className="truncate font-mono text-pa-ink">demo@rag-diary.app</dd>
                 <dd>
                   <button
                     type="button"
@@ -132,7 +132,7 @@ export default function LandingPage() {
                   </button>
                 </dd>
                 <dt>{t('landing.demoPassword')}</dt>
-                <dd className="font-mono text-pa-ink">StarSpace-demo-2026</dd>
+                <dd className="truncate font-mono text-pa-ink">StarSpace-demo-2026</dd>
                 <dd>
                   <button
                     type="button"

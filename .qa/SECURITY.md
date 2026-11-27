@@ -209,3 +209,28 @@ language toggle dead** (no hydration). Two ways forward, both a decision:
 Until one is chosen, `.qa/DEPLOYMENT.md` and this file both say Report-Only, and the
 policy still reports violations to the console for collection.
 
+## 8. The demo account (27 November 2026)
+
+A portfolio visitor should be able to open a populated diary without signing up. That
+creates one public account, and the security question is what it can reach.
+
+| Rule | How it is enforced |
+| --- | --- |
+| Holds synthetic text only | Six fixed entries written by `POST /demo/reset`; the password is published on the landing page, so nobody may store real writing there. The landing page says so next to the credentials |
+| The reset cannot reach another account | It signs in as the demo user, then deletes and inserts with the user's own token on the **anon key**. No service-role key exists in the server environment, so RLS applies to every statement the route makes. The delete is additionally filtered on `user_id` |
+| Only the owner can reset | `x-demo-key` compared with `timingSafeEqual` against `DEMO_RESET_SECRET`; a wrong or missing key is `403` |
+| A reset cannot be used to hammer the API | Five calls per IP per hour through `check_ip_rate_limit` |
+| Half-configured means off | Missing `DEMO_EMAIL`, `DEMO_PASSWORD` or `DEMO_RESET_SECRET` answers `503 demo_disabled`, so a partial deployment cannot expose a reset path |
+| Embeddings still cost money | Only three of the six entries are embedded (one provider call each), so a reset costs three embedding requests at most |
+
+**Residual risk, accepted:** every visitor can read, edit and delete the demo entries, and
+can see what the previous visitor wrote there. That is the point of a shared demo and the
+reason the account must never hold real text. If someone types something unpleasant into
+it, the reset removes it; nothing is scheduled yet, so the reset is manual.
+
+**Verified on production, 27 November 2026:** `POST /demo/reset` → `200 {"ok":true,
+"deleted":0,"inserted":6,"embedded":3}`; a login as the demo user then listed six entries
+with six distinct moods; the same call without `x-demo-key` answers `403`. A first attempt
+answered `500` because Supabase refuses a delete with no filter (S23, found and fixed the
+same hour: the filter is the demo user id, which is also the correct boundary).
+
