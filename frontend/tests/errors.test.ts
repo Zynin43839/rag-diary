@@ -23,6 +23,14 @@ describe('friendlyError', () => {
     expect(friendlyError('Email not confirmed')).toBe('errors.emailUnconfirmed')
   })
 
+  test('maps a dead assistant to "try again later", not to a generic failure', () => {
+    // The API answers this exact body when the provider fails (D10).
+    expect(friendlyError('{"error":"The assistant is unavailable right now","code":"ai_unavailable"}')).toBe(
+      'errors.aiUnavailable'
+    )
+    expect(friendlyError('{"error":"...","code":"ai_empty"}')).toBe('errors.generic')
+  })
+
   test('returns the fallback key for empty and unknown errors', () => {
     expect(friendlyError('')).toBe('errors.generic')
     expect(friendlyError('something odd')).toBe('errors.generic')
