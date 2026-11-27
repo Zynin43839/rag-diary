@@ -32,7 +32,7 @@ change.
 | **P2** | Major | `GET /notes` returned **every** entry with no bound, so the payload grew without limit. | `limit` (default 1000, max 1000) and `offset`; `/export` remains the complete-copy path | **Fixed** |
 | **P3** | Minor | The logo is a 189 KB PNG. | None needed: it goes through `next/image`, which serves an optimised variant | No action |
 | **P4** | Major | Eight Google font families were loaded. Fredoka was referenced by nothing in the CSS. | Removed Fredoka: 40 → 37 files, 858 → 816 KB. The other seven families are the product's typography (3 Thai + 4 latin accents) and stay until the design says otherwise | **Partly fixed** |
-| **P5** | Major | Fonts are now the **largest single asset class** (816 KB) — more than the entire JS bundle after compression. | Open: dropping Fraunces, Roboto Mono or Nunito would cut it further, but that is a design decision, not a bug | Open |
+| **P5** | Major | Fonts are now the **largest single asset class** (816 KB) — more than the entire JS bundle after compression. | **Partly fixed 27 Nov**: every family is referenced by CSS, so none can be dropped without changing the look. Fraunces, Caveat and Roboto Mono are no longer preloaded, so the first paint waits only on Nunito and its Thai companion; the byte total is unchanged at 37 files / 816 KB | Open (design decision) |
 
 P1 also reduces exposure: fewer refetches means fewer requests carrying diary
 text.

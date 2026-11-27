@@ -8,27 +8,24 @@ that owns the detail and the evidence.
 
 | Fact | Value |
 | --- | --- |
-| Production commit | `bcc7dda` on both Vercel projects, deployed from `main` by push |
-| Database | Supabase `eu-central-1`, 8 tables, RLS with 4 `authenticated` policies, 1 HNSW index, both rate-limit functions live |
-| Tests | 55 server tests, 17 frontend unit tests, 108 Playwright tests (7 engines), 234 QA checks |
-| Last measured p50 (from Bangkok) | `/health` 489 ms, `/health?deep=1` 396 ms (83 ms warm), authenticated `GET /notes` 420 ms |
-| What works end to end | sign up, sign in, reset password, write, read, search, export, delete, two-feeling mood, illustration with reroll, rate limits, health, chat (answers text, or 503 with a "try again later" message) |
-| What does not | no metrics/APM; cold start and p95 unmeasured; palette concerns 16/17 open |
+| Production commit | `78a34fe` on both Vercel projects, deployed from `main` by push |
+| Database | Supabase `eu-central-1`, 8 tables, RLS with 4 `authenticated` policies, 1 HNSW index, both rate-limit functions live, palette v5 active |
+| Tests | 59 server, 19 frontend, 108 Playwright (7 engines), 250 QA checks |
+| Coverage | server **69.85% lines / 72.18% functions** (`bun test --coverage`) |
+| Measured p50 (from Bangkok) | `/health` 489 ms, `/health?deep=1` 396 ms (83 ms warm), authenticated `GET /notes` 420 ms |
+| Illustration under load | 25 requests, concurrency 5, all 200: **p50 3.2 s, p95 5.5 s, max 6.2 s** |
+| What works end to end | sign up, sign in, reset password, write, read, search, summarize, export, delete, two-feeling mood, illustration with reroll, keyboard-driven dialogs, rate limits, health, chat with an honest failure message |
+| What is still missing | Core Web Vitals (Speed Insights needs a paid tier enabled by hand), real devices, a vendor APM, and a decision on the 816 KB of fonts |
 
-## 2. Open problems, in the order worth fixing them
+## 2. Open problems
 
 | # | ID | Severity | Problem | How to fix it | Effort |
 | --- | --- | --- | --- | --- | --- |
-| 1 | **S1** (checklist) | Material | The eight moods live twice: `server/.../note.ts` for validation and `frontend/src/lib/moods.ts` for labels; the palette adds a third place | Generate both from one source (the existing pattern: `design-notes/emit_render_modules.py` already generates the palette). One JSON list → a server module and a client module, with a gate check that they match | ~3 h |
-| 3 | **S5** (checklist) | Material | Errors are prose (`{"error":"Note not found"}`), so the client cannot branch on a case | Add `code` beside every `error` and switch the client's `friendlyError` to map codes; keep the prose for humans | ~3 h |
-| 4 | ~~**PEER 16, 17**~~ | ~~Major (design)~~ | ~~A pale mixture on cream paper reads as stains; fear purple next to disgust green reads as poison~~ | **Closed 27 Nov**: the five pale pools moved darker (0 pools below 25 L* from the paper, was 10) and disgust lost 28% chroma, verified by rendering both mixtures before and after and looking at them | done |
-| 5 | **PEER 1** | Major (evidence) | Cold start and p95 under concurrency are still unmeasured for the renderer | `k6` or `artillery` against `POST /notes/:id/image` on production: 50 requests at 5 concurrency, report p50/p95/cold. Record in `PEER_REVIEW` | ~2 h |
-| 6 | **S7** | Minor | `/ai/summarize` trusts `body.notes`, so a caller can spend the app's quota on arbitrary text | Send note ids instead of text and read the rows server-side with RLS; the payload cap stays as a second line | ~2 h |
-| 7 | **T6** | Minor | `PATCH /notes/:id` requires `content`, so a mood-only update is `400` | Either make `content` optional while rejecting an empty body, or document the contract in `README` and the API section | ~1 h |
-| 8 | **P5** | Minor | 816 KB of web fonts, the largest asset class | Drop one or two families (a design decision); measure with the build's First Load JS table | ~1 h + decision |
-| 9 | **A4, A5** | Minor | `--pa-faint` is contrast-safe only for borders; the dialog focus trap is not proven | Keep the token rule documented (done), and run one keyboard pass through the delete dialog with a recorded trace | ~1 h |
-| 10 | **S6** | Minor | Stored embeddings can be partially inverted | Accepted: the vector is never returned, and only consenting entries have one. Record the residual risk as a product decision, not a bug | — |
-| 11 | **Infra** | — | No metrics or APM (D1 is pluggable but unpointed), no coverage number (T3), no database job in CI, no real devices | Pick a vendor or use Vercel's own analytics for latency/error rate; `bun test --coverage` once a threshold is agreed; wire `design-notes/local_rls_check.py` into a CI job; a device farm closes compatibility | each needs its own decision |
+| 1 | **P5** (fonts) | Minor | Seven families total 816 KB. All seven are referenced by CSS, so none can be dropped without changing the look. Three decorative faces are no longer preloaded | Decide: keep as is, or retire one family (Caveat appears in short accents only). Measure with Vercel Speed Insights once it is enabled | decision |
+| 2 | **CWV** | Minor | Core Web Vitals are unmeasured. `vercel project speed-insights` refuses to enable without an interactive paid-tier upgrade | Enable Speed Insights in the dashboard (paid tier), then read LCP/INP/CLS for `/` and `/diary` | user action |
+| 3 | **Real devices** | Minor | All browser work is engine emulation; no physical iPhone or Android, no VoiceOver/TalkBack | A device farm (BrowserStack, Sauce Labs) or two phones | paid |
+| 4 | **APM** | Minor | No latency or error-rate dashboard beyond Vercel's logs and Web Analytics | Vercel Observability, or point `ERROR_WEBHOOK_URL` at a vendor | ~1 h |
+| 5 | **S6** (security) | Minor | Stored embeddings can be partially inverted | Accepted: vectors are never returned and exist only for consenting entries. Record as a product decision | — |
 
 ## 3. Closed this week (so nobody re-opens them)
 
@@ -42,11 +39,17 @@ that owns the detail and the evidence.
 | Deploy-time crashes | D7, D9, D11 | lazy native import, Node runtime, embedded paper texture |
 | Trust in the test itself | T4, and the localhost mistake | e2e builds the commit; every browser check takes `BASE` and prints it |
 | Performance of the API | V7, V11 | one lockfile (`bun install v1.3.14`), region `fra1`: `GET /notes` 1,113 → 420 ms |
-| Renderer correctness | V10 | RNG moved into `AsyncLocalStorage`; parallel sequences equal sequential ones |
-| A dead assistant answered with an empty 200 | D10 | answer buffered; 503 `ai_unavailable` (or 502 `ai_empty`), retries off, 60 s cap; provider recognised by SDK error type and status chain; UI says "try again later" |
-| Pale mixtures read as stains; fear+disgust read as poison | PEER 16, 17 | palette v5: the pale pools keep their two lightest shades and deepen the other three (0 pools below 25 L* from the paper, was 10), disgust loses 28% chroma on four of five shades; harness 14/14, verified by rendering both mixtures before and after |
-| No usage measurement at all | P5 (partly) | Vercel Web Analytics enabled and mounted; Speed Insights needs an interactive paid-tier upgrade, so CWV is still unmeasured |
+| Renderer correctness | V10 | RNG in `AsyncLocalStorage`; parallel sequences equal sequential ones; harness 14/14 |
 | Unused weight | V16 | 9 runtime dependencies, none unused |
+| A dead assistant answered with an empty 200 | D10 | answer buffered; 503 `ai_unavailable` (or 502 `ai_empty`), retries off, 60 s cap; provider recognised by error type and status chain; UI says "try again later" |
+| Pale mixtures read as stains; fear+disgust read as poison | PEER 16, 17 | palette v5: pale pools keep two light shades and deepen three (0 pools below 25 L* from the paper, was 10); disgust loses 28% chroma on four of five shades |
+| The same mood list lived twice | S1 (checklist) | `design-notes/moods.json` generates `server/src/lib/mood-vocabulary.ts` and `frontend/src/lib/mood-vocabulary.ts`; the gate fails if either drifts |
+| Errors could not be branched on | S5 (checklist) | every error body carries a code; the client maps the code first and only falls back to prose |
+| A mood could not be changed without the text | T6 | `PATCH` accepts a mood alone; an empty patch answers 400 `empty_update` |
+| The summary trusted the browser's text | S7 | `/ai/summarize` takes ids and reads the rows with RLS |
+| Dialogs could lose keyboard focus | A5 | `useFocusTrap` in all three dialogs: Tab cycles, Escape closes, focus returns (7/7 in a browser) |
+| The renderer had no p95 | PEER 1 | 25 requests at concurrency 5 on production: p50 3.2 s, p95 5.5 s, 0 errors |
+| No coverage number | T3 | 69.85% lines / 72.18% functions |
 
 ## 4. Registers and what each owns
 
@@ -64,9 +67,10 @@ that owns the detail and the evidence.
 ## 5. Re-check in one minute
 
 ```
-bun test                          # server, 55 tests
+bun test                          # server, 59 tests
 bun run --cwd frontend lint       # eslint
 python design-notes/vercel_scan.py
+python design-notes/emit_moods.py --check
 python ~/.config/opencode/skills/qa-checklist/scripts/checklist.py --config .qa/checklist.json
 ```
 

@@ -138,6 +138,13 @@ alone, suspect the host before the product.
 | 2026-11-27 | first palette attempt rejected by the harness | darkening every shade moved families onto the same lightness: T23b 8.4 dE (needs 15), T23 14.2 (needs 20). Shipped version keeps colours[0..1] and deepens the rest: harness **14/14** |
 | 2026-11-27 | palette 17 before and after | disgust hue 78 → 84 (mean), chroma 0.28 → 0.25, four of five shades desaturated by 28% and moved +8 degrees; separation from fear 207 → 198 degrees |
 | 2026-11-27 | the two mixtures rendered, before and after | `palette-light-{before,after2}.jpg` and `palette-harsh-{before,after2}.jpg` at 960x540, seed 4242: the pale mixture now has visible forms and the purple/green pair is quieter |
+| 2026-11-27 | server coverage (`bun test --coverage`) | **69.85% lines, 72.18% functions**, 59 tests across 10 files |
+| 2026-11-27 | illustration under load, production | 25 requests across 5 accounts at concurrency 5: all **200**, p50 **3,217 ms**, p95 **5,549 ms**, max 6,212 ms, 0 errors. The route allows 5 images per user per minute, so the load is spread over accounts rather than bypassing the limiter |
+| 2026-11-27 | mood vocabulary is generated for both sides | `emit_moods.py --check` passes; server validation and frontend labels come from `design-notes/moods.json` |
+| 2026-11-27 | error codes on production | 401 `unauthorized`, 404 `not_found`, 400 `invalid_value`, 400 `empty_update`, 429 `rate_limited` |
+| 2026-11-27 | mood-only edit and empty patch, production | `PATCH` with only a mood → **200**; `PATCH {}` → **400 `empty_update`** |
+| 2026-11-27 | summarize by ids, production | `{noteIds:[…]}` → **200** with a Thai summary; `{notes:[…]}` → **400 `invalid_value`** |
+| 2026-11-27 | dialog focus trap, production | **7/7**: focus starts inside, 6 Tabs and 4 Shift+Tabs stay inside, Escape closes, focus returns to the delete button |
 | 2026-11-26 | `tsc --listFiles` on the frontend project | 0 server files compiled (was 446). This is the check that would have caught D8 before Vercel did |
 | 2026-11-26 | the new QA guard, fed the old tsconfig | the `\.\./server` rule fires on the old content and stays quiet on the current file, so the guard is proven rather than assumed |
 | 2026-11-25 | full product run, one throwaway account (Playwright, real API) | **29/29**: 13 routes render, sign up, session, write, read, mood round trip, semantic search, chat, summarise, **image render (80 KB JPEG)**, export, delete, 4 signed-in pages |

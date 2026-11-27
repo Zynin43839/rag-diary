@@ -94,11 +94,11 @@ Rules from nodebestpractices 1.1 and 1.2. Measured, not judged:
 
 | ID | Observation | Measurement | Severity |
 | --- | --- | --- | --- |
-| S1 | The eight moods exist twice: `server/src/modules/notes/note.ts` (validation) and `frontend/src/lib/moods.ts` (labels). A ninth mood means editing both, and the palette in a third place | same set today, verified programmatically | Material |
+| S1 | **Closed 27 Nov.** `design-notes/moods.json` generates the server's validation and the frontend's labels; adding a ninth mood is one edit, and the gate fails if either module drifts | same set today, verified programmatically | Closed |
 | S2 | Route modules mix validation, database access and error shaping | `modules/user/auth.ts` 272 lines, `modules/ai/ai.ts` 221, `modules/notes/note.ts` 220; the largest handler is ~40 lines | Minor |
 | S3 | The renderer mixes composition, compositing and statistics | `render.ts` 643 lines, `shapes.ts` 1,151 (generated data), `palette.ts` 462 (generated data) | Minor |
 | S4 | `any` is used where skia's types are inconvenient | 9 occurrences, 5 in `render.ts` | Minor |
-| S5 | Errors are string messages, not codes | `{ error: "Note not found" }`, `{ error: "invalid value" }`; the client cannot branch on a code | Material (client handling) |
+| S5 | **Closed 27 Nov.** Every error body carries a code (`unauthorized`, `not_found`, `rate_limited`, `invalid_value`, `ai_unavailable`, …) beside the prose; the client maps the code first and falls back to text only when a code is absent | verified on production: 401 `unauthorized`, 404 `not_found`, 400 `invalid_value` | Closed |
 | S6 | Logging is `console.*` plus one JSON-line reporter | 14 calls in 27 files; Vercel collects stdout, so this is acceptable, but there is no level field | Minor |
 
 None of S1-S6 blocks a deploy. S1 and S5 are the two that cost real time later, and

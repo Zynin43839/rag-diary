@@ -411,7 +411,7 @@
       "name": "Status page lists the open problems and the closed ones",
       "path": ".qa/STATUS.md",
       "kind": "md",
-      "must": ["How to fix it", "**S1**", "Closed this week", "PEER 1", "D10"],
+      "must": ["How to fix it", "**P5**", "Closed this week", "PEER 1", "D10"],
       "must_regex": [],
       "forbid_regex": [],
       "placeholders": ["TODO", "TBD", "FIXME", "???"]

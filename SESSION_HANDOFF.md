@@ -334,6 +334,16 @@ and `postgres` moved to dev) no longer ship, and the API moved from `iad1` to `f
 next to the Supabase project in `eu-central-1`. Authenticated `GET /notes` went from
 1,113 ms to 420 ms.
 
+**The remaining debts were closed on 27 Nov.** One JSON (`design-notes/moods.json`)
+now generates the mood list for both sides. Every error carries a code, so the client
+stops guessing from prose. `PATCH` accepts a mood without the text (T6). The summary
+route takes ids and reads the rows itself (S7). All three dialogs trap focus and give
+it back (A5, 7/7 in a browser). The renderer finally has a p95: 25 illustrations at
+concurrency 5 on production, p50 3.2 s, p95 5.5 s, no errors. Coverage is measured at
+69.85% lines. What is left is a decision, not a defect: the 816 KB of fonts (all seven
+families are used), Speed Insights for Core Web Vitals (paid tier, enabled by hand),
+real devices, and a vendor APM.
+
 The lesson worth keeping: **an optional native dependency must never be imported where
 the whole process depends on it.** A feature nobody used had taken the API offline.
 
