@@ -18,9 +18,13 @@ const nextConfig: NextConfig = {
     }
   },
   /**
-   * Security headers. CSP starts as Report-Only on purpose: Next injects inline
-   * styles and hydration scripts, so an enforcing policy needs a nonce and a
-   * full click-through of every page before it can be switched on.
+   * Security headers. The Content-Security-Policy stays Report-Only on purpose: an
+   * enforcing policy needs a per-request nonce, and Next only stamps a nonce onto
+   * pages it renders per request. Every page here is still prerendered, so an
+   * enforcing policy blocked the inline bootstrap and hydration stopped (measured
+   * 27 Nov: 3 violations, the language toggle dead). Making the app dynamic to
+   * satisfy the nonce would trade the static landing page for it, which is a
+   * decision, not a cleanup.
    */
   async headers() {
     const csp = [

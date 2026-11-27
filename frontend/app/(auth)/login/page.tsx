@@ -28,7 +28,7 @@ export default function LoginPage() {
       const params = new URLSearchParams(window.location.search)
       const next = params.get('next')
       const safeNext =
-        next && next.startsWith('/') && !next.startsWith('//') ? next : '/'
+        next && next.startsWith('/') && !next.startsWith('//') ? next : '/write'
       router.replace(safeNext)
     } catch (err) {
       setError(friendlyError(err, 'auth.loginFailed'))

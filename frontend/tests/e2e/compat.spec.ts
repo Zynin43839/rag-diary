@@ -14,8 +14,8 @@ import { expect, test, type Page } from '@playwright/test'
  * has no database credentials). As a guest they must redirect to /login rather
  * than crash, which is itself the behaviour worth checking.
  */
-const PUBLIC_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password', '/privacy']
-const PROTECTED_ROUTES = ['/', '/diary', '/search', '/favorite', '/historyBoard', '/setting', '/user']
+const PUBLIC_ROUTES = ['/', '/login', '/register', '/forgot-password', '/reset-password', '/privacy']
+const PROTECTED_ROUTES = ['/write', '/diary', '/search', '/favorite', '/historyBoard', '/setting', '/user']
 
 const EMAIL = process.env.QA_EMAIL
 const PASSWORD = process.env.QA_PASSWORD

@@ -17,7 +17,7 @@ import { usePathname } from "next/navigation"
 import { useT, type MessageKey } from "@/lib/i18n"
 
 const NAV: { href: string; labelKey: MessageKey; icon: typeof House }[] = [
-  { href: "/", labelKey: "nav.home", icon: House },
+  { href: "/write", labelKey: "nav.home", icon: House },
   { href: "/diary", labelKey: "nav.diary", icon: PenLine },
   { href: "/search", labelKey: "nav.search", icon: CalendarSearch },
   { href: "/historyBoard", labelKey: "nav.history", icon: FileStack },
@@ -117,7 +117,7 @@ export function AppSidebar() {
     >
       <div className={`mb-6 flex items-center ${collapsed ? "" : "gap-2"}`}>
         <Link
-          href="/"
+          href="/write"
           title="RAG-Diary"
           className={`flex min-w-0 flex-1 items-center ${collapsed ? "justify-center" : "gap-3 px-1.5"}`}
         >

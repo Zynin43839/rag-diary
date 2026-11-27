@@ -306,10 +306,10 @@
       "placeholders": ["TODO", "TBD", "FIXME", "???"]
     },
     {
-      "name": "Search engines are blocked",
+      "name": "Only the landing page is indexable",
       "path": "frontend/app/robots.ts",
       "kind": "ts",
-      "must": ["disallow: \"/\"", "MetadataRoute.Robots"],
+      "must": ["'/privacy'", "'/diary'", "MetadataRoute.Robots"],
       "must_regex": [],
       "forbid_regex": [],
       "placeholders": ["TODO", "TBD", "FIXME", "???"]

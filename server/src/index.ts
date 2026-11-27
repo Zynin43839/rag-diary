@@ -30,7 +30,13 @@ const app = new Elysia()
         attachRequestId(request, set as { headers: Record<string, string> });
     })
     .use(cors({
-        origin: allowedOrigins,
+        // A function, not the array: the plugin answered `Access-Control-Allow-Origin:
+        // null` for origins outside the list, and browsers treat that as a match for a
+        // sandboxed iframe. Returning false leaves the header off entirely.
+        origin: (request) => {
+            const origin = request.headers.get('origin');
+            return !!origin && allowedOrigins.includes(origin);
+        },
         credentials: true,
         methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
         allowedHeaders: ['Content-Type', 'Authorization']

@@ -23,7 +23,10 @@ describe('describeValidation', () => {
         );
     });
 
-    test('returns the raw text when it is not JSON', () => {
-        expect(describeValidation('not json')).toBe('not json');
+    test('never echoes raw text, because it can be the value the caller sent', () => {
+        expect(describeValidation('not json')).toBe('Malformed request body');
+        expect(describeValidation('{"property":"/content","found":"my diary text"}')).toBe(
+            'Invalid content: invalid value'
+        );
     });
 });

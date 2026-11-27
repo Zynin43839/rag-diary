@@ -23,8 +23,16 @@ export const errorHandler = new Elysia()
             set.status = 401;
             return { error: message, code: 'unauthorized' };
         }
+        if (code === 'PARSE') {
+            // A malformed JSON body used to fall through to the 500 branch.
+            set.status = 400;
+            return { error: 'The request body is not valid JSON', code: 'invalid_json' };
+        }
         if (code === 'VALIDATION') {
-            console.warn(`[validation] ${message}`);
+            // The raw Elysia payload repeats the value the caller sent, and in this
+            // app that value is diary text. Verified on 27 Nov: a marker string sent
+            // as an invalid field appeared in the function log. Log the shape only.
+            console.warn('[validation]', describeValidation(message));
             set.status = 400;
             return { error: describeValidation(message), code: 'invalid_value' };
         }

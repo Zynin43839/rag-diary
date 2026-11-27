@@ -12,7 +12,7 @@ import { usePathname } from "next/navigation"
 import { useT, type MessageKey } from "@/lib/i18n"
 
 const ITEMS: { href: string; labelKey: MessageKey; icon: typeof House }[] = [
-  { href: "/", labelKey: "nav.home", icon: House },
+  { href: "/write", labelKey: "nav.home", icon: House },
   { href: "/diary", labelKey: "nav.diary", icon: PenLine },
   { href: "/search", labelKey: "nav.search", icon: CalendarSearch },
   { href: "/historyBoard", labelKey: "nav.history", icon: FileStack },

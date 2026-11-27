@@ -13,6 +13,7 @@ export function describeValidation(raw: string): string {
         const detail = parsed.message ?? 'invalid value';
         return field ? `Invalid ${field}: ${detail}` : detail;
     } catch {
-        return raw;
+        // Never fall back to the raw payload: it can contain the value the caller sent.
+        return 'Malformed request body';
     }
 }
