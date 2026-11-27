@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { useT } from '@/lib/i18n'
+import { LocaleToggle } from '@/components/layout/locale-toggle'
 
 /**
  * The project's one page.
@@ -85,6 +86,7 @@ export default function LandingPage() {
           <Link href="/privacy" className="text-sm text-pa-pencil hover:text-pa-ink">
             {t('landing.privacy')}
           </Link>
+          <LocaleToggle />
           <Link href="/login" className="pa-btn pa-btn-stamp text-sm">
             {t('landing.signIn')}
           </Link>
