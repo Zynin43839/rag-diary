@@ -96,3 +96,6 @@ clip/
 test-results/
 playwright-report/
 blob-report/
+
+# Playwright MCP scratch output (page snapshots, console logs)
+.playwright-mcp/
