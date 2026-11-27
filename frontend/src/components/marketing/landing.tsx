@@ -73,8 +73,8 @@ export default function LandingPage() {
   return (
     <div className="min-h-dvh bg-pa-page text-pa-ink">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-        <span className="font-serif text-xl font-semibold">RAG-Diary</span>
-        <nav className="flex items-center gap-3">
+        <span className="whitespace-nowrap font-serif text-xl font-semibold">RAG-Diary</span>
+        <nav className="flex items-center gap-2 sm:gap-3">
           <a
             href="https://github.com/Zynin43839/rag-diary"
             className="hidden text-sm text-pa-pencil hover:text-pa-ink sm:block"
@@ -83,7 +83,7 @@ export default function LandingPage() {
           >
             GitHub
           </a>
-          <Link href="/privacy" className="text-sm text-pa-pencil hover:text-pa-ink">
+          <Link href="/privacy" className="hidden text-sm text-pa-pencil hover:text-pa-ink sm:inline">
             {t('landing.privacy')}
           </Link>
           <LocaleToggle />
@@ -244,6 +244,9 @@ export default function LandingPage() {
             >
               {t('landing.caseStudy')}
             </a>
+            <Link href="/privacy" className="underline sm:hidden">
+              {t('landing.privacy')}
+            </Link>
           </p>
         </footer>
       </main>
