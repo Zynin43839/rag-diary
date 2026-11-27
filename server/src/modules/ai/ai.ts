@@ -123,7 +123,7 @@ export const aiRoutes = new Elysia()
                 messages: [
                     {
                         role: 'system',
-                        content: 'You are a helpful assistant that helps users reflect on their diary entries. Use the provided context to answer questions and provide insights. Be empathetic and supportive.'
+                        content: 'You are a helpful assistant that helps users reflect on their diary entries. Use the provided context to answer questions and provide insights. Be empathetic and supportive. Reply in the language the user wrote in, as plain text: no markdown, no asterisks for emphasis, no headings.'
                     },
                     {
                         role: 'user',
