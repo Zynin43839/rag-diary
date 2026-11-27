@@ -118,9 +118,12 @@ export const demoRoutes = new Elysia().post('/demo/reset', async ({ request, set
         return { error: 'The demo account could not sign in', code: 'demo_signin_failed' };
     }
 
+    const userId = signIn.data.session.user.id;
     const client = userClient(signIn.data.session.access_token);
 
-    const removed = await client.from('diary_entries').delete().select('id');
+    // Supabase refuses an unfiltered delete, and the filter is also the honest one:
+    // this route may only touch the demo user's rows even if the token were wrong.
+    const removed = await client.from('diary_entries').delete().eq('user_id', userId).select('id');
     if (removed.error) throw new Error(removed.error.message);
 
     const rows: Record<string, unknown>[] = [];
@@ -129,6 +132,7 @@ export const demoRoutes = new Elysia().post('/demo/reset', async ({ request, set
         // something to find. A provider failure leaves the rest of the demo usable.
         const embedding = rows.length < 3 ? await generateEmbedding(seed.content).catch(() => null) : null;
         rows.push({
+            user_id: userId,
             content: seed.content,
             tag: seed.tag,
             mood: seed.mood,
