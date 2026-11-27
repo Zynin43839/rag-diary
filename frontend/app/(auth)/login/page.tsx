@@ -91,13 +91,13 @@ export default function LoginPage() {
 
         <p className="mt-3 text-center text-sm text-pa-pencil">
           <Link href="/forgot-password" className="underline">
-            ลืมรหัสผ่าน
+            {t('auth.forgotLink')}
           </Link>
         </p>
 
         <p className="mt-3 text-center text-sm text-pa-pencil">
           <Link href="/privacy" className="underline">
-            นโยบายความเป็นส่วนตัว
+            {t('auth.privacyLink')}
           </Link>
         </p>
       </form>

@@ -1,177 +1,186 @@
-# RAG Diary
+# RAG-Diary
 
-> A retrieval-augmented diary application — write entries, embed them, and then **semantically search** or **chat with your own memory**.
+**A private diary that you can search by meaning, ask questions of, and watch paint itself.**
 
-RAG Diary demonstrates a complete, working **Retrieval-Augmented Generation (RAG)** pipeline: it embeds every diary entry into a vector database, retrieves the most relevant memories for a query, and uses an LLM to answer with grounded context.
+Write an entry, and the app embeds it into a vector, renders an illustration from the mood
+you picked, and later answers questions using only your own writing. Every claim below was
+measured against the deployed system, not written in advance.
 
----
+- **Live app and one page:** https://rag-diary-app.vercel.app
+- **Demo account (sample data):** `demo@rag-diary.app` / `StarSpace-demo-2026`
+  The account holds six synthetic entries and nothing else. It is public on purpose, every
+  visitor sees the same text, and `POST /demo/reset` puts it back.
 
-## Features
+## What it does
 
-- **Semantic search** — find memories by meaning, not just keywords, ranked by similarity score.
-- **Memory chat** — ask questions about your past entries and get answers grounded in your own data (gpt-4o).
-- **Hybrid search** — combines keyword matching with vector similarity (tunable weight) for higher retrieval quality than pure vector search.
-- **Type-safe client/server** — Eden Treaty gives end-to-end type safety between the Bun/Elysia API and the Next.js client.
-- **Image generation** — optional dall-e-3 illustrations for entries.
+| | |
+|---|---|
+| **Semantic search** | Finds entries by meaning rather than exact words. 1536-dimension vectors in pgvector with an HNSW index and `ef_search = 100`, blended with keyword scores when a query needs both. |
+| **Memory chat** | Answers a question from the entries themselves, with the retrieved rows as context. Nothing leaves the app until the consent dialog is accepted. |
+| **Mood paintings** | Eight emotion groups at three intensities, blendable in pairs. The illustration is painted on the server from the mood values with skia-canvas, so the entry text is never sent anywhere to make a picture. |
+| **One origin** | The browser only talks to the Next.js origin; `/api/*` is rewritten to the API, so the session cookie stays first-party. |
 
 ## Security
 
-The product holds private writing, so the design question is where a user's text can
-escape and what stops it. The controls below are verified against the deployed API, not
-just written down; `.qa/SECURITY.md` holds the full register and the 27 November audit.
+The product holds private writing, so the design question is where a user's text can escape
+and what stops it. `.qa/SECURITY.md` holds the full register and the 27 November audit, with
+12 probes run against production and two live accounts.
 
 - **One account cannot reach another's rows.** Row Level Security on every table with
-  policies scoped `to authenticated`, plus an explicit `user_id` filter. Probes with two
-  live accounts: list, update, delete and render all answer 404 or return nothing.
+  policies scoped `to authenticated`, plus an explicit `user_id` filter. List, update, delete
+  and render all answer 404 or return nothing for the other account.
 - **The browser never holds a token.** The session lives in `HttpOnly; Secure;
-  SameSite=Lax` cookies, and the API is reached through the Next.js origin so the cookie
-  stays first-party.
-- **Text leaves only after consent.** Embeddings, chat and summaries run only when the
-  user has accepted the consent dialog; the illustration route paints from mood values
-  and never sends the entry.
+  SameSite=Lax` cookies. The client cannot read it, and no token is kept in storage.
+- **Text leaves only after consent.** Embeddings, chat and summaries run only when the user
+  has accepted the consent dialog. The illustration route reads mood values from the
+  database and never sends the entry.
 - **Errors and logs carry no content.** Error bodies are a code plus a generic sentence,
-  validation logs keep the field and reason (not the value), and provider messages are
+  validation logs keep the field and the reason but not the value, and provider messages are
   truncated to 160 characters.
-- **Rate limits are real.** Per-user and per-IP quotas live in the database; a burst of
-  sign-ins is refused with 429 after ten attempts.
-- **Headers.** `nosniff`, `frame-ancestors 'none'`, HSTS, a strict referrer policy, and a
-  CSP in Report-Only (enforcing it needs a decision about rendering; measured in
-  `.qa/SECURITY.md` §7).
-
-
----
+- **Rate limits are real.** Per-user and per-IP quotas live in the database. A burst of
+  sign-ins is refused with 429, and the demo reset is limited to five calls per IP per hour.
+- **Headers.** `nosniff`, `frame-ancestors 'none'`, HSTS, a strict referrer policy, and a CSP
+  in Report-Only. Enforcing it with a nonce would break the prerendered pages, so the
+  decision is recorded rather than forced (`.qa/SECURITY.md` §7).
+- **The demo account is contained.** It is a normal account reached with its own published
+  password. The reset signs in as that user and works on the anon key with the user's token,
+  so RLS stays in force and a bug there cannot reach another row.
 
 ## Architecture
 
 ```
-┌────────────────┐     ┌──────────────────────┐     ┌──────────────────────────┐
-│  Next.js 16    │ ──► │  Elysia API (Bun)    │ ──► │  Supabase PostgreSQL 15   │
-│  React 19 + TS │     │  Eden Treaty         │     │  + pgvector (HNSW index)  │
-│  Tailwind 4    │ ◄── │  OpenAI SDK          │ ◄── │  match_diary_entries()    │
-└────────────────┘     └──────────┬───────────┘     └──────────────────────────┘
-                                 │
-                    text-embedding-3-small · gpt-4o · dall-e-3
+┌────────────────────┐     ┌────────────────────────┐     ┌───────────────────────────┐
+│  Next.js 16        │ ──► │  Elysia API            │ ──► │  Supabase PostgreSQL 15   │
+│  React 19 + TS     │     │  Node runtime (Vercel) │     │  + pgvector (HNSW index)  │
+│  Tailwind 4        │ ◄── │  Eden Treaty           │ ◄── │  match_diary_entries()    │
+└────────────────────┘     └───────────┬────────────┘     └───────────────────────────┘
+                                       │
+                    Gemini: gemini-3.5-flash, gemini-embedding-001, gemini-3.1-flash-image
+                    Illustrations: skia-canvas, on the server, from mood values only
 ```
 
 ### RAG pipeline
 
 ```
-1. Write entry            → store text in PostgreSQL
-2. Embed                  → text-embedding-3-small → vector(1536)
-3. Retrieve               → pgvector HNSW cosine similarity (top-k)
-                            + keyword scores (hybrid ranking)
-4. Generate               → inject retrieved memories as context → gpt-4o
-5. Answer                 → grounded response returned to the chat UI
+1. Write an entry      → text, tag, mood and intensity stored in PostgreSQL
+2. Embed               → gemini-embedding-001 → vector(1536)
+3. Retrieve            → pgvector HNSW cosine similarity (top-k)
+                         + keyword scores when hybrid ranking is on
+4. Generate            → retrieved rows injected as context → gemini-3.5-flash
+5. Answer              → grounded reply, returned to the chat UI
 ```
 
----
-
-## Tech Stack
+## Tech stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4, TanStack Query |
-| Backend | Elysia (Bun), Eden Treaty (type-safe RPC) |
-| Database | Supabase PostgreSQL 15, **pgvector** with **HNSW** index |
-| AI | OpenAI text-embedding-3-small, gpt-4o, dall-e-3 |
+| Frontend | Next.js 16.4, React 19, TypeScript, Tailwind CSS 4, TanStack Query, lucide icons |
+| API | Elysia on the Node runtime (Bun is used for local development only), Eden Treaty |
+| Database | Supabase PostgreSQL 15, pgvector with an HNSW index, RLS on every table |
+| AI | Gemini `gemini-3.5-flash` for chat and summaries, `gemini-embedding-001` at 1536 dimensions, `gemini-3.1-flash-image` for the optional AI illustration |
+| Illustrations | skia-canvas, rendered per request, paper texture embedded in the bundle |
+| Deploy | Vercel, two projects in `fra1`, frontend rewrites `/api/*` to the API |
 
----
-
-## Data Model
+## Data model
 
 ```sql
 create extension if not exists vector;
 
 create table diary_entries (
   id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
   content text not null,
-  created_at timestamp with time zone default now(),
-  embedding vector(1536)
+  tag text,
+  mood text,
+  mood_intensity smallint,
+  mood_mix jsonb,
+  embedding vector(1536),
+  created_at timestamptz not null default now()
 );
 
 create index diary_entries_embedding_idx
-  on diary_entries
-  using hnsw (embedding vector_cosine_ops);
+  on diary_entries using hnsw (embedding vector_cosine_ops);
 
-create or replace function match_diary_entries(
-  query_embedding vector(1536),
-  match_threshold float,
-  match_count int
-) returns table (id uuid, content text, created_at timestamptz, similarity float);
+-- RLS: every policy is scoped to the caller, so the filter is enforced by the
+-- database even when the application code forgets it.
+alter table diary_entries enable row level security;
 ```
-
----
 
 ## API
 
-### Semantic search
-```
-POST /search/semantic
-Body: { query: string, threshold?: number, limit?: number }
-```
+| Route | Purpose |
+|---|---|
+| `POST /search/semantic` | Vector (optionally hybrid) search over the caller's entries |
+| `POST /chat` | Answer a question from the caller's entries |
+| `GET POST PATCH DELETE /notes` | The diary entries themselves |
+| `POST /notes/:id/image` | Render one entry's painting, `image/jpeg`, ETag aware |
+| `POST /ai/index`, `/ai/summarize`, `/ai/imagine` | Embed a backlog, summarise a selection, paint an AI image from a prompt |
+| `POST /demo/reset` | Restore the demo account; requires `x-demo-key` |
 
-### Chat with entries
-```
-POST /chat
-Body: { query: string }
-```
-
----
-
-## Getting Started
+## Getting started
 
 ```bash
-# Install dependencies
-bun install
+# Backend
+cd server && bun install
+cp .env.example .env          # SUPABASE_URL, SUPABASE_ANON_KEY, GEMINI_API_KEY,
+                              # SUPABASE_DB_URL for migrations, FRONTEND_ORIGIN for CORS
+bun run apply:schema          # additive and idempotent
+bun run dev
 
-# Configure environment (create server/.env — see server/.env.example)
-#   SUPABASE_URL / SUPABASE_ANON_KEY  ·  GEMINI_API_KEY
-#   SUPABASE_DB_URL (only for migrations) · FRONTEND_ORIGIN (CORS)
-
-# Run backend
-cd server && bun run dev
-
-# Run frontend
-cd frontend && bun run dev
+# Frontend
+cd frontend && npm install
+npm run dev
 ```
 
----
+The demo reset is off unless all three of `DEMO_EMAIL`, `DEMO_PASSWORD` and
+`DEMO_RESET_SECRET` are set; without them the route answers 503.
+
+## Tests and checks
+
+| Command | What it proves |
+|---|---|
+| `python ~/.config/opencode/skills/qa-checklist/scripts/checklist.py --config .qa/checklist.json` | 250 checks: types, lint, audits, unit tests, document content, palette parity, renderer parity |
+| `cd frontend && npx playwright test` | 108 browser checks against production across 7 engines |
+| `cd server && bun run check:rls` | 13 RLS checks with two accounts, including search and rate limits |
+| `cd server && bun run load-concurrency` | p95 for painting an entry at concurrency 5 (5.5 s) |
 
 ## Deploy and rollback
 
-Both parts deploy to Vercel: `frontend/` as a Next.js project, `server/` on the
-Node runtime (Bun is used only for local development). The server is an ES module
-(`"type": "module"`), so relative imports carry `.js`. The browser only talks to the
-frontend origin; `/api/*` is rewritten to the API, so the session cookie stays
-first-party.
+Both parts deploy to Vercel: `frontend/` as a Next.js project and `server/` as a Node
+function. The server is an ES module (`"type": "module"`), so relative imports carry `.js`.
+A push to `main` deploys both; the quality gate runs first and fails the build rather than
+the visitor.
 
-**Health:** `GET /health` returns `{ ok, uptimeSeconds, missing }`. Add `?deep=1`
-for a database round-trip. The scheduled `Uptime` workflow probes the deep form
-every 15 minutes and fails loudly if it stops answering.
+**Health:** `GET /health` returns `{ ok, uptimeSeconds, missing }`; add `?deep=1` for a
+database round trip. The scheduled `Uptime` workflow probes the deep form every 15 minutes.
 
-**Rollback:** in the Vercel project, open Deployments and promote the previous
-one. That is safe here because migrations are additive and idempotent, and no
-rendered image is stored server-side, so there is no data to reconcile.
+**Rollback:** open Deployments in the Vercel project and promote the previous one. That is
+safe here because migrations are additive and idempotent and no rendered image is stored
+server-side, so there is no state to reconcile.
 
-Full detail, including the environment list and the observability gaps:
-`.qa/DEPLOYMENT.md`.
-
----
+Full detail: `.qa/DEPLOYMENT.md`.
 
 ## Documentation
 
-- `ARCHITECTURE.md` — full architecture with Mermaid diagrams
-- `RAG-DIARY-COURSE.md` / `HANDS_ON_TUTORIAL.md` — walkthrough material
+- `ARCHITECTURE.md` — the full architecture with Mermaid diagrams
+- `docs/` — SRS, API contract, design, decisions, test evidence, delivery guide
+- `RAG-DIARY-COURSE.md`, `HANDS_ON_TUTORIAL.md` — walkthrough material
+- https://oranut-blueprint.vercel.app — the business analyst case study behind the build
+
+## Known limits
+
+- The CSP is Report-Only. Enforcing it with a nonce would cost the prerendered pages.
+- There is no APM yet; failures are read from function logs and the uptime probe.
+- The free AI tier makes some questions slow or unanswered. The UI says so and offers to
+  save the entry instead of pretending the request succeeded.
+- Browser coverage is measured on Chromium, Firefox and WebKit plus four emulated devices,
+  not on real hardware.
+
+## Status
+
+A personal learning project, built to understand RAG end to end rather than to ship a
+product. The demo account exists so a reader does not have to sign up to see it working.
 
 ---
 
-## Status & Notes
-
-- A personal learning project used to master RAG end to end.
-- **Authentication is implemented**: email + password sign-up / sign-in (Supabase Auth), a protected dashboard, and per-user diary data isolated with Row Level Security (`auth.uid() = user_id`).
-- Sessions are stateless: the client stores the access token and sends it as `Authorization: Bearer` on every request.
-- For an existing database, run `server/src/lib/migration_001_auth.sql` in the Supabase SQL Editor before use.
-
----
-
-*Built by Oranut Suphantamat (Dao) · github.com/Zynin43839*
+*Built by Oranut Suphatamat (Dao) · github.com/Zynin43839*
