@@ -28,7 +28,15 @@ describe('friendlyError', () => {
     expect(friendlyError('{"error":"The assistant is unavailable right now","code":"ai_unavailable"}')).toBe(
       'errors.aiUnavailable'
     )
-    expect(friendlyError('{"error":"...","code":"ai_empty"}')).toBe('errors.generic')
+    expect(friendlyError('{"error":"...","code":"ai_empty"}')).toBe('errors.ai')
+  })
+
+  test('prefers the code over the prose, so reworded messages cannot change behaviour', () => {
+    expect(friendlyError('{"error":"Cet article est introuvable","code":"not_found"}')).toBe('errors.notFound')
+    expect(friendlyError('{"error":"whatever","code":"rate_limited"}')).toBe('errors.rateLimit')
+    expect(friendlyError('{"error":"whatever","code":"unauthorized"}')).toBe('errors.session')
+    expect(friendlyError('{"error":"whatever","code":"invalid_value"}')).toBe('errors.validation')
+    expect(friendlyError('{"error":"whatever","code":"internal"}')).toBe('errors.generic')
   })
 
   test('returns the fallback key for empty and unknown errors', () => {

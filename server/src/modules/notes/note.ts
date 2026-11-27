@@ -1,27 +1,17 @@
 import { Elysia, t } from 'elysia';
 import { authGuard } from '../../lib/auth.js';
 import { enforceRateLimit } from '../../lib/rate-limit.js';
+import { MOOD_NAMES } from '../../lib/mood-vocabulary.js';
 import { generateEmbedding } from '../ai/rag.js';
 
 /** Columns the client actually needs (no embedding, no user_id). */
 const PUBLIC_COLUMNS = 'id, content, tag, created_at, mood, mood_intensity, mood_mix';
 
 /**
- * The eight Plutchik groups the palette is built from (see the mood_states
- * migration). The database dropped its CHECK when mood_states became the single
- * source of valid moods, so the API validates the list instead of accepting any
- * string and failing later at render time.
+ * The eight groups come from design-notes/moods.json through lib/mood-vocabulary.ts,
+ * the same file the frontend labels are generated from (S1). Adding a mood is one
+ * edit, not three.
  */
-const MOOD_NAMES = t.Union([
-    t.Literal('joy'),
-    t.Literal('trust'),
-    t.Literal('fear'),
-    t.Literal('surprise'),
-    t.Literal('sadness'),
-    t.Literal('disgust'),
-    t.Literal('anger'),
-    t.Literal('anticipation'),
-]);
 
 /** One entry of a mixed mood: a group, its intensity, and how much it weighs. */
 const MOOD_WEIGHT = t.Object({
@@ -156,7 +146,8 @@ export const noteRoutes = new Elysia()
             return { error: 'Note not found' };
         }
 
-        const patch: Record<string, unknown> = { content: body.content };
+        const patch: Record<string, unknown> = {};
+        if (body.content !== undefined) patch.content = body.content;
 
         // Keep the stored tag when the caller sends nothing or a blank string.
         // The editor sends `tag: editTag` and editTag is '' when the user did not
@@ -176,10 +167,17 @@ export const noteRoutes = new Elysia()
             patch.mood_mix = body.moodMix ?? null;
         }
 
+        // An empty patch would be a no-op that still costs a round trip and a
+        // write; say so instead of pretending the row changed.
+        if (Object.keys(patch).length === 0) {
+            set.status = 400;
+            return { error: "Nothing to update", code: "empty_update" };
+        }
+
         // Only touch the vector when the text actually changed. Re-embedding
         // identical text would spend a provider call for nothing, and clearing it
         // on a tag-only edit would silently drop the row out of search.
-        if (body.content !== existing.content) {
+        if (body.content !== undefined && body.content !== existing.content) {
             if (body.allowAi) {
                 // Consent was given, so the text may go to the provider. A failure
                 // leaves null rather than a vector for text that no longer exists.
@@ -209,7 +207,9 @@ export const noteRoutes = new Elysia()
             id: t.String({ minLength: 1 })
         }),
         body: t.Object({
-            content: t.String({ minLength: 1, maxLength: 20000 }),
+            // Optional so a mood or tag can be changed without resending the text;
+            // the editor used to fail with 400 when it sent only a mood (T6).
+            content: t.Optional(t.String({ minLength: 1, maxLength: 20000 })),
             tag: t.Optional(t.String({ maxLength: 50 })),
             allowAi: t.Optional(t.Boolean()),
             mood: t.Optional(MOOD_NAMES),

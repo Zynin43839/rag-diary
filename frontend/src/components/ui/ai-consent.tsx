@@ -13,6 +13,7 @@ import {
 import { grantAiConsent, hasAiConsent } from '@/lib/consent'
 import { indexAllMissing } from '@/lib/api'
 import { useT } from '@/lib/i18n'
+import { useFocusTrap } from '@/lib/useFocusTrap'
 
 type EnsureFn = () => Promise<boolean>
 
@@ -25,6 +26,8 @@ const AiConsentContext = createContext<EnsureFn | undefined>(undefined)
 export function AiConsentProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const resolver = useRef<((value: boolean) => void) | null>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  useFocusTrap(panel, open)
   const t = useT()
 
   const ensureAiConsent = useCallback<EnsureFn>(() => {
@@ -70,6 +73,7 @@ export function AiConsentProvider({ children }: { children: ReactNode }) {
       {children}
       {open && (
         <div
+          ref={panel}
           className="fixed inset-0 z-[80] flex items-center justify-center bg-pa-ink/40 p-4"
           role="dialog"
           aria-modal="true"

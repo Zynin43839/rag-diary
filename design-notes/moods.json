@@ -1,0 +1,17 @@
+{
+  "moods": [
+    { "value": "joy", "labelKey": "mood.joy" },
+    { "value": "trust", "labelKey": "mood.trust" },
+    { "value": "anticipation", "labelKey": "mood.anticipation" },
+    { "value": "surprise", "labelKey": "mood.surprise" },
+    { "value": "fear", "labelKey": "mood.fear" },
+    { "value": "sadness", "labelKey": "mood.sadness" },
+    { "value": "disgust", "labelKey": "mood.disgust" },
+    { "value": "anger", "labelKey": "mood.anger" }
+  ],
+  "levels": [
+    { "value": 1, "labelKey": "diary.level1" },
+    { "value": 2, "labelKey": "diary.level2" },
+    { "value": 3, "labelKey": "diary.level3" }
+  ]
+}

@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { useFocusTrap } from '@/lib/useFocusTrap'
 import { useDiary } from '@/lib/hooks/useDiary'
 import { SearchResult } from '@/types/diary'
 import { useRequireAuth } from '@/utils/auth-context'
@@ -13,6 +14,8 @@ import { Input } from '@/components/ui/input'
 export default function SemanticSearch() {
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<SearchResult | null>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  useFocusTrap(panel, selected !== null)
   const { semanticSearch } = useDiary()
   const ensureAuth = useRequireAuth()
   const ensureConsent = useAiConsent()
@@ -101,6 +104,7 @@ export default function SemanticSearch() {
 
       {selected && (
         <div
+          ref={panel}
           className="fixed inset-0 z-[60] flex items-center justify-center bg-pa-ink/40 p-4"
           role="dialog"
           aria-modal="true"

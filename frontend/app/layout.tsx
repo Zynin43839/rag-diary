@@ -7,11 +7,13 @@ import Providers from "@/utils/providers";
 const fraunces = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin"],
+  preload: false,
 });
 
 const caveat = Caveat({
   variable: "--font-caveat",
   subsets: ["latin"],
+  preload: false,
 });
 
 const nunito = Nunito({
@@ -22,6 +24,7 @@ const nunito = Nunito({
 const robotoMono = Roboto_Mono({
   variable: "--font-roboto-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 // Thai faces (D-15 typography): serif headings, clean body, handwriting accents.

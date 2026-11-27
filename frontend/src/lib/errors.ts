@@ -1,9 +1,24 @@
 import type { MessageKey } from './i18n'
 
 /**
- * Maps raw API/provider errors to a translation key the UI can render in the
- * current language. Docs: SRS NFR-05 (understandable errors).
+ * The API sends a `code` beside every error body (S5). Codes are the contract;
+ * the prose is for humans and may be reworded without breaking the client.
  */
+const BY_CODE: Record<string, MessageKey> = {
+  unauthorized: 'errors.session',
+  forbidden: 'errors.forbidden',
+  not_found: 'errors.notFound',
+  rate_limited: 'errors.rateLimit',
+  invalid_value: 'errors.validation',
+  empty_update: 'errors.validation',
+  payload_too_large: 'errors.validation',
+  ai_unavailable: 'errors.aiUnavailable',
+  ai_empty: 'errors.ai',
+  image_unavailable: 'ai.imageUnavailable',
+  image_provider_error: 'ai.imageUnavailable',
+  internal: 'errors.generic',
+}
+
 export function friendlyError(
   err: unknown,
   fallback: MessageKey = 'errors.generic'
@@ -13,6 +28,9 @@ export function friendlyError(
   const msg = raw.toLowerCase()
 
   if (!raw.trim()) return fallback
+
+  const coded = raw.match(/"code"\s*:\s*"([a-z_]+)"/)
+  if (coded && BY_CODE[coded[1]]) return BY_CODE[coded[1]]
 
   if (msg.includes('missing bearer') || msg.includes('401') || msg.includes('unauthorized') || msg.includes('invalid or expired token')) {
     return 'errors.session'

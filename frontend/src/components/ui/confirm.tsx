@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useT } from '@/lib/i18n'
+import { useFocusTrap } from '@/lib/useFocusTrap'
 
 export interface ConfirmOptions {
   title: string
@@ -27,7 +28,9 @@ const ConfirmContext = createContext<ConfirmFn | undefined>(undefined)
 export function ConfirmProvider({ children }: { children: ReactNode }) {
   const [options, setOptions] = useState<ConfirmOptions | null>(null)
   const resolver = useRef<((value: boolean) => void) | null>(null)
+  const panel = useRef<HTMLDivElement>(null)
   const t = useT()
+  useFocusTrap(panel, options !== null)
 
   const confirm = useCallback<ConfirmFn>((opts) => {
     setOptions(opts)
@@ -58,6 +61,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
       {children}
       {options && (
         <div
+          ref={panel}
           className="fixed inset-0 z-[70] flex items-center justify-center bg-pa-ink/40 p-4"
           role="dialog"
           aria-modal="true"

@@ -176,19 +176,34 @@ export const aiRoutes = new Elysia()
 
     .post("/ai/summarize", async ({ db, user, body, set }) => {
         await enforceRateLimit(db, user.id, 20, 60, 'summarize');
-        if (body.notes.length === 0) {
+        if (body.noteIds.length === 0) {
             set.status = 400;
-            return { error: 'notes must not be empty' };
+            return { error: 'noteIds must not be empty', code: 'invalid_value' };
         }
-        // The schema caps each note and the count; this caps the total, which is
-        // what actually costs provider tokens and memory.
-        const totalChars = body.notes.reduce((sum, n) => sum + n.content.length, 0);
+
+        // Read the rows here. The caller sends ids, never text, so a request cannot
+        // spend this project's provider quota on somebody else's words (S7). RLS and
+        // the explicit user filter both apply.
+        const { data: rows, error } = await db
+            .from('diary_entries')
+            .select('id, content, created_at')
+            .in('id', body.noteIds)
+            .eq('user_id', user.id);
+        if (error) throw new Error(error.message);
+        if (!rows || rows.length === 0) {
+            set.status = 404;
+            return { error: 'No entries matched those ids', code: 'not_found' };
+        }
+
+        // The ids are capped by the schema; this caps the total, which is what
+        // actually costs provider tokens and memory.
+        const totalChars = rows.reduce((sum, n) => sum + (n.content?.length ?? 0), 0);
         if (totalChars > 120_000) {
             set.status = 413;
             return { error: 'Too much text in one summary request', code: 'payload_too_large' };
         }
 
-        const allText = body.notes
+        const allText = rows
             .map((n) => `-${n.created_at ?? ''}: ${n.content}`)
             .join("\n");
 
@@ -204,13 +219,7 @@ export const aiRoutes = new Elysia()
         return { result: resultText };
     }, {
         body: t.Object({
-            notes: t.Array(
-                t.Object({
-                    created_at: t.Optional(t.String({ maxLength: 40 })),
-                    content: t.String({ minLength: 1, maxLength: 20000 })
-                }),
-                { maxItems: 200 }
-            )
+            noteIds: t.Array(t.String({ minLength: 1, maxLength: 64 }), { minItems: 1, maxItems: 200 })
         })
     })
 

@@ -417,6 +417,33 @@
       "placeholders": ["TODO", "TBD", "FIXME", "???"]
     },
     {
+      "name": "Mood vocabulary is generated for both sides",
+      "path": "server/src/lib/mood-vocabulary.ts",
+      "kind": "txt",
+      "must": ["Generated from design-notes/moods.json", "MOOD_NAMES"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": []
+    },
+    {
+      "name": "The editor can change a mood without resending the text",
+      "path": "server/src/modules/notes/note.ts",
+      "kind": "txt",
+      "must": ["content: t.Optional(", "empty_update"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": []
+    },
+    {
+      "name": "Summaries read the user's rows, not text from the browser",
+      "path": "server/src/modules/ai/ai.ts",
+      "kind": "txt",
+      "must": ["noteIds", "noteIds must not be empty"],
+      "must_regex": [],
+      "forbid_regex": ["body.notes"],
+      "placeholders": []
+    },
+    {
       "name": "Reset page keeps tokens out of history",
       "path": "frontend/app/(auth)/reset-password/page.tsx",
       "kind": "ts",
@@ -523,9 +550,9 @@
     },
     {
       "name": "Mood vocabulary is shared, not duplicated",
-      "path": "frontend/src/lib/moods.ts",
+      "path": "frontend/src/lib/mood-vocabulary.ts",
       "kind": "ts",
-      "must": ["export const MOODS", "export const LEVELS", "moodLabelKey", "levelLabelKey"],
+      "must": ["Generated from design-notes/moods.json", "export const MOODS", "export const LEVELS"],
       "must_regex": [],
       "forbid_regex": [],
       "placeholders": ["TODO", "TBD", "FIXME", "???"]
@@ -592,7 +619,7 @@
         "mood: t.Optional(MOOD_NAMES)",
         "moodIntensity: t.Optional(t.Integer({ minimum: 1, maximum: 3 }))",
         "mood_mix: body.moodMix ?? null",
-        "t.Literal('anticipation')"
+        "MOOD_NAMES"
       ],
       "must_regex": [],
       "forbid_regex": [],
@@ -872,6 +899,11 @@
     {
       "name": "mood v5 sql matches palette json",
       "cmd": "python design-notes/emit_palette_migration.py --check",
+      "expect_exit": 0
+    },
+    {
+      "name": "mood vocabulary modules match moods.json",
+      "cmd": "python design-notes/emit_moods.py --check",
       "expect_exit": 0
     }
   ]

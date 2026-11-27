@@ -86,7 +86,11 @@ export default function AIGenerator() {
     setImageUnavailable(false)
 
     try {
-      const { data: sumData, error: sumError } = await api.ai.summarize.post({ notes: filteredNotes })
+      // Ids only: the server reads the rows, so the browser cannot hand it text to
+      // summarise on this project's quota (S7).
+      const { data: sumData, error: sumError } = await api.ai.summarize.post({
+        noteIds: filteredNotes.map((n) => n.id),
+      })
       if (sumError) throw new Error(String(sumError.value))
       if (!sumData) throw new Error("No data received from AI")
 
