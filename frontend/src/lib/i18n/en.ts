@@ -234,6 +234,7 @@ export const en = {
   'errors.weakPassword': 'The password is incorrect or too short (at least 6 characters).',
   'errors.invalidEmail': 'Invalid email format.',
   'errors.ai': 'The AI service is temporarily unavailable. Please try again later.',
+  'errors.aiUnavailable': 'The assistant is unavailable right now. Please try again later.',
 
   'notFound.title': 'Lost page',
   'notFound.subtitle': 'This page is not in the diary',

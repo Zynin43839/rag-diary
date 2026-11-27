@@ -98,7 +98,7 @@ export const aiRoutes = new Elysia()
         })
     })
 
-    .post("/chat", async ({ db, user, body }) => {
+    .post("/chat", async ({ db, user, body, set }) => {
         await enforceRateLimit(db, user.id, 20, 60, 'chat');
         try {
             const relevantEntries = await findSimilarEntries(db, body.query, 0.6, 5);
@@ -125,9 +125,40 @@ export const aiRoutes = new Elysia()
                     }
                 ],
                 temperature: 0.7,
+                // One attempt with a hard ceiling. The SDK's default retries turned a
+                // dead provider into a five-minute request (measured 297 s), which is
+                // one step from Vercel's 300 s limit and a 504 instead of this answer.
+                maxRetries: 0,
+                abortSignal: AbortSignal.timeout(60_000),
             });
 
-            return result.toTextStreamResponse();
+            // Buffered on purpose. Streaming commits `200` before the first token, so
+            // a provider failure used to reach the browser as an empty reply with no
+            // status to act on (D10). Waiting for the text costs a little perceived
+            // latency on a one-paragraph answer and buys an honest status code.
+            let text: string;
+            try {
+                text = await result.text;
+            } catch (error) {
+                console.error(
+                    "[chat] provider failed:",
+                    String((error as Error)?.message ?? error).slice(0, 160)
+                );
+                set.status = 503;
+                return { error: "The assistant is unavailable right now", code: "ai_unavailable" };
+            }
+
+            if (!text.trim()) {
+                set.status = 502;
+                return { error: "The assistant returned nothing", code: "ai_empty" };
+            }
+
+            return new Response(text, {
+                headers: {
+                    "content-type": "text/plain; charset=utf-8",
+                    "cache-control": "no-store",
+                },
+            });
         } catch (error: any) {
             throw new Error(`Chat failed: ${error.message}`);
         }
