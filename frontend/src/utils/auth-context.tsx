@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   fetchMe,
@@ -18,6 +18,7 @@ import {
   type AuthResult,
   type AuthUser,
 } from '@/lib/auth'
+import { skipsSessionProbe } from '@/lib/public-routes'
 
 interface AuthContextValue {
   user: AuthUser | null
@@ -36,11 +37,24 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [checked, setChecked] = useState(false)
   const [authUnavailable, setAuthUnavailable] = useState(false)
   const queryClient = useQueryClient()
+  const pathname = usePathname()
+  const skipProbe = skipsSessionProbe(pathname)
+
+  // Derived, not stored: a page that never asks is never "loading", and a page that
+  // does ask is loading until its answer arrives. Deriving it means the first render
+  // of a protected route already knows the session is unknown, so the dashboard does
+  // not redirect a signed-in person to the login page for one frame.
+  const loading = !skipProbe && !checked
 
   useEffect(() => {
+    // A marketing page asks nobody: the answer would not change what it shows, and
+    // a guest would otherwise fill the console with two 401s before reading anything.
+    // The question is asked once per page load, on the first route that needs it.
+    if (skipProbe || checked) return
+
     let active = true
     fetchMe()
       .then((me) => {
@@ -60,17 +74,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (active) setAuthUnavailable(true)
       })
       .finally(() => {
-        if (active) setLoading(false)
+        if (active) setChecked(true)
       })
     return () => {
       active = false
     }
-  }, [])
+  }, [skipProbe, checked])
 
   const login = useCallback(async (email: string, password: string) => {
     const result = await apiLogin(email, password)
     queryClient.clear()
     setUser(result.user)
+    // The sign-in response is the answer the probe would have asked for.
+    if (result.user) setChecked(true)
     return result
   }, [queryClient])
 
@@ -79,6 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (result.user) {
       queryClient.clear()
       setUser(result.user)
+      setChecked(true)
     }
     return result
   }, [queryClient])
