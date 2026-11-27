@@ -21,6 +21,25 @@ function geminiClient() {
     return new OpenAI({ apiKey: requireGeminiKey(), baseURL: GEMINI_OPENAI_BASE });
 }
 
+/**
+ * A provider failure is "the assistant cannot answer right now"; anything else is our
+ * bug and must keep its 500. The messages come from the AI SDK and from Gemini's
+ * OpenAI-compatible layer, which reports through an HTTP status in the text.
+ */
+function isProviderFailure(message: string): boolean {
+    const text = message.toLowerCase();
+    return (
+        text.includes('embedding provider failed') ||
+        text.includes('api key') ||
+        text.includes('quota') ||
+        text.includes('rate limit') ||
+        text.includes('resource_exhausted') ||
+        text.includes('unavailable') ||
+        text.includes('fetch failed') ||
+        /\b(400|401|403|429|500|502|503)\b/.test(text)
+    );
+}
+
 export const aiRoutes = new Elysia()
     .use(authGuard)
 
@@ -136,17 +155,7 @@ export const aiRoutes = new Elysia()
             // a provider failure used to reach the browser as an empty reply with no
             // status to act on (D10). Waiting for the text costs a little perceived
             // latency on a one-paragraph answer and buys an honest status code.
-            let text: string;
-            try {
-                text = await result.text;
-            } catch (error) {
-                console.error(
-                    "[chat] provider failed:",
-                    String((error as Error)?.message ?? error).slice(0, 160)
-                );
-                set.status = 503;
-                return { error: "The assistant is unavailable right now", code: "ai_unavailable" };
-            }
+            const text = await result.text;
 
             if (!text.trim()) {
                 set.status = 502;
@@ -159,8 +168,18 @@ export const aiRoutes = new Elysia()
                     "cache-control": "no-store",
                 },
             });
-        } catch (error: any) {
-            throw new Error(`Chat failed: ${error.message}`);
+        } catch (error) {
+            const message = String((error as Error)?.message ?? error);
+            console.error("[chat] failed:", message.slice(0, 160));
+
+            // The retrieval step embeds the query, so a dead provider fails before the
+            // generation call. Both are "the assistant cannot answer now", not a bug in
+            // this route; anything else is ours and must stay a 500 in the log.
+            if (isProviderFailure(message)) {
+                set.status = 503;
+                return { error: "The assistant is unavailable right now", code: "ai_unavailable" };
+            }
+            throw error;
         }
     }, {
         body: t.Object({
