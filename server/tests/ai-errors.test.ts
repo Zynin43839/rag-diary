@@ -23,6 +23,16 @@ describe('isProviderFailure', () => {
         expect(isProviderFailure(timeout)).toBe(true);
     });
 
+    test('recognises the AI SDK error types and a status hidden in the cause chain', () => {
+        const empty = new Error('No output generated. Check the stream for errors.');
+        empty.name = 'AI_NoOutputGeneratedError';
+        expect(isProviderFailure(empty)).toBe(true);
+
+        const wrapped = new Error('Chat failed');
+        (wrapped as Error & { cause?: unknown }).cause = { statusCode: 429, message: 'quota' };
+        expect(isProviderFailure(wrapped)).toBe(true);
+    });
+
     test('does not disguise our own bugs', () => {
         expect(isProviderFailure(new TypeError("Cannot read properties of undefined (reading 'mood')"))).toBe(false);
         expect(isProviderFailure(new Error('unknown state joy/9'))).toBe(false);
