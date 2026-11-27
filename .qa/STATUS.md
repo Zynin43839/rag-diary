@@ -50,6 +50,7 @@ that owns the detail and the evidence.
 | Dialogs could lose keyboard focus | A5 | `useFocusTrap` in all three dialogs: Tab cycles, Escape closes, focus returns (7/7 in a browser) |
 | The renderer had no p95 | PEER 1 | 25 requests at concurrency 5 on production: p50 3.2 s, p95 5.5 s, 0 errors |
 | No coverage number | T3 | 69.85% lines / 72.18% functions |
+| Errors said "try again" but not what to do | UX-1 | every user-facing failure now states what happened, that the words are safe, and the one recovering action; verified with a real offline render and the assistant-down path (screenshots in `docs/06-delivery/USER-GUIDE.md`) |
 
 ## 4. Registers and what each owns
 

@@ -145,6 +145,7 @@ alone, suspect the host before the product.
 | 2026-11-27 | mood-only edit and empty patch, production | `PATCH` with only a mood → **200**; `PATCH {}` → **400 `empty_update`** |
 | 2026-11-27 | summarize by ids, production | `{noteIds:[…]}` → **200** with a Thai summary; `{notes:[…]}` → **400 `invalid_value`** |
 | 2026-11-27 | dialog focus trap, production | **7/7**: focus starts inside, 6 Tabs and 4 Shift+Tabs stay inside, Escape closes, focus returns to the delete button |
+| 2026-11-27 | error copy, in a browser | 12 messages rewritten to state what happened, that the words are safe, and the next action. Verified by rendering them: the diary list with the API blocked shows "โหลดบันทึกไม่สำเร็จ: เชื่อมต่ออินเทอร์เน็ตไม่ได้ ข้อความที่เขียนไว้ยังอยู่ ตรวจสัญญาณแล้วกดลองอีกครั้ง" |
 | 2026-11-26 | `tsc --listFiles` on the frontend project | 0 server files compiled (was 446). This is the check that would have caught D8 before Vercel did |
 | 2026-11-26 | the new QA guard, fed the old tsconfig | the `\.\./server` rule fires on the old content and stays quiet on the current file, so the guard is proven rather than assumed |
 | 2026-11-25 | full product run, one throwaway account (Playwright, real API) | **29/29**: 13 routes render, sign up, session, write, read, mood round trip, semantic search, chat, summarise, **image render (80 KB JPEG)**, export, delete, 4 signed-in pages |
