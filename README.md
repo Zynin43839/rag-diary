@@ -14,6 +14,31 @@ RAG Diary demonstrates a complete, working **Retrieval-Augmented Generation (RAG
 - **Type-safe client/server** — Eden Treaty gives end-to-end type safety between the Bun/Elysia API and the Next.js client.
 - **Image generation** — optional dall-e-3 illustrations for entries.
 
+## Security
+
+The product holds private writing, so the design question is where a user's text can
+escape and what stops it. The controls below are verified against the deployed API, not
+just written down; `.qa/SECURITY.md` holds the full register and the 27 November audit.
+
+- **One account cannot reach another's rows.** Row Level Security on every table with
+  policies scoped `to authenticated`, plus an explicit `user_id` filter. Probes with two
+  live accounts: list, update, delete and render all answer 404 or return nothing.
+- **The browser never holds a token.** The session lives in `HttpOnly; Secure;
+  SameSite=Lax` cookies, and the API is reached through the Next.js origin so the cookie
+  stays first-party.
+- **Text leaves only after consent.** Embeddings, chat and summaries run only when the
+  user has accepted the consent dialog; the illustration route paints from mood values
+  and never sends the entry.
+- **Errors and logs carry no content.** Error bodies are a code plus a generic sentence,
+  validation logs keep the field and reason (not the value), and provider messages are
+  truncated to 160 characters.
+- **Rate limits are real.** Per-user and per-IP quotas live in the database; a burst of
+  sign-ins is refused with 429 after ten attempts.
+- **Headers.** `nosniff`, `frame-ancestors 'none'`, HSTS, a strict referrer policy, and a
+  CSP in Report-Only (enforcing it needs a decision about rendering; measured in
+  `.qa/SECURITY.md` §7).
+
+
 ---
 
 ## Architecture

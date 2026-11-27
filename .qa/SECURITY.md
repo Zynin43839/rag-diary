@@ -159,3 +159,53 @@ and rebuilt, so every static asset returned 500 and the page never hydrated. The
 locale-toggle e2e test failed 3/3 for that reason, not because of the upgrade.
 Kill the port holder before re-running a build, or the failure looks like a code
 regression.
+
+---
+
+## 7. Audit against production, 27 November 2026
+
+Run because the product's whole premise is that one person's diary never reaches
+another. Method: two throwaway accounts plus an anonymous client, every claim a status
+code or a byte comparison, executed against `rag-diary-api.vercel.app`. No test was
+accepted from reading the code alone.
+
+| Check | Result |
+| --- | --- |
+| B lists entries | A's id absent; B sees 0 entries |
+| B updates A by id | **404** |
+| B deletes A by id | **404** |
+| B renders A by id | **404** |
+| A's entry after B's attempts | content unchanged |
+| B's export | contains no text of A's |
+| Responses contain `embedding` | never |
+| Responses contain `user_id` | never |
+| Anonymous caller on 12 private routes | **11/12 = 401**; `POST /auth/logout` answers 200, which is correct for an idempotent logout |
+| Foreign `Origin` on a write | **403** |
+| Cache headers on a 401 | `no-store` |
+| Cookies | `HttpOnly; Secure; SameSite=Lax; Path=/` on both |
+| RLS script (`bun run check:rls`) | **13/13**, including both search functions and the IP limiter |
+| Secrets in tracked files | none (`.env` untracked; two hits are documentation) |
+| Source maps next to a chunk | **403** |
+
+### What the audit found, and what happened to it
+
+| # | Severity | Finding | Status |
+| --- | --- | --- | --- |
+| **S20** | Major | CORS answered `Access-Control-Allow-Origin: null` for any origin outside the allowlist. A browser treats `null` as a match for a sandboxed iframe, so a page in one could read API responses; the session cookie's `SameSite=Lax` limited what it could reach, but the header was wrong | **Fixed 27 Nov**: the `origin` option is a predicate that returns true only for the allowlist, so no header is sent to anyone else. Verified on production: foreign origin → no header, app origin → header present |
+| **S21** | Minor | A malformed JSON body fell through to the 500 branch and reported an internal error | **Fixed 27 Nov**: `PARSE` is mapped to `400 invalid_json` |
+| **S22** | **Major** | The validation logger wrote Elysia's raw payload, which repeats the value the caller sent. Verified on production: a marker string sent as an invalid field appeared in the function log within seconds. In this app that value is diary text | **Fixed 27 Nov**: the log line carries the field and reason only (`describeValidation`), and `describeValidation` no longer falls back to raw input. Re-run on production: marker absent from the log, response still `400 invalid_value` |
+
+### CSP: still Report-Only, and the measurement behind it
+
+An enforcing, nonce-based policy was implemented and tested. It failed: Next stamps a
+nonce only onto pages it renders per request, and every page here is prerendered, so
+the inline bootstrap had no nonce. Measured in a browser: **3 CSP violations and the
+language toggle dead** (no hydration). Two ways forward, both a decision:
+
+1. Mark the app dynamic (`export const dynamic = 'force-dynamic'`) so the nonce exists.
+   Cost: the landing page stops being static, and every request renders.
+2. Enforce only on the pages that are dynamic today, and keep Report-Only elsewhere.
+
+Until one is chosen, `.qa/DEPLOYMENT.md` and this file both say Report-Only, and the
+policy still reports violations to the console for collection.
+

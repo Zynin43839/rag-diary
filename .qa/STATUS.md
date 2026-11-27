@@ -26,6 +26,7 @@ that owns the detail and the evidence.
 | 3 | **Real devices** | Minor | All browser work is engine emulation; no physical iPhone or Android, no VoiceOver/TalkBack | A device farm (BrowserStack, Sauce Labs) or two phones | paid |
 | 4 | **APM** | Minor | No latency or error-rate dashboard beyond Vercel's logs and Web Analytics | Vercel Observability, or point `ERROR_WEBHOOK_URL` at a vendor | ~1 h |
 | 5 | **S6** (security) | Minor | Stored embeddings can be partially inverted | Accepted: vectors are never returned and exist only for consenting entries. Record as a product decision | — |
+| 6 | **CSP** | Major | The Content-Security-Policy is Report-Only. An enforcing nonce policy was implemented and measured: 3 violations and no hydration, because Next stamps a nonce only on dynamic pages | Choose: make the app dynamic (landing loses static caching), or enforce on dynamic routes only. Recorded in `.qa/SECURITY.md` §7 | decision |
 
 ## 3. Closed this week (so nobody re-opens them)
 
@@ -51,6 +52,8 @@ that owns the detail and the evidence.
 | The renderer had no p95 | PEER 1 | 25 requests at concurrency 5 on production: p50 3.2 s, p95 5.5 s, 0 errors |
 | No coverage number | T3 | 69.85% lines / 72.18% functions |
 | Errors said "try again" but not what to do | UX-1 | every user-facing failure now states what happened, that the words are safe, and the one recovering action; verified with a real offline render and the assistant-down path (screenshots in `docs/06-delivery/USER-GUIDE.md`) |
+| One account could reach another's diary | S20-S22 (audit) | production probes: B cannot list, update, delete or render A (404/absent), export carries only own rows, 401 on 12 private routes, foreign Origin 403; plus three defects found and fixed: CORS `Allow-Origin: null`, malformed JSON 500, and diary text in the validation log |
+| A stranger could not see what the product is | landing | public, indexable landing at `/`; the composer moved to `/write`; robots allows `/` and `/privacy` and refuses the diary |
 
 ## 4. Registers and what each owns
 
