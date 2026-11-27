@@ -135,7 +135,7 @@ export const aiRoutes = new Elysia()
                 // dead provider into a five-minute request (measured 297 s), which is
                 // one step from Vercel's 300 s limit and a 504 instead of this answer.
                 maxRetries: 0,
-                abortSignal: AbortSignal.timeout(60_000),
+                abortSignal: AbortSignal.timeout(90_000),
             });
 
             // Buffered on purpose. Streaming commits `200` before the first token, so
