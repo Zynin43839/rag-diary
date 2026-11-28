@@ -84,7 +84,19 @@ function sameSecret(provided: string | null, expected: string): boolean {
     return timingSafeEqual(a, b);
 }
 
-export const demoRoutes = new Elysia().post('/demo/reset', async ({ request, set }) => {
+export const demoRoutes = new Elysia()
+    .get('/demo/reset', resetDemo)
+    .post('/demo/reset', resetDemo);
+
+/**
+ * Two ways in, one body.
+ *
+ * `POST` with `x-demo-key` is for a person running the reset by hand. `GET` with
+ * `Authorization: Bearer <secret>` is for Vercel Cron, which sends the value of
+ * `CRON_SECRET` that way — the secret never appears in a URL, so it cannot end up in a
+ * log, a proxy trace or a referrer.
+ */
+async function resetDemo({ request, set }: { request: Request; set: { status?: number | string } }) {
     const email = process.env.DEMO_EMAIL;
     const password = process.env.DEMO_PASSWORD;
     const secret = process.env.DEMO_RESET_SECRET;
@@ -107,7 +119,11 @@ export const demoRoutes = new Elysia().post('/demo/reset', async ({ request, set
         'demo.reset'
     );
 
-    if (!sameSecret(request.headers.get('x-demo-key'), secret)) {
+    const bearer = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? null;
+    const allowed =
+        sameSecret(request.headers.get('x-demo-key'), secret) || sameSecret(bearer, secret);
+
+    if (!allowed) {
         set.status = 403;
         return { error: 'Not allowed', code: 'forbidden' };
     }
@@ -151,4 +167,4 @@ export const demoRoutes = new Elysia().post('/demo/reset', async ({ request, set
         inserted: inserted.data?.length ?? 0,
         embedded: rows.filter((r) => r.embedding).length,
     };
-});
+}
