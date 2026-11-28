@@ -103,3 +103,7 @@ blob-report/
 # Screenshots taken while checking a page locally
 /local-*.png
 /gateway-*.png
+
+# One-off captures used while checking a page
+/landing-*.png
+/mob*.png
