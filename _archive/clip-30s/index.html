@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "ThaiUI";
+        src: url("assets/fonts/THSarabunNew.ttf") format("truetype");
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: "ThaiUI";
+        src: url("assets/fonts/THSarabunNew-Bold.ttf") format("truetype");
+        font-weight: 700;
+      }
+      :root {
+        --paper: #fbf6ec;
+        --page: #fffdf8;
+        --ink: #2a2620;
+        --pencil: #6b6357;
+        --rule: #e6dcc8;
+        --margin: #c8553d;
+        --inkblue: #2f5d8c;
+        --sticky: #fbefa5;
+        --serif: "Playfair Display", Georgia, serif;
+        --latin: Inter, "Segoe UI", sans-serif;
+        --thai: "ThaiUI", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1920px; height: 1080px; overflow: hidden; background: var(--paper);
+      }
+      #root {
+        width: 100%; height: 100%;
+        font-family: var(--latin);
+        color: var(--ink);
+      }
+      .scene {
+        position: absolute; inset: 0;
+        padding: 96px 160px;
+        display: flex; flex-direction: column; justify-content: center;
+      }
+      .kicker {
+        font-family: var(--latin);
+        font-size: 28px; font-weight: 700; letter-spacing: 0.16em;
+        text-transform: uppercase; color: var(--margin);
+      }
+      .thai { font-family: var(--thai); letter-spacing: 0; }
+      .rule-accent { width: 120px; height: 6px; background: var(--margin); border-radius: 3px; }
+
+      /* S1 title */
+      #sc1 { background: var(--paper); justify-content: center; }
+      #sc1 .title {
+        font-family: var(--serif);
+        font-size: 168px; line-height: 1.02; letter-spacing: -0.02em;
+        margin-top: 28px;
+      }
+      #sc1 .sub {
+        font-size: 70px; line-height: 1.35; color: var(--ink);
+        margin-top: 22px; max-width: 1500px;
+      }
+      #sc1 .tech {
+        margin-top: 54px; font-size: 28px; letter-spacing: 0.06em;
+        color: var(--pencil);
+      }
+      #sc1 .mark {
+        position: absolute; right: 160px; top: 96px;
+        width: 132px; height: 132px; border-radius: 12px;
+        border: 3px solid var(--ink); background: var(--page);
+        display: flex; align-items: center; justify-content: center;
+        font-family: var(--serif); font-size: 60px;
+      }
+
+      /* S2 problem */
+      #sc2 { background: var(--ink); color: var(--page); }
+      #sc2 .kicker { color: var(--sticky); }
+      #sc2 h2 {
+        font-family: var(--thai); font-size: 88px; font-weight: 400;
+        line-height: 1.3; margin-top: 26px; max-width: 1400px;
+      }
+      #sc2 .row {
+        display: flex; gap: 26px; align-items: baseline;
+        margin-top: 34px; font-family: var(--thai); font-size: 50px;
+        color: #efe6d6;
+      }
+      #sc2 .num {
+        font-family: var(--serif); font-size: 34px; color: var(--sticky);
+        min-width: 60px;
+      }
+
+      /* S3 app screens */
+      #sc3 { background: var(--paper); justify-content: flex-start; padding-top: 84px; }
+      #sc3 .head { display: flex; align-items: center; gap: 26px; }
+      #sc3 h2 { font-family: var(--thai); font-size: 64px; font-weight: 400; }
+      #sc3 .shot-wrap {
+        position: absolute; left: 160px; right: 160px; top: 250px;
+        height: 720px; border-radius: 18px; overflow: hidden;
+        border: 3px solid var(--ink); background: var(--page);
+        box-shadow: 0 30px 60px rgba(42, 38, 32, 0.22);
+      }
+      #sc3 .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      #sc3 .cap {
+        position: absolute; left: 160px; bottom: 62px;
+        font-family: var(--thai); font-size: 40px; color: var(--pencil);
+      }
+
+      /* S4 architecture */
+      #sc4 { background: var(--page); justify-content: center; }
+      #sc4 h2 { font-family: var(--thai); font-size: 62px; font-weight: 400; margin-top: 14px; }
+      #sc4 .diagram {
+        width: 1600px; margin-top: 40px; align-self: center;
+        border: 3px solid var(--ink); border-radius: 14px; background: var(--paper);
+      }
+      #sc4 .cap { margin-top: 22px; font-size: 28px; color: var(--pencil); letter-spacing: 0.04em; }
+
+      /* S5 numbers */
+      #sc5 { background: var(--paper); justify-content: center; }
+      #sc5 h2 { font-family: var(--thai); font-size: 60px; font-weight: 400; }
+      #sc5 .grid {
+        display: flex; gap: 28px; margin-top: 64px;
+      }
+      #sc5 .cell {
+        flex: 1; background: var(--page); border: 3px solid var(--ink);
+        border-radius: 14px; padding: 34px 30px 30px;
+      }
+      #sc5 .n {
+        font-family: var(--serif); font-size: 96px; line-height: 1; color: var(--inkblue);
+      }
+      #sc5 .l { margin-top: 14px; font-family: var(--thai); font-size: 36px; color: var(--pencil); }
+
+      /* nothing shows before its cue */
+      #s1-mark, #s1-rule, #s1-kicker, #s1-tech,
+      #s2-kicker, #s2-title, #s2-r1, #s2-r2, #s2-r3,
+      #s3-rule, #s3-title, #s3-frame, #s3-cap, #s3-cap2,
+      #s4-kicker, #s4-title, #s4-diagram, #s4-cap,
+      #s5-title, #s5-grid .cell,
+      #s6-title, #s6-sub, #s6-line, #s6-foot { opacity: 0; }
+
+      /* S6 outro */
+      #sc6 { background: var(--ink); color: var(--page); justify-content: center; }
+      #sc6 h2 { font-family: var(--thai); font-size: 120px; font-weight: 400; line-height: 1.2; }
+      #sc6 .sub { font-family: var(--thai); font-size: 48px; color: #efe6d6; margin-top: 26px; }
+      #sc6 .line { width: 160px; height: 6px; background: var(--margin); margin-top: 42px; border-radius: 3px; }
+      #sc6 .foot { margin-top: 26px; font-size: 28px; letter-spacing: 0.06em; color: #cdbfa8; }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="30"
+      data-width="1920"
+      data-height="1080"
+    >
+      <section class="clip scene" id="sc1" data-start="0" data-duration="5">
+        <div class="mark" id="s1-mark">R</div>
+        <div class="rule-accent" id="s1-rule"></div>
+        <div class="kicker" id="s1-kicker">BA / SA Portfolio</div>
+        <h1 class="title" id="s1-title">RAG-Diary</h1>
+        <p class="sub thai" id="s1-sub">ไดอารี่ส่วนตัวที่ค้นหาและสนทนาด้วย AI</p>
+        <p class="tech" id="s1-tech">Next.js · Elysia · Supabase pgvector · OpenAI</p>
+      </section>
+
+      <section class="clip scene" id="sc2" data-start="5" data-duration="6">
+        <div class="kicker" id="s2-kicker">ปัญหา</div>
+        <h2 class="thai" id="s2-title">บันทึกของเรากระจายและค้นยากเกินไป</h2>
+        <div class="row" id="s2-r1"><span class="num">01</span><span class="thai">จดไว้หลายที่ แต่ละที่ไม่คุยกัน</span></div>
+        <div class="row" id="s2-r2"><span class="num">02</span><span class="thai">นึกคำเดิมไม่ออก ก็ค้นไม่เจอ</span></div>
+        <div class="row" id="s2-r3"><span class="num">03</span><span class="thai">ไม่มีมุมมองย้อนอารมณ์เป็นช่วงเวลา</span></div>
+      </section>
+
+      <section class="clip scene" id="sc3" data-start="11" data-duration="7">
+        <div class="head">
+          <div class="rule-accent" id="s3-rule"></div>
+          <h2 class="thai" id="s3-title">หน้าจอจริง ภาษาไทยทั้งระบบ</h2>
+        </div>
+        <div class="shot-wrap" id="s3-frame">
+          <img class="shot" id="s3-img-a" src="assets/img/app-home.png" alt="หน้าแรก" />
+          <img class="shot" id="s3-img-b" src="assets/img/app-search.png" alt="ค้นหาและสนทนา" />
+        </div>
+        <div class="cap thai" id="s3-cap">เขียนบันทึกและดูความทรงจำล่าสุด</div>
+        <div class="cap thai" id="s3-cap2">ค้นหาด้วยความหมาย และสนทนากับบันทึกของตัวเอง</div>
+      </section>
+
+      <section class="clip scene" id="sc4" data-start="18" data-duration="5">
+        <div class="kicker" id="s4-kicker">Architecture</div>
+        <h2 class="thai" id="s4-title">แยกหน้าและหลังชัดเจน ด้วย API ที่ตรวจสิทธิ์ทุกคำขอ</h2>
+        <img class="diagram" id="s4-diagram" src="assets/img/c4-l2.png" alt="C4 Level 2" />
+        <div class="cap" id="s4-cap">C4 Level 2 · Next.js · Elysia · Supabase Postgres + pgvector · OpenAI</div>
+      </section>
+
+      <section class="clip scene" id="sc5" data-start="23" data-duration="4">
+        <h2 class="thai" id="s5-title">งานวิเคราะห์ที่ส่งมอบพร้อมระบบ</h2>
+        <div class="grid" id="s5-grid">
+          <div class="cell"><div class="n">15</div><div class="l thai">ความต้องการเชิงหน้าที่</div></div>
+          <div class="cell"><div class="n">8</div><div class="l thai">ข้อกำหนดคุณภาพ</div></div>
+          <div class="cell"><div class="n">23</div><div class="l thai">กรณีทดสอบ</div></div>
+          <div class="cell"><div class="n">25</div><div class="l thai">เอกสารประกอบ</div></div>
+        </div>
+      </section>
+
+      <section class="clip scene" id="sc6" data-start="27" data-duration="3">
+        <h2 class="thai" id="s6-title">เอกสารครบ พร้อมนำเสนอ</h2>
+        <p class="sub thai" id="s6-sub">เด็ค 22 สไลด์ · PDF 25 ฉบับ · คลิปแนะนำโครงการ</p>
+        <div class="line" id="s6-line"></div>
+        <p class="foot" id="s6-foot">RAG-Diary Portfolio</p>
+      </section>
+
+      <audio
+        id="bed"
+        src="assets/audio/bed.wav"
+        data-start="0"
+        data-duration="30"
+        data-volume="0.35"
+        data-fade-in="1.5"
+        data-fade-out="2.5"
+      ></audio>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      /* S1 0-5 */
+      tl.fromTo("#s1-rule", { scaleX: 0, opacity: 0, transformOrigin: "left center" },
+        { scaleX: 1, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.15);
+      tl.fromTo("#s1-kicker", { y: 18, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.3);
+      tl.fromTo("#s1-title", { y: 46 }, { y: 0, duration: 0.8, ease: "power4.out" }, 0);
+      tl.fromTo("#s1-sub", { y: 26, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 0.85);
+      tl.fromTo("#s1-tech", { y: 18, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 1.15);
+      tl.fromTo("#s1-mark", { opacity: 0, rotate: -8 },
+        { opacity: 1, rotate: 0, duration: 0.7, ease: "power3.out" }, 1.0);
+      tl.to(["#s1-title", "#s1-sub", "#s1-tech", "#s1-kicker", "#s1-rule", "#s1-mark"],
+        { opacity: 0, duration: 0.4, ease: "power2.in" }, 4.4);
+
+      /* S2 5-11 */
+      tl.fromTo("#s2-kicker", { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 5.2);
+      tl.fromTo("#s2-title", { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 5.4);
+      tl.fromTo("#s2-r1", { opacity: 0, x: -30 },
+        { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 6.1);
+      tl.fromTo("#s2-r2", { opacity: 0, x: -30 },
+        { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 6.6);
+      tl.fromTo("#s2-r3", { opacity: 0, x: -30 },
+        { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 7.1);
+      tl.to(["#s2-kicker", "#s2-title", "#s2-r1", "#s2-r2", "#s2-r3"],
+        { opacity: 0, duration: 0.35, ease: "power2.in" }, 10.5);
+
+      /* S3 11-18 */
+      tl.fromTo("#s3-rule", { scaleX: 0, opacity: 0, transformOrigin: "left center" },
+        { scaleX: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, 11.2);
+      tl.fromTo("#s3-title", { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 11.3);
+      tl.fromTo("#s3-frame", { opacity: 0, y: 44, scale: 0.98 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "power3.out" }, 11.6);
+      tl.fromTo("#s3-img-a", { opacity: 1 }, { opacity: 1, duration: 0.01 }, 11.6);
+      tl.fromTo("#s3-img-b", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.inOut" }, 14.4);
+      tl.fromTo("#s3-cap", { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 12.2);
+      tl.to("#s3-cap", { opacity: 0, duration: 0.3, ease: "power2.in" }, 14.35);
+      tl.fromTo("#s3-cap2", { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 14.6);
+      tl.to(["#s3-rule", "#s3-title", "#s3-frame", "#s3-cap2"],
+        { opacity: 0, duration: 0.35, ease: "power2.in" }, 17.5);
+
+      /* S4 18-23 */
+      tl.fromTo("#s4-kicker", { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 18.2);
+      tl.fromTo("#s4-title", { opacity: 0, y: 26 },
+        { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 18.35);
+      tl.fromTo("#s4-diagram", { opacity: 0, y: 34 },
+        { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 18.7);
+      tl.fromTo("#s4-cap", { opacity: 0 },
+        { opacity: 1, duration: 0.45, ease: "power2.out" }, 19.3);
+      tl.to(["#s4-kicker", "#s4-title", "#s4-diagram", "#s4-cap"],
+        { opacity: 0, duration: 0.35, ease: "power2.in" }, 22.5);
+
+      /* S5 23-27 */
+      tl.fromTo("#s5-title", { opacity: 0, y: 26 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 23.2);
+      tl.fromTo("#s5-grid .cell", { opacity: 0, y: 34 },
+        { opacity: 1, y: 0, duration: 0.55, stagger: 0.12, ease: "power3.out" }, 23.6);
+      tl.to(["#s5-title", "#s5-grid"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 26.65);
+
+      /* S6 27-30 */
+      tl.fromTo("#s6-title", { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 27.15);
+      tl.fromTo("#s6-sub", { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 27.5);
+      tl.fromTo("#s6-line", { scaleX: 0, opacity: 0, transformOrigin: "left center" },
+        { scaleX: 1, opacity: 1, duration: 0.5, ease: "power3.out" }, 27.8);
+      tl.fromTo("#s6-foot", { opacity: 0 },
+        { opacity: 1, duration: 0.4, ease: "power2.out" }, 27.7);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
