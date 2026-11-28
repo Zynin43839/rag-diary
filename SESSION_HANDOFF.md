@@ -19,16 +19,20 @@ portfolio; the app's `/` is a door.
 
 | What changed | Where | Verified how |
 | --- | --- | --- |
-| A page per project: origin, four-step walkthrough with real screenshots, the film, the measured security table, the architecture, the limits, links to code and documents | `oranut-blueprint/project/rag-diary.html` + `en/project/rag-diary.html` | Live at `/project/rag-diary` and `/en/project/rag-diary`; 0 local references missing; 0 U+FFFD |
+| **One page for the project, at the site's own address.** Origin, four-step walkthrough with real screenshots, the film, the measured security table, the layer table, five limits and the repository link all sit in `#work` | `oranut-blueprint/index.html` + `en/index.html` | Live: `oranut-blueprint.vercel.app/#work` has the video (2:50), 5 screenshots, 2 tables, the demo box and 4 steps; `/project/rag-diary` answers 308 to `/` |
 | A three-minute film, 2:50, 1080p, no narration, Thai on screen with an English caption track and a music bed | HyperFrames project at `Code-along/rag-diary-video`, rendered to `assets/media/rag-diary-demo.mp4` | `hyperframes check` on 0.9.104: 0 errors, 0 warnings; rendered 22.4 MB; audio at -22 dB mean |
 | `/` became a door: what it is, the demo credentials, two ways on | `frontend/src/components/marketing/landing.tsx` | Live: two buttons, no repository link anywhere on the page, 0 console errors, 375 px and 1280 px |
-| The portfolio kept from repeating the story | `dao-space/src/pages/CaseStudy.jsx`, `oranut-signal/index.html` + `en/` | dao-space is now a summary with three numbers and a link; signal keeps the AI angle and adds one link block |
+| The portfolio stopped repeating the story | `dao-space` (case study route deleted), `oranut-signal/index.html` + `en/` | dao-space keeps one card that links to `#work`, and `/case-study/rag-diary` answers 308 there; signal keeps the AI angle and adds one link block |
 
 **Why the links changed direction:** the same story existed in four places and had already
 drifted (dao-space still said "Elysia (Bun)" and "22 automated tests"; the project has 250
 checks on the Node runtime). The rule now is one page owns the facts, everything else
-links. Repository links live on the project page only, which is why the app's door has
-none.
+links. Repository links live on that page only, which is why the app's door has none.
+
+**Two reversals in one week, both from the owner:** B1 (app owns the one page) on 27 Nov,
+then B2 (portfolio owns it) on 28 Nov, then the separate `/project/rag-diary` page was
+folded back into `/#work` the same day. The lesson to keep: a "one page" must be one URL
+on one site, or the duplication comes back as soon as a second page is added.
 
 **Still open:** the demo reset is manual (no cron), the privacy notice and the two
 recovery screens are still Thai-only, and the user guide's screenshots 02 and 03 still
