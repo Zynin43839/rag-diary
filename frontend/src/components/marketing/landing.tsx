@@ -28,7 +28,7 @@ export default function LandingPage() {
     }
   }
 
-  const projectUrl = 'https://oranut-blueprint.vercel.app/project/rag-diary'
+  const projectUrl = 'https://oranut-blueprint.vercel.app/#work'
 
   return (
     <div className="flex min-h-dvh flex-col bg-pa-page text-pa-ink">
