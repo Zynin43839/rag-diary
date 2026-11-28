@@ -6,7 +6,8 @@ Write an entry, and the app embeds it into a vector, renders an illustration fro
 you picked, and later answers questions using only your own writing. Every claim below was
 measured against the deployed system, not written in advance.
 
-- **Live app and one page:** https://rag-diary-app.vercel.app
+- **Live app (gateway + diary):** https://rag-diary-app.vercel.app
+- **Project page (origin, walkthrough, film, numbers, limits):** https://oranut-blueprint.vercel.app/project/rag-diary
 - **Demo account (sample data):** `demo@rag-diary.app` / `StarSpace-demo-2026`
   The account holds six synthetic entries and nothing else. It is public on purpose, every
   visitor sees the same text, and `POST /demo/reset` puts it back.

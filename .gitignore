@@ -99,3 +99,7 @@ blob-report/
 
 # Playwright MCP scratch output (page snapshots, console logs)
 .playwright-mcp/
+
+# Screenshots taken while checking a page locally
+/local-*.png
+/gateway-*.png
