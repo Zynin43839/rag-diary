@@ -25,7 +25,8 @@ RAG-Diary/
 │   ├── 03-modeling/             #   PROCESS-FLOWS, C4-ARCHITECTURE, DATA-MODEL, SEQUENCE-DIAGRAMS, DFD-PRIVACY
 │   ├── 04-design/               #   UI-WIREFRAMES, API-CONTRACT, ADR
 │   ├── 05-quality/              #   NFR-SPEC, RISK-REGISTER, TEST-PLAN, UAT
-│   └── 06-delivery/             #   ROADMAP, CHANGE-REQUEST-LOG, GLOSSARY
+│   ├── 06-delivery/             #   ROADMAP, CHANGE-REQUEST-LOG, GLOSSARY
+│   └── 07-kit/                  #   PORTFOLIO-PROMPT.md - reusable spec for another project's portfolio
 ├── design-notes/                # Engineering specs that are not part of the BA/SA set
 │   ├── IMAGE-METHOD.md          #   diary-to-painting pipeline: emotions, forms, painterly pass
 │   ├── EMOTION-PALETTE-RESEARCH.md  # why the palette is what it is (sources + limits)
