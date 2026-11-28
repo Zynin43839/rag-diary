@@ -27,9 +27,7 @@ that owns the detail and the evidence.
 | 4 | **APM** | Minor | No latency or error-rate dashboard beyond Vercel's logs and Web Analytics | Vercel Observability, or point `ERROR_WEBHOOK_URL` at a vendor | ~1 h |
 | 5 | **S6** (security) | Minor | Stored embeddings can be partially inverted | Accepted: vectors are never returned and exist only for consenting entries. Record as a product decision | — |
 | 6 | **CSP** | Major | The Content-Security-Policy is Report-Only. An enforcing nonce policy was implemented and measured: 3 violations and no hydration, because Next stamps a nonce only on dynamic pages | Choose: make the app dynamic (landing loses static caching), or enforce on dynamic routes only. Recorded in `.qa/SECURITY.md` §7 | decision |
-| 7 | **Demo reset** | Minor | `POST /demo/reset` exists and is guarded, but nothing calls it on a schedule, so a visitor who deletes the demo entries leaves it empty until someone runs the script | Add a Vercel Cron entry (daily, `0 4 * * *`) with `x-demo-key`, or run `server/scripts` by hand. Policy in `.qa/SECURITY.md` §8 | ~20 min |
-| 8 | **Thai-only pages** | Minor | The privacy notice and the two recovery screens are Thai-only while the rest of the app switches language | Move their copy into `privacy.*` / `auth.*` keys and read them with `useT()` | ~1.5 h |
-| 9 | **Guide screenshots** | Cosmetic | `docs/06-delivery/USER-GUIDE.md` images 02 and 03 show the previous composer layout | Re-shoot both on the demo account; 00, 04-11 are current | ~20 min |
+| 7 | **Thai-only pages** | Minor | The privacy notice and the two recovery screens are Thai-only while the rest of the app switches language | Move their copy into `privacy.*` / `auth.*` keys and read them with `useT()` | ~1.5 h |
 
 ## 3. Closed this week (so nobody re-opens them)
 
@@ -64,6 +62,9 @@ that owns the detail and the evidence.
 | The same story lived in four places | B1 reversed | one page holds the facts: `oranut-blueprint.vercel.app/#work` (TH + EN); the app's `/` is a landing page with log in / create an account and nothing else (no demo box, no link back); dao-space's case-study route is deleted and its one card opens a chooser that recommends the project page first; oranut-signal keeps its own angle and links out |
 | Nobody could see the product without reading | film | 2:50, 1080p, no narration: origin, walkthrough, architecture, security numbers and limits, Thai on screen with an English caption track, 22.4 MB, `hyperframes check` clean |
 | Repository links were scattered | link policy | the code and the documents are linked from the project page only; the app's door has no repository link at all |
+| The demo account emptied itself and stayed empty | cron | `GET /demo/reset` authenticates with `Authorization: Bearer CRON_SECRET` (constant time, never in a URL); Vercel Cron runs it daily at 04:00 UTC; verified live: no header 403, bearer 200 `{"ok":true,"deleted":6,"inserted":6,"embedded":3}` |
+| Orphaned assets across three repositories | cleanup | 3.4 MB deleted after each name was checked against every HTML/CSS/TSX file: the old 30-second clip, its poster, two old app screenshots, three one-pager screenshots, five Next.js template SVGs, and `dao-space/public/case-study` (5 files) |
+| The portfolio answered on two hosts, and had no robots/sitemap/favicon | SEO + canonical | `dao-portfolio-space.vercel.app` now 308s every path to `dao-space.vercel.app` (the host attached to the GitHub project); robots.txt, sitemap.xml with hreflang pairs and an SVG favicon added; the app serves `/sitemap.xml` for its two indexable pages |
 
 ## 4. Registers and what each owns
 
