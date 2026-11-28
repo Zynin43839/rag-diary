@@ -34,9 +34,31 @@ then B2 (portfolio owns it) on 28 Nov, then the separate `/project/rag-diary` pa
 folded back into `/#rag-diary` the same day. The lesson to keep: a "one page" must be one URL
 on one site, or the duplication comes back as soon as a second page is added.
 
-**Still open:** the demo reset is manual (no cron), the privacy notice and the two
-recovery screens are still Thai-only, and the user guide's screenshots 02 and 03 still
-show the previous composer.
+**Still open:** the privacy notice and the two recovery screens are still Thai-only, and the
+user guide's screenshots 02 and 03 were re-shot on 28 Nov (00, 04-11 are current).
+
+### Deploys: manual until the GitHub integration is reconnected (29 Nov 2026)
+
+Automatic deploys stopped on 29 Nov: every project's newest deployment was eight hours old
+while the repositories had newer commits. The Git connection still reports "already
+connected", and repo-level webhooks are empty (Vercel uses a GitHub App, so that is
+expected and not the diagnosis).
+
+Until it is fixed, every push needs a manual deploy. Use `scripts/deploy.ps1`:
+
+```powershell
+.\scripts\deploy.ps1 -Target all          # app, api, blueprint, space, signal
+.\scripts\deploy.ps1 -Target blueprint    # one project
+.\scripts\deploy.ps1 -Target all -DryRun  # show what would happen
+```
+
+Why the script exists: `vercel --prod` uploads the **working tree**, so it is not bound to a
+commit or a branch. On 28 Nov a deploy was run while a feature branch was checked out, and
+unfinished work sat on production for two minutes. The script refuses any folder whose
+branch is not `main` or that has tracked edits.
+
+When the integration is back: delete the script from the routine, keep it as the emergency
+path, and record the reconnect in this file.
 
 ---
 
