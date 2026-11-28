@@ -64,7 +64,7 @@ that owns the detail and the evidence.
 | Repository links were scattered | link policy | the code and the documents are linked from the project page only; the app's door has no repository link at all |
 | The demo account emptied itself and stayed empty | cron | `GET /demo/reset` authenticates with `Authorization: Bearer CRON_SECRET` (constant time, never in a URL); Vercel Cron runs it daily at 04:00 UTC; verified live: no header 403, bearer 200 `{"ok":true,"deleted":6,"inserted":6,"embedded":3}` |
 | Orphaned assets across three repositories | cleanup | 3.4 MB deleted after each name was checked against every HTML/CSS/TSX file: the old 30-second clip, its poster, two old app screenshots, three one-pager screenshots, five Next.js template SVGs, and `dao-space/public/case-study` (5 files) |
-| The portfolio answered on two hosts, and had no robots/sitemap/favicon | SEO + canonical | `dao-portfolio-space.vercel.app` now 308s every path to `dao-space.vercel.app` (the host attached to the GitHub project); robots.txt, sitemap.xml with hreflang pairs and an SVG favicon added; the app serves `/sitemap.xml` for its two indexable pages |
+| The portfolio answered on two hosts, and had no robots/sitemap/favicon | SEO + canonical | `dao-portfolio-space.vercel.app` was removed from the project (API, not just the alias), so only `dao-space.vercel.app` — the host attached to the GitHub repo — answers; the shell declares it canonical. robots.txt, sitemap.xml with hreflang pairs and an SVG favicon added; the app serves `/sitemap.xml` for its two indexable pages |
 
 ## 4. Registers and what each owns
 
