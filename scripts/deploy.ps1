@@ -25,14 +25,15 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $projects = @{
-    # app and api are deployed from the REPOSITORY ROOT: their Vercel projects set a
-    # Root Directory (frontend/ and server/), so uploading from the subfolder makes
-    # Vercel look for frontend/frontend and fail with "Root Directory does not exist".
-    app       = @{ Path = 'C:\Users\TEEREDCOM\Desktop\Learning\Code-along\RAG-Diary'; Name = 'rag-diary-app' }
-    api       = @{ Path = 'C:\Users\TEEREDCOM\Desktop\Learning\Code-along\RAG-Diary'; Name = 'rag-diary-api' }
+    # app and api are deliberately not deployable from here: both Vercel projects set a
+    # Root Directory (frontend/ and server/), so `vercel --prod` from the subfolder makes
+    # Vercel look for frontend/frontend and fail with "The specified Root Directory does
+    # not exist". Deploy those two by pushing to main.
     blueprint = @{ Path = 'C:\Users\TEEREDCOM\Desktop\Learning\Code-along\oranut-blueprint';  Name = 'oranut-blueprint' }
     space     = @{ Path = 'C:\Users\TEEREDCOM\Desktop\Learning\Boostcamp\dao-space';          Name = 'dao-space' }
     signal    = @{ Path = 'C:\Users\TEEREDCOM\Desktop\Learning\Code-along\oranut-signal';      Name = 'oranut-signal' }
+    app       = @{ Path = ''; Name = 'rag-diary-app' }
+    api       = @{ Path = ''; Name = 'rag-diary-api' }
 }
 
 $targets = if ($Target -eq 'all') { $projects.Keys } else { @($Target) }
@@ -41,6 +42,11 @@ foreach ($key in $targets) {
     $project = $projects[$key]
     Write-Host ""
     Write-Host "== $key ($($project.Name)) =="
+
+    if (-not $project.Path) {
+        Write-Host "  SKIP: this project deploys from a Root Directory; push to main instead."
+        continue
+    }
 
     if (-not (Test-Path $project.Path)) {
         Write-Host "  SKIP: folder not found: $($project.Path)"

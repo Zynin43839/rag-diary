@@ -38,28 +38,28 @@ site that hard-codes it has to be edited again (that move touched three reposito
 **Still open:** the privacy notice and the two recovery screens are still Thai-only, and the
 user guide's screenshots 02 and 03 were re-shot on 28 Nov (00, 04-11 are current).
 
-### Deploys: manual until the GitHub integration is reconnected (29 Nov 2026)
+### Deploys: automatic again, with two exceptions (29-30 Nov 2026)
 
-Automatic deploys stopped on 29 Nov: every project's newest deployment was eight hours old
-while the repositories had newer commits. The Git connection still reports "already
-connected", and repo-level webhooks are empty (Vercel uses a GitHub App, so that is
-expected and not the diagnosis).
+Between 28 and 29 Nov automatic deploys stopped: every project's newest deployment was
+eight hours old while the repositories had newer commits. After the owner reconnected the
+GitHub integration, pushes deploy again — verified on 30 Nov: `dao-space` deployed its PR
+commit in under a minute, and `rag-diary-app` deployed an empty test commit in two minutes.
 
-Until it is fixed, every push needs a manual deploy. Use `scripts/deploy.ps1`:
+Two things worth keeping:
 
-```powershell
-.\scripts\deploy.ps1 -Target all          # app, api, blueprint, space, signal
-.\scripts\deploy.ps1 -Target blueprint    # one project
-.\scripts\deploy.ps1 -Target all -DryRun  # show what would happen
-```
+- **`rag-diary-app` and `rag-diary-api` cannot be deployed from the CLI.** Both Vercel
+  projects set a Root Directory (`frontend/`, `server/`), so `vercel --prod` run inside the
+  subfolder uploads that folder as the project root and Vercel then looks for
+  `frontend/frontend`, failing with *The specified Root Directory does not exist*. Deploy
+  those two by pushing to `main`.
+- **`scripts/deploy.ps1`** remains for the three static sites (`blueprint`, `space`,
+  `signal`) when a deploy must happen without a commit, and it refuses any folder that is
+  not on `main` or that has tracked edits. It skips the app and the API with that
+  explanation instead of failing.
 
-Why the script exists: `vercel --prod` uploads the **working tree**, so it is not bound to a
-commit or a branch. On 28 Nov a deploy was run while a feature branch was checked out, and
-unfinished work sat on production for two minutes. The script refuses any folder whose
-branch is not `main` or that has tracked edits.
-
-When the integration is back: delete the script from the routine, keep it as the emergency
-path, and record the reconnect in this file.
+Why the script exists at all: `vercel --prod` uploads the **working tree**, so it is not
+bound to a commit or a branch. On 28 Nov a deploy ran while a feature branch was checked
+out, and unfinished work sat on production for two minutes.
 
 ---
 
