@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
-import { Caveat, Fraunces, Mali, Noto_Sans_Thai, Nunito, Roboto_Mono, Taviraj } from "next/font/google";
+import { Fraunces, Mali, Noto_Sans_Thai, Nunito, Taviraj } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import Providers from "@/utils/providers";
 
+/**
+ * Five families, down from seven.
+ *
+ * `Caveat` was Latin-only handwriting; Mali is a Thai face that also carries Latin, so the
+ * handwritten accents render from one family instead of two. `Roboto Mono` was used for
+ * two short strings (the demo credentials); the system monospace stack looks the same there
+ * and costs nothing. The seven families together were 816 KB, paid before the first paint.
+ */
 const fraunces = Fraunces({
   variable: "--font-fraunces",
-  subsets: ["latin"],
-  preload: false,
-});
-
-const caveat = Caveat({
-  variable: "--font-caveat",
   subsets: ["latin"],
   preload: false,
 });
@@ -19,12 +21,6 @@ const caveat = Caveat({
 const nunito = Nunito({
   variable: "--font-nunito",
   subsets: ["latin"],
-});
-
-const robotoMono = Roboto_Mono({
-  variable: "--font-roboto-mono",
-  subsets: ["latin"],
-  preload: false,
 });
 
 // Thai faces (D-15 typography): serif headings, clean body, handwriting accents.
@@ -61,7 +57,7 @@ export default function RootLayout({
   return (
     <html lang="th">
       <body
-        className={`${nunito.variable} ${robotoMono.variable} ${fraunces.variable} ${caveat.variable} ${taviraj.variable} ${notoThai.variable} ${mali.variable} antialiased`}
+        className={`${nunito.variable} ${fraunces.variable} ${taviraj.variable} ${notoThai.variable} ${mali.variable} antialiased`}
       >
         <a href="#main" className="pa-skip-link">
           ข้ามไปยังเนื้อหาหลัก

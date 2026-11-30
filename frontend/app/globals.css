@@ -60,9 +60,10 @@
   --color-foreground: var(--foreground);
 
   --font-sans: var(--font-nunito), var(--font-noto-thai);
-  --font-mono: var(--font-roboto-mono);
+  /* Mali carries Latin as well, so one handwritten family covers both languages. */
+  --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --font-serif: var(--font-fraunces), var(--font-taviraj);
-  --font-hand: var(--font-caveat), var(--font-mali);
+  --font-hand: var(--font-mali);
 
   --shadow-paper: var(--pa-shadow-paper);
   --shadow-lift: var(--pa-shadow-lift);
@@ -212,7 +213,7 @@
   }
   .pa-label {
     display: block;
-    font-family: var(--font-caveat), var(--font-mali), ui-serif, serif;
+    font-family: var(--font-hand), ui-serif, serif;
     font-size: 1.3rem;
     line-height: 1.35;
     color: var(--pa-ink);
