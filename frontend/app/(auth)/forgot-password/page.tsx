@@ -5,8 +5,10 @@ import Link from 'next/link'
 import { API_BASE_URL } from '@/lib/config'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { useT } from '@/lib/i18n'
 
 export default function ForgotPasswordPage() {
+  const t = useT()
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -33,24 +35,22 @@ export default function ForgotPasswordPage() {
     <div className="mx-auto w-full max-w-md px-4 py-16">
       <div className="pa-sheet">
         <p className="pa-label">RAG-Diary</p>
-        <h1 className="mb-2 font-serif text-2xl font-semibold text-pa-ink">ลืมรหัสผ่าน</h1>
-        <p className="mb-6 text-sm text-pa-pencil">
-          กรอกอีเมลที่ใช้สมัคร ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ให้
-        </p>
+        <h1 className="mb-2 font-serif text-2xl font-semibold text-pa-ink">{t('recovery.forgotTitle')}</h1>
+        <p className="mb-6 text-sm text-pa-pencil">{t('recovery.forgotLead')}</p>
 
         {sent ? (
           <div className="space-y-4">
             <p role="status" className="border border-pa-rule bg-pa-sticky p-3 text-sm text-pa-ink">
-              ถ้าอีเมลนี้มีบัญชีอยู่ ระบบได้ส่งลิงก์ไปแล้ว กรุณาตรวจกล่องจดหมายและโฟลเดอร์สแปม
+              {t('recovery.forgotSent')}
             </p>
             <Link href="/login" className="text-pa-inkblue underline">
-              กลับไปหน้าเข้าสู่ระบบ
+              {t('recovery.backToLogin')}
             </Link>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <label className="pa-label" htmlFor="forgot-email">
-              อีเมล
+              {t('auth.email')}
             </label>
             <Input
               id="forgot-email"
@@ -61,11 +61,11 @@ export default function ForgotPasswordPage() {
               placeholder="you@example.com"
             />
             <Button type="submit" disabled={loading} className="w-full">
-              {loading ? 'กำลังส่ง…' : 'ส่งลิงก์ตั้งรหัสผ่านใหม่'}
+              {loading ? t('recovery.forgotSending') : t('recovery.forgotButton')}
             </Button>
             <p className="text-center text-sm text-pa-pencil">
               <Link href="/login" className="underline">
-                กลับไปหน้าเข้าสู่ระบบ
+                {t('recovery.backToLogin')}
               </Link>
             </p>
           </form>

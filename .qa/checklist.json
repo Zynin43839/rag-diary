@@ -293,13 +293,21 @@
       "name": "Privacy page",
       "path": "frontend/app/privacy/page.tsx",
       "kind": "ts",
+      "must": ["PrivacyContent", "robots: { index: false, follow: false }"],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+    },
+    {
+      "name": "Privacy copy",
+      "path": "frontend/src/lib/i18n/th.ts",
+      "kind": "ts",
       "must": [
-        "นโยบายความเป็นส่วนตัว",
+        "privacy.title",
         "ข้อมูลที่เก็บ",
         "เก็บไว้ที่ไหน",
         "ส่งออกไปที่ใด",
-        "สิทธิของคุณ",
-        "robots: { index: false, follow: false }"
+        "สิทธิของคุณ"
       ],
       "must_regex": [],
       "forbid_regex": [],

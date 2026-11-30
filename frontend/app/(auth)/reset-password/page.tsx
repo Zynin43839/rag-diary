@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { API_BASE_URL } from '@/lib/config'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { useT } from '@/lib/i18n'
 
 /**
  * The recovery link from Supabase carries the short-lived session in the URL
@@ -14,6 +15,7 @@ import { Input } from '@/components/ui/input'
  * the fragment from the address bar.
  */
 export default function ResetPasswordPage() {
+  const t = useT()
   const router = useRouter()
   const [tokens, setTokens] = useState<{ access: string; refresh: string } | null>(null)
   const [password, setPassword] = useState('')
@@ -38,15 +40,15 @@ export default function ResetPasswordPage() {
     e.preventDefault()
     setError('')
     if (!tokens) {
-      setError('ลิงก์ไม่ถูกต้องหรือหมดอายุแล้ว กรุณาขอลิงก์ใหม่')
+      setError(t('recovery.linkInvalid'))
       return
     }
     if (password.length < 6) {
-      setError('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร')
+      setError(t('auth.passwordTooShort'))
       return
     }
     if (password !== confirm) {
-      setError('รหัสผ่านทั้งสองช่องไม่ตรงกัน')
+      setError(t('auth.passwordMismatch'))
       return
     }
     setLoading(true)
@@ -62,12 +64,12 @@ export default function ResetPasswordPage() {
         }),
       })
       if (!res.ok) {
-        setError('ลิงก์ไม่ถูกต้องหรือหมดอายุแล้ว กรุณาขอลิงก์ใหม่')
+        setError(t('recovery.linkInvalid'))
         return
       }
       router.push('/login')
     } catch {
-      setError('เชื่อมต่อไม่ได้ กรุณาลองใหม่อีกครั้ง')
+      setError(t('recovery.network'))
     } finally {
       setLoading(false)
     }
@@ -77,15 +79,13 @@ export default function ResetPasswordPage() {
     <div className="mx-auto w-full max-w-md px-4 py-16">
       <div className="pa-sheet">
         <p className="pa-label">RAG-Diary</p>
-        <h1 className="mb-2 font-serif text-2xl font-semibold text-pa-ink">ตั้งรหัสผ่านใหม่</h1>
+        <h1 className="mb-2 font-serif text-2xl font-semibold text-pa-ink">{t('recovery.resetTitle')}</h1>
 
         {!tokens ? (
           <div className="space-y-4">
-            <p className="text-sm text-pa-clay">
-              ลิงก์นี้ไม่ถูกต้องหรือหมดอายุแล้ว กรุณาขอลิงก์ใหม่อีกครั้ง
-            </p>
+            <p className="text-sm text-pa-clay">{t('recovery.linkExpired')}</p>
             <Link href="/forgot-password" className="text-pa-inkblue underline">
-              ขอลิงก์ใหม่
+              {t('recovery.requestNew')}
             </Link>
           </div>
         ) : (
@@ -96,7 +96,7 @@ export default function ResetPasswordPage() {
               </p>
             )}
             <label className="pa-label" htmlFor="reset-password">
-              รหัสผ่านใหม่
+              {t('recovery.newPassword')}
             </label>
             <Input
               id="reset-password"
@@ -104,10 +104,10 @@ export default function ResetPasswordPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="อย่างน้อย 6 ตัวอักษร"
+              placeholder={t('auth.passwordPlaceholder')}
             />
             <label className="pa-label" htmlFor="reset-confirm">
-              ยืนยันรหัสผ่านใหม่
+              {t('recovery.confirmPassword')}
             </label>
             <Input
               id="reset-confirm"
@@ -117,7 +117,7 @@ export default function ResetPasswordPage() {
               onChange={(e) => setConfirm(e.target.value)}
             />
             <Button type="submit" disabled={loading} className="w-full">
-              {loading ? 'กำลังบันทึก…' : 'บันทึกรหัสผ่านใหม่'}
+              {loading ? t('recovery.saving') : t('recovery.savePassword')}
             </Button>
           </form>
         )}
