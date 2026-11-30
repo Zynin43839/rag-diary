@@ -40,6 +40,9 @@ const mali = Mali({
   variable: "--font-mali",
   subsets: ["thai", "latin"],
   weight: ["400", "600"],
+  // Used for one handwritten line; preloading it would block the two faces that carry
+  // every other word (Noto Sans Thai for the body, Taviraj for the headings).
+  preload: false,
 });
 
 export const metadata: Metadata = {

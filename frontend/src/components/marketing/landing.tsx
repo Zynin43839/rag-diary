@@ -78,14 +78,21 @@ export default function LandingPage() {
           <figure className="relative mx-auto w-full max-w-[560px]">
             <div className="absolute -top-3 left-1/2 h-7 w-32 -translate-x-1/2 -rotate-2 border border-pa-rule bg-pa-sticky/85" aria-hidden="true" />
             <div className="rotate-[-1.4deg] rounded-sm border border-pa-rule bg-pa-page p-3 shadow-pin">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/showcase/hero-art-a.jpg"
-                alt={t('landing.artAlt')}
-                width={960}
-                height={540}
-                className="w-full rounded-sm"
-              />
+              {/* The painting is the largest element above the fold and the LCP candidate,
+                  so it is a WebP first (29 KB instead of 116 KB), with the JPEG kept as a
+                  fallback, explicit dimensions to reserve the space, and high fetch
+                  priority instead of lazy loading. */}
+              <picture>
+                <source srcSet="/showcase/hero-art-a.webp" type="image/webp" />
+                <img
+                  src="/showcase/hero-art-a.jpg"
+                  alt={t('landing.artAlt')}
+                  width={960}
+                  height={540}
+                  fetchPriority="high"
+                  className="w-full rounded-sm"
+                />
+              </picture>
               <figcaption className="px-1 pb-1 pt-3 font-hand text-xl text-pa-margin">
                 {t('landing.artCaption')}
               </figcaption>
