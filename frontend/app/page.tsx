@@ -10,6 +10,14 @@ export const metadata: Metadata = {
   description:
     'ไดอารี่ที่ค้นด้วยความหมาย พูดคุยกับบันทึกของตัวเอง และวาดภาพจากอารมณ์ ตัวอย่างใช้งานได้ทันทีด้วยบัญชีเดโม',
   robots: { index: true, follow: true },
+  alternates: { canonical: 'https://rag-diary-app.vercel.app/' },
+  openGraph: {
+    title: 'RAG-Diary — ค้นความทรงจำด้วยความหมาย',
+    description: 'ไดอารี่ที่ค้นด้วยความหมาย สนทนากับบันทึกของตัวเอง และวาดภาพจากอารมณ์',
+    url: 'https://rag-diary-app.vercel.app/',
+    siteName: 'RAG-Diary',
+    type: 'website',
+  },
 }
 
 export default function Page() {
