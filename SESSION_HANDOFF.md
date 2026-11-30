@@ -35,8 +35,11 @@ and finally its own URL `/work/rag-diary` on 29 Nov. The lesson to keep: a proje
 real URL, not a fragment. A fragment changes whenever the page is rearranged, and every
 site that hard-codes it has to be edited again (that move touched three repositories).
 
-**Still open:** the privacy notice and the two recovery screens are still Thai-only, and the
-user guide's screenshots 02 and 03 were re-shot on 28 Nov (00, 04-11 are current).
+**Still open:** nothing technical that an agent can close. What remains needs people or
+hardware: **UAT with three real testers** (`docs/05-quality/UAT.md` has the seven scenarios,
+no one has run them), **a physical phone and a screen-reader session**, and the paid options
+(Speed Insights, a device farm). The privacy notice and the two recovery screens became
+bilingual on 30 Nov, so they are no longer on this list.
 
 ### Deploys: automatic again, with two exceptions (29-30 Nov 2026)
 
