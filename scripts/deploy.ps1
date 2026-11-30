@@ -25,8 +25,11 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $projects = @{
-    app       = @{ Path = 'C:\Users\TEEREDCOM\Desktop\Learning\Code-along\RAG-Diary\frontend'; Name = 'rag-diary-app' }
-    api       = @{ Path = 'C:\Users\TEEREDCOM\Desktop\Learning\Code-along\RAG-Diary\server';   Name = 'rag-diary-api' }
+    # app and api are deployed from the REPOSITORY ROOT: their Vercel projects set a
+    # Root Directory (frontend/ and server/), so uploading from the subfolder makes
+    # Vercel look for frontend/frontend and fail with "Root Directory does not exist".
+    app       = @{ Path = 'C:\Users\TEEREDCOM\Desktop\Learning\Code-along\RAG-Diary'; Name = 'rag-diary-app' }
+    api       = @{ Path = 'C:\Users\TEEREDCOM\Desktop\Learning\Code-along\RAG-Diary'; Name = 'rag-diary-api' }
     blueprint = @{ Path = 'C:\Users\TEEREDCOM\Desktop\Learning\Code-along\oranut-blueprint';  Name = 'oranut-blueprint' }
     space     = @{ Path = 'C:\Users\TEEREDCOM\Desktop\Learning\Boostcamp\dao-space';          Name = 'dao-space' }
     signal    = @{ Path = 'C:\Users\TEEREDCOM\Desktop\Learning\Code-along\oranut-signal';      Name = 'oranut-signal' }
