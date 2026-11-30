@@ -88,8 +88,9 @@ Engine emulation is not a device. The gaps, stated so no claim outruns them:
 Three checks that emulation normally misses, on both phone projects:
 
 1. **Slow 4G** — CDP throttling at 400 kbps / 400 ms, with a 15 s budget on `load`.
-   Measured on production: wall 12.4 s, DCL 5.3 s (Pixel 7 profile). That number is the
-   honest cost of the landing on a slow mobile network and is the new baseline.
+   Measured on production after the 30 Nov image work: **wall 10.0-10.4 s, DCL 4.8-5.2 s**
+   (Pixel 7 profile), from 12.4 s before. The remaining weight is fonts (209 KB) and JS
+   (181 KB); the painting went from 117 KB to 29 KB.
 2. **iOS text zoom** — every visible field on the auth screens must compute to at least
    16 px, below which Safari zooms the page on focus. All pass at 17 px; the reset screen
    renders no form without a token and reports itself skipped rather than passing.
