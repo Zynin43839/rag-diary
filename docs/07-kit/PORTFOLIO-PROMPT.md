@@ -81,6 +81,10 @@ within a month. Everything else links.
 
 1. **One URL per story.** Two pages that tell the same story drift apart, even on the same
    site. If a page is retired, add a permanent redirect to the surviving anchor.
+2. **Give every project a real URL** (`/work/<slug>`), never a bare fragment as its public
+   address. A fragment changes whenever the page is rearranged, and every site that
+   hard-codes it must be edited again; a file name stays put while its sections move.
+   Fragments are for links inside the page, not for links between sites.
 2. **No invented numbers.** Every figure traces to a test run, a document or a commit. If a
    number cannot be sourced, write the limit instead.
 3. **State the limits.** A page with no limitations reads as marketing and gets discounted.

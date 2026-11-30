@@ -19,20 +19,21 @@ portfolio; the app's `/` is a door.
 
 | What changed | Where | Verified how |
 | --- | --- | --- |
-| **One page for the project, at the site's own address.** Origin, four-step walkthrough with real screenshots, the film, the measured security table, the layer table, five limits and the repository link all sit in `#rag-diary` | `oranut-blueprint/index.html` + `en/index.html` | Live: `oranut-blueprint.vercel.app/#rag-diary` has the video (2:50), 5 screenshots, 2 tables, the demo box and 4 steps; `/project/rag-diary` answers 308 to `/` |
+| **One page for the project, at its own URL.** Origin, four-step walkthrough with real screenshots, the film, the measured security table, the layer table, five limits and the repository link all sit on `/work/rag-diary` | `oranut-blueprint/work/rag-diary.html` + `en/work/rag-diary.html`; the home page keeps one card per project in `#projects` | Live: `/work/rag-diary` and `/en/work/rag-diary` answer 200 with the video (2:50), 5 screenshots, 2 tables, the demo box and 4 steps; `/project/rag-diary` answers 308 there; `/#rag-diary` redirects in the browser |
 | A three-minute film, 2:50, 1080p, no narration, Thai on screen with an English caption track and a music bed | HyperFrames project at `Code-along/rag-diary-video`, rendered to `assets/media/rag-diary-demo.mp4` | `hyperframes check` on 0.9.104: 0 errors, 0 warnings; rendered 22.4 MB; audio at -22 dB mean |
 | `/` is the product's landing page: a painted illustration the app rendered itself, the eight mood colours, three one-line capabilities, and two actions (log in, create an account) | `frontend/src/components/marketing/landing.tsx`, `frontend/public/showcase/hero-art-a.jpg` | Live: no demo box and no link back to the project, 0 console errors, stacked correctly at 390 px |
-| The portfolio stopped repeating the story | `dao-space` (case study route deleted), `oranut-signal/index.html` + `en/` | dao-space keeps one card that links to `#rag-diary`, and `/case-study/rag-diary` answers 308 there; signal keeps the AI angle and adds one link block |
+| The portfolio stopped repeating the story | `dao-space` (case study route deleted), `oranut-signal/index.html` + `en/` | dao-space keeps one card whose dialog opens `/work/rag-diary` first, and `/case-study/rag-diary` answers 308 there; signal keeps the AI angle and links to the same URL |
 
 **Why the links changed direction:** the same story existed in four places and had already
 drifted (dao-space still said "Elysia (Bun)" and "22 automated tests"; the project has 250
 checks on the Node runtime). The rule now is one page owns the facts, everything else
 links. Repository links live on that page only, which is why the app's door has none.
 
-**Two reversals in one week, both from the owner:** B1 (app owns the one page) on 27 Nov,
-then B2 (portfolio owns it) on 28 Nov, then the separate `/project/rag-diary` page was
-folded back into `/#rag-diary` the same day. The lesson to keep: a "one page" must be one URL
-on one site, or the duplication comes back as soon as a second page is added.
+**Three moves in four days, all from the owner:** B1 (the app owns the one page) on 27 Nov,
+then B2 (the portfolio owns it) on 28 Nov, then a single long page with the project inline,
+and finally its own URL `/work/rag-diary` on 29 Nov. The lesson to keep: a project needs a
+real URL, not a fragment. A fragment changes whenever the page is rearranged, and every
+site that hard-codes it has to be edited again (that move touched three repositories).
 
 **Still open:** the privacy notice and the two recovery screens are still Thai-only, and the
 user guide's screenshots 02 and 03 were re-shot on 28 Nov (00, 04-11 are current).
