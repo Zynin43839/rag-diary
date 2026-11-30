@@ -19,10 +19,10 @@ portfolio; the app's `/` is a door.
 
 | What changed | Where | Verified how |
 | --- | --- | --- |
-| **One page, one scroll.** Origin, the film, the four-step walkthrough, five screenshots, the security table, five limits, the design diagrams, the layer table and all 25 documents sit on the single page at `/`, with `/en/` mirroring it | `oranut-blueprint/index.html` + `en/index.html` (the old `work/rag-diary.html` files are deleted) | Live: `/work/rag-diary` answers 308 to `/#rag-diary` and the section lands 88 px below the header; `/rag-diary`, `/RAG-diary`, `/RAG-Diary`, `/work/RAG-diary` and `/project/rag-diary` all 308 to the same section; every one of the 25 PDFs (TH + EN, 50 files) answers 200; an unknown path answers the branded 404 with three ways back; 0 console errors |
+| **One page, one scroll.** Origin, the film, the four-step walkthrough, five screenshots, the security table, five limits, the design diagrams, the layer table and all 25 documents sit on the single page at `/`, with `/en/` mirroring it | `oranut-blueprint/index.html` + `en/index.html` (the old `work/rag-diary.html` files are deleted) | Live: `/work/rag-diary` answers 308 to `/`, and `/rag-diary`, `/RAG-diary`, `/RAG-Diary`, `/work/RAG-diary` and `/project/rag-diary` all do the same; the menu scrolls to each section without writing `#section` into the address bar; every one of the 25 PDFs (TH + EN, 50 files) answers 200; an unknown path answers the branded 404 with two ways back; 0 console errors |
 | A three-minute film, 2:50, 1080p, no narration, Thai on screen with an English caption track and a music bed | HyperFrames project at `Code-along/rag-diary-video`, rendered to `assets/media/rag-diary-demo.mp4` | `hyperframes check` on 0.9.104: 0 errors, 0 warnings; rendered 22.4 MB; audio at -22 dB mean |
 | `/` is the product's landing page: a painted illustration the app rendered itself, the eight mood colours, three one-line capabilities, and two actions (log in, create an account) | `frontend/src/components/marketing/landing.tsx`, `frontend/public/showcase/hero-art-a.jpg` | Live: no demo box and no link back to the project, 0 console errors, stacked correctly at 390 px |
-| The portfolio stopped repeating the story | `dao-space` (case study route deleted), `oranut-signal/index.html` + `en/` | dao-space keeps one card whose dialog opens `/#rag-diary` first, and `/case-study/rag-diary` answers 308 there; signal keeps the AI angle and links to the same section |
+| The portfolio stopped repeating the story | `dao-space` (case study route deleted), `oranut-signal/index.html` + `en/` | dao-space keeps one card whose dialog opens the portfolio first, and `/case-study/rag-diary` answers 308 there; signal keeps the AI angle and links to the same page |
 
 **Why the links changed direction:** the same story existed in four places and had already
 drifted (dao-space still said "Elysia (Bun)" and "22 automated tests"; the project has 250
@@ -32,8 +32,10 @@ links. Repository links live on that page only, which is why the app's door has 
 **Three moves in four days, all from the owner:** B1 (the app owns the one page) on 27 Nov,
 then B2 (the portfolio owns it) on 28 Nov, then a single long page with the project inline,
 and finally its own URL `/work/rag-diary` on 29 Nov. **On 30 Nov it went back to one page**
-(`/` with `#rag-diary`, `#design`, `#docs`), because two links meant the same three numbers
-and the same "25 documents" claim appeared twice, and the 25 PDFs already carry the depth.
+(`/`, with the project, the design half and the document library in one scroll, and the menu
+scrolling without writing a `#section` into the address bar), because two links meant the same
+three numbers and the same "25 documents" claim appeared twice, and the 25 PDFs already carry
+the depth.
 
 The lesson to keep: a fragment is fine when the page *is* the whole site, and it stops being
 fine the moment the story moves to another file — then it needs a real URL. Whichever way it
