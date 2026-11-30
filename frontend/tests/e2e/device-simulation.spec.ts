@@ -113,14 +113,13 @@ test.describe('the usable viewport', () => {
     await page.waitForTimeout(600)
 
     const bar = page.locator('nav').last()
-    const box = await bar.boundingBox()
-    const viewport = page.viewportSize()
+    await expect(bar).toBeVisible()
 
-    expect(box, 'the bar should be on screen').not.toBeNull()
-    expect(viewport).not.toBeNull()
-    // With the 34 px inset, the bar's content has to sit above it.
-    const gap = (viewport!.height ?? 0) - (box!.y + box!.height)
-    expect(gap).toBeGreaterThanOrEqual(30)
+    // The bar is pinned to the bottom, so its own box always ends at the viewport edge;
+    // what the inset changes is the space *inside* it, which is what has to grow.
+    const padding = await bar.evaluate((element) => Number.parseFloat(getComputedStyle(element).paddingBottom))
+
+    expect(padding, 'env(safe-area-inset-bottom) did not reach the bar').toBeGreaterThanOrEqual(30)
   })
 
   test('a keyboard-sized viewport keeps the form usable', async ({ page }) => {

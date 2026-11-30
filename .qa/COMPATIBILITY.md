@@ -71,6 +71,39 @@ stub credentials for exactly this reason.
 
 ## 4. What this does NOT prove
 
+Engine emulation is not a device. The gaps, stated so no claim outruns them:
+
+| Gap | Why emulation cannot close it | Cheapest honest fix |
+| --- | --- | --- |
+| Real CPU/GPU speed | Emulation runs on the laptop's processor; an image that paints in 5.5 s here can take 15-20 s on a mid-range Android | One physical Android, or a cloud run (BrowserStack/LambdaTest, per minute) |
+| Soft keyboard behaviour | The real keyboard resizes the viewport and can scroll the page under the caret | Covered as far as possible on 30 Nov: the login form is checked in a 390×420 viewport |
+| iOS Safari quirks (`dvh`, backdrop-filter) | Desktop WebKit does not simulate the collapsing address bar | One iPhone, ten minutes |
+| VoiceOver / TalkBack | axe reads the accessibility tree; it cannot hear what a screen reader says | One screen-reader session |
+| Network conditions | Every other test runs on a fast local connection | Covered since 30 Nov: a Slow 4G run (400 kbps, 400 ms) with a 15 s budget |
+| Touch gestures (pinch, long-press, momentum) | Emulated touch is coarse | Physical device |
+| Device-specific keys (Android back, PWA install, notches) | Not exposed to the emulator | Physical device |
+
+### Added 30 November 2026: `device-simulation.spec.ts`
+
+Three checks that emulation normally misses, on both phone projects:
+
+1. **Slow 4G** — CDP throttling at 400 kbps / 400 ms, with a 15 s budget on `load`.
+   Measured on production: wall 12.4 s, DCL 5.3 s (Pixel 7 profile). That number is the
+   honest cost of the landing on a slow mobile network and is the new baseline.
+2. **iOS text zoom** — every visible field on the auth screens must compute to at least
+   16 px, below which Safari zooms the page on focus. All pass at 17 px; the reset screen
+   renders no form without a token and reports itself skipped rather than passing.
+3. **The usable viewport** — `viewport-fit=cover` must be declared, the bottom bar's
+   padding must grow with a 34 px home-indicator inset (applied through
+   `Emulation.setSafeAreaInsetsOverride`), and the login form must stay usable at
+   390×420, the height an iPhone keeps with the keyboard open.
+
+The safe-area check **found a real bug**: `viewport-fit=cover` was never declared, so
+`env(safe-area-inset-bottom)` resolved to 0 and the mobile bar sat under the home indicator.
+Fixed in `app/layout.tsx` on 30 Nov.
+
+
+
 | Not covered | Why, and what would close it |
 |---|---|
 | A physical handset | Needs hardware or a device farm (BrowserStack / Sauce Labs / LambdaTest), all paid |
