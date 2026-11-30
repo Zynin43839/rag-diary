@@ -38,6 +38,13 @@ change.
 P1 also reduces exposure: fewer refetches means fewer requests carrying diary
 text.
 
+**Font weight, reviewed and declined (30 Nov 2026).** After the two cuts, the build carries
+five families: Nunito 134 KB, Fraunces 80 KB, Taviraj 75 KB, Noto Sans Thai 72 KB, Mali
+52 KB. Nunito is the largest and could be dropped by letting Noto Sans Thai render Latin
+too, which would save roughly 2-3 s on a 400 kbps profile. The owner chose to keep it: the
+rounded Latin face is part of the product's look, and a portfolio is mostly read on a normal
+connection. Recorded so the option is not re-proposed as a discovery.
+
 ---
 
 ## 3. Not measured (and why)
