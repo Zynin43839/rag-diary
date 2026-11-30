@@ -140,7 +140,7 @@ The demo reset is off unless all three of `DEMO_EMAIL`, `DEMO_PASSWORD` and
 
 | Command | What it proves |
 |---|---|
-| `python ~/.config/opencode/skills/qa-checklist/scripts/checklist.py --config .qa/checklist.json` | 250 checks: types, lint, audits, unit tests, document content, palette parity, renderer parity |
+| `python ~/.config/opencode/skills/qa-checklist/scripts/checklist.py --config .qa/checklist.json` | 253 checks: types, lint, audits, unit tests, document content, palette parity, renderer parity |
 | `cd frontend && npx playwright test` | 108 browser checks against production across 7 engines |
 | `cd server && bun run check:rls` | 13 RLS checks with two accounts, including search and rate limits |
 | `cd server && bun run load-concurrency` | p95 for painting an entry at concurrency 5 (5.5 s) |
