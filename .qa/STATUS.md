@@ -80,7 +80,31 @@ that owns the detail and the evidence.
 | `.qa/VERCEL-CHECKLIST.md` | V/S rows: platform limits and structure, each with a source |
 | `.qa/PEER_REVIEW.md` | what a reviewer would challenge, numbered |
 
-## 5. Re-check in one minute
+## 5. Portfolio readiness audit (30 November 2026)
+
+Run before the sites are used as the portfolio. Method: every public page loaded in a
+browser at 390 px, every link on those pages resolved the way a browser resolves it and
+requested, and the film played.
+
+| Check | Result |
+| --- | --- |
+| Pages reachable | 10/10 (blueprint TH/EN + work page TH/EN, signal TH/EN, app landing/privacy/login/register) |
+| One `h1`, title and description per page | yes on all |
+| Canonical URL | **added** to four home pages and the app landing; the work pages already had it |
+| `hreflang` pairs | **added**; the English pages first named themselves as the Thai alternate, corrected |
+| Broken images | 1 per home page, from a lightbox `<img>` with no `src`; **fixed** |
+| Horizontal overflow at 390 px | 0 |
+| Console errors | 0 |
+| Links | 89 URLs; only LinkedIn's `999` bot block is non-200 |
+| Film | `readyState 4`, 170 s, poster and caption track present |
+| Stale facts | signal still said "22 automated tests"; **fixed** to 250 checks / 108 browser tests |
+| Deployment | automatic deploys are broken; `scripts/deploy.ps1` used instead (see `SESSION_HANDOFF.md`) |
+
+Known gaps for a portfolio visitor: the privacy notice and the two recovery screens are
+Thai-only, and `dao-space` has an unmerged branch (`feat/demo-link`) that production does
+not include.
+
+## 6. Re-check in one minute
 
 ```
 bun test                          # server, 59 tests
