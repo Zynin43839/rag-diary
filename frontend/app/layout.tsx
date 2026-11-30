@@ -39,7 +39,8 @@ const notoThai = Noto_Sans_Thai({
 const mali = Mali({
   variable: "--font-mali",
   subsets: ["thai", "latin"],
-  weight: ["400", "600"],
+  // One weight: every handwritten accent is regular. The 600 file was 40 KB nothing used.
+  weight: ["400"],
   // Used for one handwritten line; preloading it would block the two faces that carry
   // every other word (Noto Sans Thai for the body, Taviraj for the headings).
   preload: false,
