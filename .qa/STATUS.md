@@ -21,12 +21,12 @@ that owns the detail and the evidence.
 
 | # | ID | Severity | Problem | How to fix it | Effort |
 | --- | --- | --- | --- | --- | --- |
-| 1 | **P5** (fonts) | Minor | Seven families total 816 KB. All seven are referenced by CSS, so none can be dropped without changing the look. Three decorative faces are no longer preloaded | Decide: keep as is, or retire one family (Caveat appears in short accents only). Measure with Vercel Speed Insights once it is enabled | decision |
+| 1 | **P5** (fonts) | **Closed 30 Nov** | Seven families totalled 816 KB. Two were removable without changing the design: Caveat was Latin-only handwriting while Mali already carries Latin, and Roboto Mono served two short strings that the system monospace stack renders identically | Measured on the production build: 37 woff2 files (816 KB) → 27 (466 KB), a 43% cut | done |
 | 2 | **CWV** | Minor | Core Web Vitals are unmeasured. `vercel project speed-insights` refuses to enable without an interactive paid-tier upgrade | Enable Speed Insights in the dashboard (paid tier), then read LCP/INP/CLS for `/` and `/diary` | user action |
 | 3 | **Real devices** | Minor | All browser work is engine emulation; no physical iPhone or Android, no VoiceOver/TalkBack | A device farm (BrowserStack, Sauce Labs) or two phones | paid |
 | 4 | **APM** | Minor | No latency or error-rate dashboard beyond Vercel's logs and Web Analytics | Vercel Observability, or point `ERROR_WEBHOOK_URL` at a vendor | ~1 h |
 | 5 | **S6** (security) | Minor | Stored embeddings can be partially inverted | Accepted: vectors are never returned and exist only for consenting entries. Record as a product decision | — |
-| 6 | **CSP** | Major | The Content-Security-Policy is Report-Only. An enforcing nonce policy was implemented and measured: 3 violations and no hydration, because Next stamps a nonce only on dynamic pages | Choose: make the app dynamic (landing loses static caching), or enforce on dynamic routes only. Recorded in `.qa/SECURITY.md` §7 | decision |
+| 6 | **CSP** | Major | The Content-Security-Policy is Report-Only. An enforcing nonce policy was implemented and measured: 3 violations and no hydration, because Next stamps a nonce only on dynamic pages | **Decided 30 Nov: keep Report-Only** — the owner chose the static first paint over an enforced policy here. Recorded in `.qa/SECURITY.md` §7; revisit only if the landing becomes dynamic for another reason | decided |
 | 7 | **Thai-only pages** | Minor | The privacy notice and the two recovery screens are Thai-only while the rest of the app switches language | Move their copy into `privacy.*` / `auth.*` keys and read them with `useT()` | ~1.5 h |
 
 ## 3. Closed this week (so nobody re-opens them)

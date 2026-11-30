@@ -209,6 +209,11 @@ language toggle dead** (no hydration). Two ways forward, both a decision:
 Until one is chosen, `.qa/DEPLOYMENT.md` and this file both say Report-Only, and the
 policy still reports violations to the console for collection.
 
+**Decision (owner, 30 November 2026): keep Report-Only.** The alternative measured here
+costs the prerendered pages, and the owner chose the fast, static first paint over an
+enforced policy on this product. Recorded as a decision, not as an oversight; revisit only
+if the landing becomes dynamic for another reason.
+
 ## 8. The demo account (27 November 2026)
 
 A portfolio visitor should be able to open a populated diary without signing up. That
