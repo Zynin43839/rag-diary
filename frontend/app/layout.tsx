@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Mali, Noto_Sans_Thai, Nunito, Taviraj } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
@@ -47,6 +47,17 @@ export const metadata: Metadata = {
   description: "ไดอารี่ส่วนตัวที่ค้นหาและสนทนากับความทรงจำได้ด้วย AI",
   // Private by default: nothing here should appear in a search engine.
   robots: { index: false, follow: false, nocache: true },
+};
+
+/**
+ * `viewport-fit=cover` is what makes `env(safe-area-inset-*)` non-zero on iOS. Without it
+ * the mobile nav's `pb-[env(safe-area-inset-bottom)]` resolves to 0 and the bar sits under
+ * the home indicator (found on 30 Nov 2026 while adding the device-simulation tests).
+ */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

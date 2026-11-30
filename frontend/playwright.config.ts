@@ -69,12 +69,12 @@ export default defineConfig({
       name: 'phone-iphone',
       use: { ...devices['iPhone 13'] },
       timeout: 60_000,
-      testMatch: /(compat|mobile|a11y)\.spec\.ts/,
+      testMatch: /(compat|mobile|a11y|device-simulation)\.spec\.ts/,
     },
     {
       name: 'phone-android',
       use: { ...devices['Pixel 7'], channel: CHANNEL },
-      testMatch: /(compat|mobile|a11y)\.spec\.ts/,
+      testMatch: /(compat|mobile|a11y|device-simulation)\.spec\.ts/,
     },
   ],
 })
