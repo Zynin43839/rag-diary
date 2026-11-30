@@ -7,7 +7,7 @@ you picked, and later answers questions using only your own writing. Every claim
 measured against the deployed system, not written in advance.
 
 - **Live app (gateway + diary):** https://rag-diary-app.vercel.app
-- **Project page (origin, walkthrough, film, numbers, limits):** https://oranut-blueprint.vercel.app/work/rag-diary
+- **Portfolio (the whole story on one page: film, numbers, limits, all 25 documents):** https://oranut-blueprint.vercel.app/#rag-diary
 - **Demo account (sample data):** `demo@rag-diary.app` / `StarSpace-demo-2026`
   The account holds six synthetic entries and nothing else. It is public on purpose, every
   visitor sees the same text, and `POST /demo/reset` puts it back.

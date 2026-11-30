@@ -19,10 +19,10 @@ portfolio; the app's `/` is a door.
 
 | What changed | Where | Verified how |
 | --- | --- | --- |
-| **One page for the project, at its own URL.** Origin, four-step walkthrough with real screenshots, the film, the measured security table, the layer table, five limits and the repository link all sit on `/work/rag-diary` | `oranut-blueprint/work/rag-diary.html` + `en/work/rag-diary.html`; the home page keeps one card per project in `#projects` | Live: `/work/rag-diary` and `/en/work/rag-diary` answer 200 with the video (2:50), 5 screenshots, 2 tables, the demo box and 4 steps; `/project/rag-diary` answers 308 there; `/#rag-diary` redirects in the browser |
+| **One page, one scroll.** Origin, the film, the four-step walkthrough, five screenshots, the security table, five limits, the design diagrams, the layer table and all 25 documents sit on the single page at `/`, with `/en/` mirroring it | `oranut-blueprint/index.html` + `en/index.html` (the old `work/rag-diary.html` files are deleted) | Live: `/work/rag-diary` answers 308 to `/#rag-diary` and the section lands 88 px below the header; `/rag-diary`, `/RAG-diary`, `/RAG-Diary`, `/work/RAG-diary` and `/project/rag-diary` all 308 to the same section; every one of the 25 PDFs (TH + EN, 50 files) answers 200; an unknown path answers the branded 404 with three ways back; 0 console errors |
 | A three-minute film, 2:50, 1080p, no narration, Thai on screen with an English caption track and a music bed | HyperFrames project at `Code-along/rag-diary-video`, rendered to `assets/media/rag-diary-demo.mp4` | `hyperframes check` on 0.9.104: 0 errors, 0 warnings; rendered 22.4 MB; audio at -22 dB mean |
 | `/` is the product's landing page: a painted illustration the app rendered itself, the eight mood colours, three one-line capabilities, and two actions (log in, create an account) | `frontend/src/components/marketing/landing.tsx`, `frontend/public/showcase/hero-art-a.jpg` | Live: no demo box and no link back to the project, 0 console errors, stacked correctly at 390 px |
-| The portfolio stopped repeating the story | `dao-space` (case study route deleted), `oranut-signal/index.html` + `en/` | dao-space keeps one card whose dialog opens `/work/rag-diary` first, and `/case-study/rag-diary` answers 308 there; signal keeps the AI angle and links to the same URL |
+| The portfolio stopped repeating the story | `dao-space` (case study route deleted), `oranut-signal/index.html` + `en/` | dao-space keeps one card whose dialog opens `/#rag-diary` first, and `/case-study/rag-diary` answers 308 there; signal keeps the AI angle and links to the same section |
 
 **Why the links changed direction:** the same story existed in four places and had already
 drifted (dao-space still said "Elysia (Bun)" and "22 automated tests"; the project has 250
@@ -31,9 +31,16 @@ links. Repository links live on that page only, which is why the app's door has 
 
 **Three moves in four days, all from the owner:** B1 (the app owns the one page) on 27 Nov,
 then B2 (the portfolio owns it) on 28 Nov, then a single long page with the project inline,
-and finally its own URL `/work/rag-diary` on 29 Nov. The lesson to keep: a project needs a
-real URL, not a fragment. A fragment changes whenever the page is rearranged, and every
-site that hard-codes it has to be edited again (that move touched three repositories).
+and finally its own URL `/work/rag-diary` on 29 Nov. **On 30 Nov it went back to one page**
+(`/` with `#rag-diary`, `#design`, `#docs`), because two links meant the same three numbers
+and the same "25 documents" claim appeared twice, and the 25 PDFs already carry the depth.
+
+The lesson to keep: a fragment is fine when the page *is* the whole site, and it stops being
+fine the moment the story moves to another file — then it needs a real URL. Whichever way it
+goes, the old URL must answer 308 forever, because other repositories and the share history
+point at it. Count what actually repeats before splitting or merging: on this site only three
+numbers and one claim were duplicated, and the split cost a dead nav anchor, a paragraph that
+promised a document list that had moved away, and two different ADR counts inside one file.
 
 **Still open:** nothing technical that an agent can close. What remains needs people or
 hardware: **UAT with three real testers** (`docs/05-quality/UAT.md` has the seven scenarios,
