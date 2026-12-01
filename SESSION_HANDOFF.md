@@ -1,6 +1,6 @@
 # Session Handoff
 
-Last updated: 27 November 2026
+Last updated: 1 December 2026
 
 This file is the continuity record for the RAG-Diary project. It states what is
 verified, what is still open, and which actions need a human because an agent
@@ -9,6 +9,29 @@ cannot perform them.
 **Start with `.qa/STATUS.md`.** It is one page: every open problem with its fix, what
 was closed this week, and where each register lives. The sections below are the
 detailed history behind it.
+
+---
+
+## 0.3 Session 1 December 2026 - the portfolio became the portfolio, the project page stopped being one
+
+**Decision (owner):** dao-space is the main portfolio and carries the bio and the CV.
+The blueprint page keeps only the project. The owner also asked for one address with no
+fragment, for the writing to stop sounding machine made, and for the agent to collect a
+complete brief before starting any task.
+
+| What changed | Where | Verified how |
+| --- | --- | --- |
+| **dao-space is repositioned to business analyst / system analyst** (title, meta, hero kicker, hero paragraph, About, Skills order, three project cards, experience wording, contact) | `dao-space/src/data.js`, `src/pages/Home.jsx`, `index.html` | Deployed bundle read back: "Business Analyst / System Analyst" x1, "Elysia (Bun)" x0, "ShardCn" x0, "Generations Bootcamp" x0, stray U+0E3A x0 |
+| **The site is usable on a phone.** The header hid all six links below 1024 px with no replacement, and the desktop bar overflowed by 78 px at 768 | `src/components/Header.jsx` (menu button and panel), breakpoint md to lg | 390 / 768 / 1024 / 1440: no horizontal overflow at any width; the menu opens with eight links below 1024 and the bar appears at 1024 |
+| **One spacing rhythm**: 22.5 px on phones and 27 px from md up, matching the card padding; sections 54 / 63 px per side | `src/components/Section.jsx`, `src/index.css` | Measured on production: card gap 23/27, card padding 23/27, section gap 108/126, page 10,630 px on a phone |
+| **Every visible line rewritten through the humanizer**: 24 em and en dashes removed, paired-dash lists, the "rather than ... merely" contrast and the closing slogan replaced; the terminal prompt read `Oranut_s Portfolio` and now reads `Oranut's Portfolio` | `src/data.js`, `src/pages/Terminal.jsx`, `src/components/ProjectChooser.jsx`, `src/pages/Home.jsx`, `index.html` | Deployed bundle: em dash 0, en dash 0, and 0 hits for a 29-phrase list of AI tells on `/` and `/terminal` |
+| **The blueprint page lost its bio and its timeline**; menu 6 to 4, breadcrumb back to dao-space, title is the project's | `oranut-blueprint/index.html` + `en/index.html` | 390 and 1440: no overflow, every anchor lands 88 px below the sticky header, the mobile menu opens with four links, no broken images, 253 / 108 / 13-13 once each |
+| **Two global rules added** to `~/.config/opencode/AGENTS.md`: a six-point brief checklist inside "Clarify Before Acting", and "Keep Small Work Small" (calibrate the instrument, meaning versus size, blast radius, no invented acceptance numbers) | global agent file, 776 lines | 6/6 points present, 0 dangling references, 0 encoding errors |
+
+**What this session cost, and why:** a job that needed about 45 minutes of engineering took
+many hours. The brief was never pinned, "one link" was read as one page instead of one
+address, and five tool artefacts were each mistaken for a real bug. Both rules above exist
+because of that, and the lesson is recorded in the global file rather than here.
 
 ---
 
