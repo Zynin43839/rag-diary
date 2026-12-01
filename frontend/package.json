@@ -47,6 +47,7 @@
     "@humanfs/node": "0.16.8",
     "baseline-browser-mapping": "2.11.39",
     "browserslist": "4.29.6",
+    "cross-spawn": "7.1.0",
     "flatted": "3.4.4",
     "source-map-js": "1.2.4"
   }
