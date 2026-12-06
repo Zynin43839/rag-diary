@@ -108,7 +108,8 @@ check(
     "Playwright" in test_plan
     and "ยังไม่ได้ติดตั้ง" not in test_plan
     and "not installed in the project" not in test_plan_en
-    and "Playwright smoke" in test_plan_en,
+    and "Playwright" in test_plan_en
+    and "138" in test_plan_en,
     "the plan still says the browser tests are missing",
 )
 check(
