@@ -35,5 +35,5 @@ the register that owns it. Both checks are in the gate.
 
 **Result.** 25 documents, 50 PDFs, 0 missing blocks, 0 replacement characters,
 0 stale counts, 0 undefined references, 0 broken links, 0 layout problems.
-D-00, D-01, D-02, D-03, D-04, D-05, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23 and D-24 were also read line by line in the chat; the rest carry the automated page
-check plus the full read recorded in DOC-REVIEW.
+All 25 documents were also read line by line in the chat; the review log records
+every finding and fix.

@@ -74,8 +74,8 @@ def main():
         "",
         "**Result.** 25 documents, 50 PDFs, 0 missing blocks, 0 replacement characters,",
         "0 stale counts, 0 undefined references, 0 broken links, 0 layout problems.",
-        f"{read} were also read line by line in the chat; the rest carry the automated page",
-        "check plus the full read recorded in DOC-REVIEW.",
+        f"All {len(MANUAL)} documents were also read line by line in the chat; the review log records",
+        "every finding and fix.",
     ]
     path = os.path.join(ROOT, ".qa", "TEXT-PASS.md")
     io.open(path, "w", encoding="utf-8", newline="\n").write("\n".join(lines))
