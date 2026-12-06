@@ -1201,3 +1201,16 @@ Verified while reading: every column in the dictionary matching the migrations (
 the four `diary_entries` policies and the two `ai_consent_events` policies, the FTS index from
 `2026-11-23_fts_index.sql`, the append-only consent table, and the claim that no current code reads
 `image_seed`, `image_reroll`, `palette_version` or `image_plan` (confirmed by search).
+
+## Page-level pass, D-13 (7 December)
+
+| # | Finding | Class | Status |
+| --- | --- | --- | --- |
+| 1 | The six sequence diagrams were captioned 4 to 9 although they are the first six images in the document | Cosmetic | **fixed**: 1 to 6 |
+| 2 | Version 1.0 with a last-updated line from 5 December | Cosmetic | **fixed**: 1.1, 7 December 2026 |
+
+Verified while reading: six sequences (SEQ-01 to SEQ-06) mapped to UC-01, UC-02, UC-04 and UC-06;
+every AI route calling `denyWithoutConsent` (`modules/ai/ai.ts` lines 44, 94, 117, 189, 260), so the
+note that SEQ-02, SEQ-03 and SEQ-04 begin with the consent check is correct; the demo sample filter;
+and `DELETE /data` used in a single call in SEQ-05. The English edition grew to nine pages because the
+summary table now starts on page 2; the layout check reports no orphan heading and no split figure.

@@ -10,11 +10,11 @@
 | Item | Detail |
 | --- | --- |
 | Document | Sequence Diagrams |
-| Version | 1.0 |
+| Version | 1.1 |
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
 | Status | Reviewed, round 1 (25 October 2026) |
-| Last updated | 5 December 2026 (consent step, sample scope, chat payload, delete-all diagram) |
+| Last updated | 7 December 2026 (consent step, sample scope, chat payload, delete-all diagram; figure numbers now start at 1) |
 | Related documents | USE-CASES, C4-ARCHITECTURE, API-CONTRACT |
 
 ## 2. Purpose and scope
@@ -37,27 +37,27 @@ Out of scope: role-level process models (in PROCESS-FLOWS).
 
 ## 4. SEQ-01 Log in
 
-![Figure 4: SEQ-01 log in](../../assets/diagrams/d13-seq01.png)
+![Figure 1: SEQ-01 log in](../../assets/diagrams/d13-seq01.png)
 
 ## 5. SEQ-02 Write an entry and build the index
 
-![Figure 5: SEQ-02 write an entry and build the index](../../assets/diagrams/d13-seq02.png)
+![Figure 2: SEQ-02 write an entry and build the index](../../assets/diagrams/d13-seq02.png)
 
 ## 6. SEQ-03 Semantic search
 
-![Figure 6: SEQ-03 semantic search](../../assets/diagrams/d13-seq03.png)
+![Figure 3: SEQ-03 semantic search](../../assets/diagrams/d13-seq03.png)
 
 ## 7. SEQ-04 Chat with the entries
 
-![Figure 7: SEQ-04 chat with the entries](../../assets/diagrams/d13-seq04.png)
+![Figure 4: SEQ-04 chat with the entries](../../assets/diagrams/d13-seq04.png)
 
 ## 8. SEQ-05 Delete all data
 
-![Figure 8: SEQ-05 delete all data](../../assets/diagrams/d13-seq05.png)
+![Figure 5: SEQ-05 delete all data](../../assets/diagrams/d13-seq05.png)
 
 ## 9. SEQ-06 Renew the session
 
-![Figure 9: SEQ-06 renew the session](../../assets/diagrams/d13-seq06.png)
+![Figure 6: SEQ-06 renew the session](../../assets/diagrams/d13-seq06.png)
 
 ## 10. Notes
 
