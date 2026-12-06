@@ -10,11 +10,11 @@
 | Item | Detail |
 | --- | --- |
 | Document | System Architecture (C4) |
-| Version | 1.0 |
+| Version | 1.1 |
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
 | Status | Reviewed, round 1 (25 October 2026) |
-| Last updated | 5 December 2026 (real runtime, consent/image/demo modules, full component list) |
+| Last updated | 7 December 2026 (real runtime, consent/image/demo modules, full component list; figure numbers start at 1 and the delete limits are listed) |
 | Related documents | DATA-MODEL, SEQUENCE-DIAGRAMS, ADR, NFR-SPEC |
 
 ## 2. Purpose and scope
@@ -38,7 +38,7 @@ Out of scope: the data model (in DATA-MODEL), detailed message sequence (in SEQU
 
 ## 4. Level 1: Context
 
-![Figure 4: C4 Level 1 – System Context](../../assets/diagrams/d11-c4-l1.png)
+![Figure 1: C4 Level 1 – System Context](../../assets/diagrams/d11-c4-l1.png)
 
 - Visitor: has no account yet, and can only register, log in and ask for a password-reset link.
 - Registered user: owns every entry the system manages.
@@ -47,7 +47,7 @@ Out of scope: the data model (in DATA-MODEL), detailed message sequence (in SEQU
 
 ## 5. Level 2: Container
 
-![Figure 5: C4 Level 2 – Container](../../assets/diagrams/d11-c4-l2.png)
+![Figure 2: C4 Level 2 – Container](../../assets/diagrams/d11-c4-l2.png)
 
 - Frontend: shows screens, manages the session and sends API requests.
 - API server: all business logic, split into auth, notes, ai, data, image, consent and demo modules.
@@ -59,11 +59,11 @@ Out of scope: the data model (in DATA-MODEL), detailed message sequence (in SEQU
 
 ## 6. Level 3: Component
 
-![Figure 6: C4 Level 3 – Component](../../assets/diagrams/d11-c4-l3.png)
+![Figure 3: C4 Level 3 – Component](../../assets/diagrams/d11-c4-l3.png)
 
 | Component | File | Responsibility | Related use cases |
 | --- | --- | --- | --- |
-| authRoutes | modules/user/auth.ts | Register, log in, log out, check the session | UC-01 |
+| authRoutes | modules/user/auth.ts | Register, log in, log out, recover the password and check the session | UC-01 |
 | noteRoutes | modules/notes/note.ts | Create, read, edit and delete entries | UC-02, UC-03 |
 | aiRoutes | modules/ai/ai.ts | Semantic search, chat, mood summary and image generation | UC-04, UC-05 |
 | rag.ts | modules/ai/rag.ts | Build embeddings from entry text | UC-02 |
@@ -88,7 +88,7 @@ Out of scope: the data model (in DATA-MODEL), detailed message sequence (in SEQU
 | Vector storage | pgvector with an HNSW index | Suitable for the v1.0 scale |
 | Data isolation | Enforced by RLS in the database | Always test isolation as its own case |
 | Token storage | httpOnly cookies behind a same-origin proxy (ADR-10) | JavaScript cannot read them; every request must go through the Next.js proxy |
-| Endpoint protection | Per-user rate limiting is active (search 60, chat 20, summarize 20, imagine 5, notes read/write 60, image 5, index 6, export 10 per minute) | Verified 12 Nov 2026: the 6th /ai/imagine request returned 429 with Retry-After 60 |
+| Endpoint protection | Per-user rate limiting is active (search 60, chat 20, summarize 20, imagine 5, notes read/write 60, notes delete 30, image 5, index 6, export 10, delete-all 5 per minute) | Verified 12 Nov 2026: the 6th /ai/imagine request returned 429 with Retry-After 60 |
 
 ## 8. References
 

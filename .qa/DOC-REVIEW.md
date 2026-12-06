@@ -1170,3 +1170,18 @@ Verified while reading: three processes (PF-01 to PF-03) mapped to UC-02, UC-04 
 line matching `GET /export` (JSON, client builds the file, `setting/page.tsx`); the delete-all line
 matching `DELETE /data` (one statement, `modules/data/data.ts`); and the consent note matching the
 server check before every outbound call.
+
+## Page-level pass, D-11 (7 December)
+
+| # | Finding | Class | Status |
+| --- | --- | --- | --- |
+| 1 | The three C4 figures were captioned 4, 5 and 6 although they are the first three images in the document | Cosmetic | **fixed**: 1, 2, 3 |
+| 2 | The component table described `authRoutes` as register, log in, log out and session check, leaving out password recovery, which FR-16 and `modules/user/auth.ts` both cover | Cosmetic | **fixed**: "กู้รหัสผ่าน" / "recover the password" added |
+| 3 | The rate-limit row listed eight limits and omitted `notes.delete` (30) and `data.delete` (5), which are both in the code | Cosmetic | **fixed**: both added |
+| 4 | The Thai table header said "การป้องกัน endpoint" | Cosmetic | **fixed**: "การป้องกันปลายทาง" |
+| 5 | Version 1.0 with a last-updated line from 5 December | Cosmetic | **fixed**: 1.1, 7 December 2026 |
+
+Verified while reading: the component list matching the module tree, `authGuard` accepting the
+httpOnly cookie with the Bearer fallback (`lib/auth.ts`), the demo reset requiring
+`DEMO_RESET_SECRET`, the mood painting using skia-canvas with no provider call, and every rate limit
+matching `enforceRateLimit` in `modules/`.
