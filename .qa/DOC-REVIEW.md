@@ -1158,3 +1158,15 @@ Verified while reading: 26 rows (18 FR and 8 NFR) with FR-17 excluded, every scr
 `frontend/app`, every API path matching a route (`GET /export` and `DELETE /data` in
 `modules/data/data.ts`, `GET/POST/DELETE /consent` in `modules/consent/consent.ts`,
 `POST /notes/:id/image` in `modules/image/image.ts`), and the 27 test-case codes matching TEST-PLAN.
+
+## Page-level pass, D-10 (7 December)
+
+| # | Finding | Class | Status |
+| --- | --- | --- | --- |
+| 1 | The three figures were captioned 4, 5 and 6 although they are the first three images in the document | Cosmetic | **fixed**: 1, 2, 3 in both languages |
+| 2 | Version 1.0 with a last-updated line from 5 December | Cosmetic | **fixed**: 1.1, 7 December 2026 |
+
+Verified while reading: three processes (PF-01 to PF-03) mapped to UC-02, UC-04 and UC-06; the export
+line matching `GET /export` (JSON, client builds the file, `setting/page.tsx`); the delete-all line
+matching `DELETE /data` (one statement, `modules/data/data.ts`); and the consent note matching the
+server check before every outbound call.

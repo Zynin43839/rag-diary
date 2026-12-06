@@ -10,11 +10,11 @@
 | Item | Detail |
 | --- | --- |
 | Document | Process Flows (Swimlane) |
-| Version | 1.0 |
+| Version | 1.1 |
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
 | Status | Reviewed, round 1 (25 October 2026) |
-| Last updated | 5 December 2026 (consent step, index rebuild, real export and delete paths) |
+| Last updated | 7 December 2026 (consent step, index rebuild, real export and delete paths; figure numbers now start at 1) |
 | Related documents | USE-CASES, AS-IS-TO-BE, SEQUENCE-DIAGRAMS |
 
 ## 2. Purpose and scope
@@ -34,7 +34,7 @@ Out of scope: the AS-IS story (in AS-IS-TO-BE) and object-level message sequence
 
 ## 4. PF-01 Write an entry and build the index
 
-![Figure 4: PF-01 write an entry and build the index (swimlane)](../../assets/diagrams/d10-pf01.png)
+![Figure 1: PF-01 write an entry and build the index (swimlane)](../../assets/diagrams/d10-pf01.png)
 
 Decision points and failure paths
 
@@ -46,7 +46,7 @@ Decision points and failure paths
 
 ## 5. PF-02 Search and ask questions
 
-![Figure 5: PF-02 search and ask questions (swimlane)](../../assets/diagrams/d10-pf02.png)
+![Figure 2: PF-02 search and ask questions (swimlane)](../../assets/diagrams/d10-pf02.png)
 
 Decision points and failure paths
 
@@ -57,7 +57,7 @@ Decision points and failure paths
 
 ## 6. PF-03 Manage data in settings
 
-![Figure 6: PF-03 manage data in settings (swimlane)](../../assets/diagrams/d10-pf03.png)
+![Figure 3: PF-03 manage data in settings (swimlane)](../../assets/diagrams/d10-pf03.png)
 
 Decision points and failure paths
 
