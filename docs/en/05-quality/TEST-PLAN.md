@@ -52,7 +52,7 @@ Manual testing: accessibility inspection, load testing and cross-browser testing
 
 ## 6. Test cases
 
-All cases start as Not started until they are actually run.
+The table uses three statuses: passed on smoke or load evidence (the path answered in a recorded run), partly (the named branch was seen, not all of them), and not started (no recorded run).
 
 | ID | Description | Verifies | Level | Type | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -84,7 +84,7 @@ All cases start as Not started until they are actually run.
 | TC-26 | Mood, intensity and blend through the whole cycle: create, read back, edit the mood without touching the text, clear it and keep the entry, and find the values in the export | FR-18, FR-13 | System | Automated | Not started |
 | TC-27 | The mood painting is drawn on the server with no outbound request, answers 400 without a mood or a blend, and 304 on a matching etag | FR-19 | System | Automated | Partly (200 image/jpeg) |
 
-First run (25 October 2026): parts of TC-01 and TC-02 passed (short password and malformed email were refused). Cases that need the database and the AI provider could not run because the Supabase project for the test environment was unavailable (the host name did not resolve), so their status stays Not started until the environment is restored.
+First run (25 October 2026): parts of TC-01 and TC-02 passed (short password and malformed email were refused). Cases that need the database and the AI provider could not run because the Supabase project for the test environment was unavailable (the host name did not resolve), so those cases kept their status until the environment was restored; later runs are recorded below.
 
 Latest production check (5 November 2026): API-level smoke tests passed for TC-01 to TC-04, TC-09, TC-13 and TC-14 (register, login, current user, create an entry, search, export and delete all). TC-15 and the remaining cases still need a formal run.
 
@@ -109,6 +109,8 @@ Production check after the schema deploy (6 December 2026): `GET /consent` answe
 Entry criteria: requirements are stable, the environment is ready, test data is ready, and the build passes type checking.
 
 Exit criteria: 100 percent of test cases run, a pass rate of at least 95 percent, every Must requirement passing, at least 80 percent of Should requirements passing, no open critical or high defects, and TC-16 to TC-27 all passing.
+
+As of 6 December 2026 the exit criteria are not met: 7 cases have passed on smoke or load evidence, 7 have partly passed and 13 have not started.
 
 ### 7.1 Latest performance measurement (5 November 2026)
 

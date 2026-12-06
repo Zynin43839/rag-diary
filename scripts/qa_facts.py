@@ -125,6 +125,28 @@ check(
     test_plan.count("consent_required") >= 1 and test_plan_en.count("consent_required") >= 1,
     "the 403 evidence is missing",
 )
+# The prose said every case was Not started while the table already carried passes.
+tp_rows = [line for line in test_plan.split("\n") if re.match(r"^\| TC-\d{2} \|", line)]
+
+
+def tp_status(row: str) -> str:
+    return [cell.strip() for cell in row.strip("|").split("|")][-1]
+
+
+tp_passed = sum(1 for row in tp_rows if tp_status(row).startswith("ผ่าน ("))
+tp_partly = sum(1 for row in tp_rows if tp_status(row).startswith("ผ่านบางส่วน"))
+tp_not_started = sum(1 for row in tp_rows if tp_status(row).startswith("ยังไม่เริ่ม"))
+check(
+    "the test plan's standing line matches its statuses",
+    len(tp_rows) == 27
+    and f"มี {tp_passed} กรณีผ่านจาก smoke หรือ load" in test_plan
+    and f"{tp_partly} กรณีผ่านบางส่วน" in test_plan
+    and f"{tp_not_started} กรณีที่ยังไม่เริ่ม" in test_plan
+    and f"{tp_passed} cases have passed" in test_plan_en
+    and f"{tp_partly} have partly passed" in test_plan_en
+    and f"{tp_not_started} have not started" in test_plan_en,
+    f"rows {len(tp_rows)}, passed {tp_passed}, partly {tp_partly}, not started {tp_not_started}",
+)
 
 api = read(DOCS, "04-design", "API-CONTRACT.md")
 endpoints = count_lines(api, r"^\|\s*\d+\s*\|\s*(?:GET|POST|PATCH|PUT|DELETE)\s*\|")
@@ -766,6 +788,21 @@ for label, path, needle in [
     ("D-02 EN", os.path.join(DOCS, "en", "01-discovery", "PRODUCT-BRIEF.md"), "Last updated"),
 ]:
     check(f"{label} has a last-updated row", needle in io.open(path, encoding="utf-8").read())
+
+# STATUS is the one-page snapshot a reader trusts first. Its test and table counts
+# went stale for weeks while every other gate stayed green.
+status_doc = io.open(os.path.join(ROOT, ".qa", "STATUS.md"), encoding="utf-8").read()
+status_row = next((line for line in status_doc.split("\n") if line.startswith("| Tests |")), "")
+check(
+    "STATUS states the derived test counts",
+    f"{server_tests} server" in status_row and f"{frontend_tests} frontend" in status_row,
+    status_row[:100],
+)
+check(
+    "STATUS does not describe the old database",
+    "8 tables" not in status_doc and "15 tables" in status_doc,
+    "the table count in STATUS is stale",
+)
 
 # ---------------------------------------------------------------- operations
 # The schema now moves by a script, not by memory. These checks keep the tool, its

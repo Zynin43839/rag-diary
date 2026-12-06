@@ -1,6 +1,6 @@
 # Status — one page for "what is wrong, what is done, what is next"
 
-Updated 27 November 2026. This file does not replace the registers; it answers the
+Updated 6 December 2026. This file does not replace the registers; it answers the
 question "where do we stand" without reading seven of them. Every row names the register
 that owns the detail and the evidence.
 
@@ -8,14 +8,14 @@ that owns the detail and the evidence.
 
 | Fact | Value |
 | --- | --- |
-| Production commit | `ec5d221` on both Vercel projects, deployed from `main` by push (the commit after it is documentation only) |
-| Database | Supabase `eu-central-1`, 8 tables, RLS with 4 `authenticated` policies, 1 HNSW index, both rate-limit functions live, palette v5 active |
-| Tests | 59 server, 19 frontend, 108 Playwright (7 engines), 250 QA checks |
-| Coverage | server **69.85% lines / 72.18% functions** (`bun test --coverage`) |
+| Production commit | `530dc12` on both Vercel projects, deployed from `main` by push; the commits after it are documentation only |
+| Database | Supabase `eu-central-1`, 15 tables, 11 RLS policies, 1 HNSW index, both rate-limit functions live, palette v5 active, 16 migrations recorded in `schema_migrations` |
+| Tests | 78 server, 19 frontend, 108 Playwright (7 engines), 257 QA checks, 128 document facts |
+| Coverage | server **69.85% lines / 72.18% functions** (`bun test --coverage`, measured 27 Nov) |
 | Measured p50 (from Bangkok) | `/health` 489 ms, `/health?deep=1` 396 ms (83 ms warm), authenticated `GET /notes` 420 ms |
 | Illustration under load | 25 requests, concurrency 5, all 200: **p50 3.2 s, p95 5.5 s, max 6.2 s** |
-| What works end to end | sign up, sign in, reset password, write, read, search, summarize, export, delete, two-feeling mood, illustration with reroll, keyboard-driven dialogs, rate limits, health, chat with an honest failure message |
-| What is still missing | Core Web Vitals (Speed Insights needs a paid tier enabled by hand), real devices, a vendor APM, and a decision on the 816 KB of fonts |
+| What works end to end | sign up, sign in, reset password, write, read, search, summarize, export, delete, two-feeling mood, illustration with reroll, keyboard-driven dialogs, rate limits, health, chat with an honest failure message, server-enforced AI consent (403 before, 201 on grant, withdraw), sample-only demo filtering |
+| What is still missing | UAT with three outside testers, Core Web Vitals (Speed Insights needs a paid tier enabled by hand), real devices, a vendor APM, and a decision on the 816 KB of fonts |
 
 ## 2. Open problems
 
