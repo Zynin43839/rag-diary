@@ -27,7 +27,7 @@ Out of scope: the detail of each quality requirement (in NFR-SPEC) and the actua
 
 Testing is risk-based, starting with what affects security, privacy and cost: per-user data isolation and authentication.
 
-Automated testing: unit and API contract tests use bun test. There are 97 tests today (78 server, 19 frontend), plus 108 browser tests across 7 device profiles. CI runs lint, audit, typecheck, unit tests, build and the Playwright smoke and axe checks on every push. The 257 quality checks must pass before a deploy, but they run locally only: the documents they inspect are gitignored and absent from a CI checkout.
+Automated testing: unit and API contract tests use bun test. There are 97 tests today (78 server, 19 frontend), plus 108 browser tests across 7 device profiles. CI runs lint, audit, typecheck, unit tests, build and the Playwright smoke and axe checks on every push. The 259 quality checks must pass before a deploy, but they run locally only: the documents they inspect are gitignored and absent from a CI checkout.
 
 Manual testing: accessibility inspection, load testing and cross-browser testing.
 
