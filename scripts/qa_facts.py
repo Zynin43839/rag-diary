@@ -108,7 +108,7 @@ check("endpoints = 22", endpoints == 22, str(endpoints))
 risk_doc = read(DOCS, "05-quality", "RISK-REGISTER.md")
 risk_register = risk_doc[risk_doc.index("## 4."): risk_doc.index("## 5.")]
 risks = count_lines(risk_register, r"^\| R-\d{2} \|")
-check("risks = 14", risks == 14, str(risks))
+check("risks = 15", risks == 15, str(risks))
 
 # The heat map is the page a reader scans first. A risk placed in the wrong cell
 # reads as a lower likelihood than the register states, and the two tables are
@@ -199,10 +199,10 @@ COPIES = [
         (os.path.join(BP, "en", "index.html"), "22 endpoints"),
     ]),
     ("risks", str(risks), [
-        (os.path.join(DOCS, "00-case-study", "CASE-STUDY.md"), "14 ความเสี่ยง"),
-        (os.path.join(DOCS, "en", "00-case-study", "CASE-STUDY.md"), "14 risks"),
-        (os.path.join(BP, "index.html"), "14 รายการ"),
-        (os.path.join(BP, "en", "index.html"), "14 risks"),
+        (os.path.join(DOCS, "00-case-study", "CASE-STUDY.md"), f"{risks} ความเสี่ยง"),
+        (os.path.join(DOCS, "en", "00-case-study", "CASE-STUDY.md"), f"{risks} risks"),
+        (os.path.join(BP, "index.html"), f"{risks} รายการ"),
+        (os.path.join(BP, "en", "index.html"), f"{risks} risks"),
     ]),
     ("wireframes", str(screens), [
         (os.path.join(DOCS, "00-case-study", "CASE-STUDY.md"), "6 หน้าจอ"),

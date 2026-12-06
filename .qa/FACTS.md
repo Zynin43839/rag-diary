@@ -12,7 +12,7 @@ Last full run: 6 December 2026, 123 checks, 0 failed.
 | 2 | Functional requirements delivered | `docs/02-requirements/SRS.md` (headings, minus those marked v2.0) | 18 | D-01, D-02, D-06, D-22, site, deck |
 | 3 | Quality requirements delivered | `docs/05-quality/NFR-SPEC.md` (headings, minus v2.0) | 8 | D-01, D-02, D-22, site |
 | 4 | API endpoints | `docs/04-design/API-CONTRACT.md` (summary table rows) | 22 | D-01 (TH/EN), site (TH/EN) |
-| 5 | Risks in the register | `docs/05-quality/RISK-REGISTER.md` section 4 | 14 | D-01 (TH/EN), site (TH/EN) |
+| 5 | Risks in the register | `docs/05-quality/RISK-REGISTER.md` section 4 | 15 | D-01 (TH/EN), site (TH/EN) |
 | 6 | Wireframes | `docs/04-design/UI-WIREFRAMES.md` section 6 | 6 | D-01 (TH/EN), site (TH/EN) |
 | 7 | Architecture decision records | `docs/04-design/ADR.md` headings | 11 | D-01 |
 | 8 | Test cases | `docs/05-quality/TEST-PLAN.md` | 27 | D-01, D-02, D-18 |
@@ -37,6 +37,7 @@ Last full run: 6 December 2026, 123 checks, 0 failed.
 | 17 endpoints | 19 | and two more still: `POST /auth/forgot`, `POST /auth/reset` |
 | 7 screen wireframes | 6 | D-15 has six |
 | 11 risks | 14 | R-14 added with the administrator role |
+| 14 risks | 15 | R-15 added after the first production migration |
 | 15 FR | 18 | FR-16 password recovery was missing from the requirements, and FR-18 (mood) and FR-19 (server-side painting) were delivered features with no requirement at all |
 | 16 FR | 18 | the same move, and it survived a whole review round because the checker only forbade 15 |
 | 16 functional requirements | 18 | English copy of the same stale count in D-06, D-07 and D-22 |

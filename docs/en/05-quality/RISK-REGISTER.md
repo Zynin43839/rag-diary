@@ -10,10 +10,10 @@
 | Item | Detail |
 | --- | --- |
 | Document | Risk Register |
-| Version | 1.2 |
+| Version | 1.3 |
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
-| Status | Reviewed, round 1 (25 October 2026); R-12 and R-13 added 14 November 2026; statuses and the heat map reviewed 6 December 2026 |
+| Status | Reviewed, round 1 (25 October 2026); R-12 and R-13 added 14 November 2026; statuses and the heat map reviewed, R-15 added 6 December 2026 |
 | Related documents | ADR, DFD-PRIVACY, SRS, NFR-SPEC |
 
 ## 2. Purpose and scope
@@ -42,6 +42,7 @@ Each risk scores likelihood (1-5) multiplied by impact (1-5), then falls into a 
 | R-04 | Privacy | Personal data is processed externally without clear consent | 5 | 5 | 25 | Critical | Consent is enforced on the server through an append-only record, and the notice states that the free tier lets the provider use and review the text (3 Dec 2026). The demo sends only sample entries (4 Dec 2026). What remains is to enable billing for paid terms, keep AI features away from sensitive entries, or sign a processor agreement | DPO | Reducing |
 | R-02 | Security, cost | No rate limit, so usage and cost can run away | 4 | 4 | 16 | Critical | Per-user limits on every route, with the 429 answer verified | Dev, Ops | Closed (per-route counters, 429 verified) |
 | R-10 | Delivery | A single maintainer (low bus factor) | 4 | 4 | 16 | Critical | This document set and a knowledge handover | PO | Reducing |
+| R-15 | Delivery | The database schema does not match the deployed code, because migrations are applied by hand | 4 | 4 | 16 | Critical | `bun run migrate` records a checksum in `schema_migrations`, and `--verify` plus four probes run before a deploy; first used on 6 Dec 2026 | Dev | Reduced (still manual until CI has `SUPABASE_DB_URL`) |
 | R-03 | Security | The summary endpoint accepted unvalidated input | 3 | 4 | 12 | High | Define the schema and validate before use | Dev | Closed (fixed) |
 | R-05 | Product | Dependence on a single AI provider, risking an outage or a price change | 3 | 4 | 12 | High | Build an adapter that can switch providers, keep a fallback, and run `scripts/check_ai_models.py` before every deploy | Dev | Open (default model changed 3 Dec 2026) |
 | R-07 | Product | Poor retrieval quality, so users stop trusting the answers | 3 | 4 | 12 | High | Tune the threshold and collect feedback to assess it | PO, Dev | Reducing (threshold lowered to 0.6; feedback not yet collected) |
@@ -58,7 +59,7 @@ Each risk scores likelihood (1-5) multiplied by impact (1-5), then falls into a 
 | Impact \ Likelihood | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
 | 5 | | R-14 | | R-01 | R-04 |
-| 4 | | R-11 | R-03, R-05, R-07, R-12 | R-02, R-10 | |
+| 4 | | R-11 | R-03, R-05, R-07, R-12 | R-02, R-10, R-15 | |
 | 3 | | R-13 | R-08 | R-06, R-09 | |
 | 2 | | | | | |
 | 1 | | | | | |
@@ -71,6 +72,7 @@ Each risk scores likelihood (1-5) multiplied by impact (1-5), then falls into a 
 | R-04 | It touches the personal data requirements directly | Real user data used in testing without consent |
 | R-02 | It arrives fast and affects both security and cost | An abnormal daily AI bill |
 | R-10 | It threatens continuity when the maintainer is unavailable | Work stalls with no one to pick it up |
+| R-15 | It happens silently and shows up as a user-facing 500 | A deploy goes out without `bun run migrate --verify` first |
 
 ## 7. Review cycle
 

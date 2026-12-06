@@ -843,10 +843,11 @@ the test tree, the CI workflows and the measurements already recorded in NFR-SPE
 | 7 | R-12 is still open, but a measurement exists that the row did not mention (10 and 30 concurrent users at the database layer, no failed requests) | NFR-06 measured lines | Minor | **fixed**: the status records the measurement and says plainly that the full API path was not measured, so the risk stays open |
 | 8 | The document was at version 1.1 with no record of this review | D-19 section 1 | Cosmetic | **fixed**: version 1.2 with the review date |
 
-**Not added, and why.** The register has no entry for the gap that matters most right now: the consent and
-sample migrations exist in the repository but are not applied to the production database, so deploying the
-current server code before applying them would break the AI routes. Adding a risk changes the count used in
-the case study and the blueprint, so it is left as a proposal rather than done silently.
+**Not added at first, then added on request.** The register had no entry for the gap that mattered most at the
+time: the consent and sample migrations existed in the repository but were not applied to production, so
+deploying the server first would have broken every AI route. It was left as a proposal because adding a risk
+changes the count used in the case study and the blueprint. The owner approved it after the migration ran, so
+R-15 now records the risk and its mitigation, and every copy states fifteen.
 
 **Checks (4).** Every risk must sit in the heat-map cell its likelihood and impact imply, every score must
 equal likelihood times impact, R-09 must state the derived test count, and no mitigation may write a path
