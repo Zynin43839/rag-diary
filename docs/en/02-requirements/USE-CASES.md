@@ -10,11 +10,11 @@
 | Item | Detail |
 | --- | --- |
 | Document | Use Cases |
-| Version | 1.0 |
+| Version | 1.1 |
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
 | Status | Reviewed, round 1 (25 October 2026) |
-| Last updated | 3 December 2026 (password recovery added to UC-01, UC-02 tied to consent, quota fallback in UC-05, consent in UC-06) |
+| Last updated | 7 December 2026 (password recovery added to UC-01, UC-02 tied to consent, quota fallback in UC-05, consent in UC-06; the duplicate-email path aligned with the generic API answer) |
 | Related documents | SRS, USER-STORIES, PROCESS-FLOWS, TEST-PLAN |
 
 ## 2. Purpose and scope
@@ -38,7 +38,7 @@ Every use case that sends text to the AI provider (UC-02, UC-04 and UC-05) asks 
 
 ## 4. Use case diagram
 
-![Figure 3: Use case diagram for RAG-Diary](../../assets/diagrams/d07-use-case.png)
+![Figure 1: Use case diagram for RAG-Diary](../../assets/diagrams/d07-use-case.png)
 
 > The figure shows UC-01 to UC-06 and UC-02a, the v1.0 scope. UC-07 is planned for v2.0 and is not drawn; the table in section 7 records its relations in advance.
 
@@ -86,7 +86,7 @@ Every use case that sends text to the AI provider (UC-02, UC-04 and UC-05) asks 
 **Exception flow**
 
 - Step 3: the password is wrong; the system reports invalid credentials and allows a retry.
-- Step 3: the email is already registered; the system says the email is in use.
+- Step 3: the email is already registered; the system reports a general failure, creates no second account, and does not say the address is in use.
 - Step 3: the network fails; the system shows an error and allows a retry.
 - Step 3: the reset link has expired or was already used; the system says the link is no longer valid and offers a new one
 

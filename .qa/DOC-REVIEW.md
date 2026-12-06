@@ -1117,3 +1117,16 @@ Verified while reading: 12 stories (US-01 to US-12), 18 of 19 FRs covered with F
 design, the coverage table matching the SRS section 6 mapping, US-03 criterion 4 matching the PATCH
 handler that clears the old vector when the text changes without consent, and the US-04 priority rule
 (highest requirement wins, so Must) matching the FR table.
+
+## Page-level pass, D-07 (7 December)
+
+| # | Finding | Class | Status |
+| --- | --- | --- | --- |
+| 1 | UC-01 exception flow said a duplicate email shows "this email is already used". The register route answers every failure with one generic message so it cannot be used to discover accounts | Material | **fixed** in both languages |
+| 2 | The only figure in the document was captioned "Figure 3" | Cosmetic | **fixed**: Figure 1 |
+| 3 | Version 1.0 with a last-updated line from 3 December | Cosmetic | **fixed**: 1.1, 7 December 2026 |
+| 4 | Identifiers split after the hyphen in narrow table cells: "UC-" then "02a" on the next line, and "System (called by UC-" then "02)". The build script only protected a whole first-column cell without a suffix | Cosmetic | **fixed in the builder**: every FR/NFR/UC/TC/US/BR/SH/GAP/ADR/CR/PF/SEQ/UAT/R/D identifier is wrapped in a nowrap span, in prose and in cells. All 50 PDFs rebuilt |
+
+Verified while reading: 6 primary use cases plus UC-02a and UC-07, the section 5 table matching
+USE-CASES section 5, all 18 FRs covered, the include/extend table matching the diagram note, UC-03
+showing the server painting per entry, and UC-06 handling consent status and withdrawal.
