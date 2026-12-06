@@ -1,7 +1,7 @@
 # User Acceptance Test (UAT): RAG-Diary
 
 > The acceptance test plan, so users confirm the system solves their real work
-> across use cases UC-01 to UC-06, with acceptance criteria and a sign-off table.
+> across use cases UC-01 to UC-06 plus consent and password recovery, with acceptance criteria and a sign-off table.
 
 > Thai version: [UAT.md](../../05-quality/UAT.md)
 
@@ -10,10 +10,10 @@
 | Item | Detail |
 | --- | --- |
 | Document | User Acceptance Test Plan |
-| Version | 1.1 |
+| Version | 1.2 |
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
-| Status | Reviewed, round 1 (25 October 2026); plan reviewed and UAT-08 added 6 December 2026, not yet run |
+| Status | Reviewed, round 1 (25 October 2026); plan reviewed and UAT-08 added 6 December 2026; scope checked against the scenario table on 7 December 2026, not yet run |
 | Related documents | USE-CASES, USER-STORIES, TEST-PLAN, TRACEABILITY-MATRIX |
 
 ## 2. Purpose and scope

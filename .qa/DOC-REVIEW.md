@@ -1316,3 +1316,15 @@ Playwright; the 259-check gate described as local only; the 6 December productio
 201, image 101,450 bytes, chat 908 bytes, 503) matching the recorded run; and the performance table
 keeping the 5 November p50 and 12 November p95 in separate rows with a note that they cannot be read as
 one distribution.
+
+## Page-level pass, D-21 (7 December)
+
+| # | Finding | Class | Status |
+| --- | --- | --- | --- |
+| 1 | The subtitle said the scenarios follow UC-01 to UC-06, but eight scenarios exist: six use cases plus UAT-07 (consent, NFR-03 and BR-06) and UAT-08 (password recovery, FR-16) | Material | **fixed** in both languages: the scope names the two extra scenarios |
+| 2 | Version 1.1 with a status line from 6 December | Cosmetic | **fixed**: 1.2, scope checked 7 December 2026 |
+
+Verified while reading: eight scenarios with UAT-01 to UAT-06 mapped to UC-01 to UC-06, UAT-07 to
+NFR-03 and BR-06, UAT-08 to FR-16; the result log showing 0 of 8 with every row "awaiting test"; the
+sign-off table left unsigned; the outside-tester requirement stated in section 3; and the overall
+criterion (all scenarios pass, no critical or high defect open) matching the test plan's exit criteria.
