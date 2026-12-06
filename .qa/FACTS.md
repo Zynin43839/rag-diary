@@ -4,7 +4,7 @@ One row per fact that appears in more than one document. The **source** column n
 the number is derived; every other copy must match it. `scripts/qa_facts.py` derives each number from
 its source and fails when a copy drifts. It runs inside the project gate.
 
-Last full run: 6 December 2026, 130 checks, 0 failed.
+Last full run: 6 December 2026, 135 checks, 0 failed.
 
 | # | Fact | Source (where it is derived) | Value | Copies that quote it |
 | --- | --- | --- | --- | --- |

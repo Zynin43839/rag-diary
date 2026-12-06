@@ -21,7 +21,7 @@ that owns the detail and the evidence.
 
 | # | ID | Severity | Problem | How to fix it | Effort |
 | --- | --- | --- | --- | --- | --- |
-| 1 | **UAT** | Material | The seven UAT scenarios in `docs/05-quality/UAT.md` have never been run by anyone but the builder, so the claim "usable" rests on the builder's judgement | Three testers, 30-45 minutes each, on the demo account, recording pass/fail and friction | 2-3 h of other people's time |
+| 1 | **UAT** | Material | The eight UAT scenarios in `docs/05-quality/UAT.md` have never been run by anyone but the builder, so the claim "usable" rests on the builder's judgement | Three testers, 30-45 minutes each, on the demo account, recording pass/fail and friction | 2-3 h of other people's time |
 | 2 | **CWV** | Minor | Core Web Vitals are unmeasured. `vercel project speed-insights` refuses to enable without an interactive paid-tier upgrade | Enable Speed Insights in the dashboard (paid tier), then read LCP/INP/CLS for `/` and `/diary` | user action |
 | 3 | **Real devices** | Minor | All browser work is engine emulation; no physical iPhone or Android, no VoiceOver/TalkBack. Since 30 Nov the emulation also covers a Slow 4G budget, the iOS 16 px zoom threshold, the home-indicator inset and a keyboard-sized viewport (`device-simulation.spec.ts`) | A device farm (BrowserStack, Sauce Labs) or two phones. What remains unproven is CPU speed, soft-keyboard scrolling, iOS `dvh`, touch gestures and screen readers | paid |
 | 4 | **APM** | Minor | No latency or error-rate dashboard beyond Vercel's logs and Web Analytics | Vercel Observability, or point `ERROR_WEBHOOK_URL` at a vendor | ~1 h |

@@ -81,7 +81,7 @@ Quality was made measurable, mapped to the characteristics of ISO/IEC 25010:2023
 | Quality requirements | NFR-SPEC | 8 areas written as measurable scenarios |
 | Risk register | RISK-REGISTER | 15 risks with mitigation and owners |
 | Test plan | TEST-PLAN | 4 levels with 27 test cases |
-| Acceptance testing | UAT | 7 scenarios with criteria and sign-off |
+| Acceptance testing | UAT | 8 scenarios with criteria and sign-off |
 
 ## 9. Delivery
 

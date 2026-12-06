@@ -946,3 +946,24 @@ branch that was seen. The plan still has no formal run for most cases, and the e
 
 **Checks (4).** The plan must not claim Playwright is missing, must keep the QA checklist outside
 CI, must reach TC-27 in its exit criteria, and must carry the production consent evidence.
+
+## D-21 UAT (read 6 December)
+
+Read in full: 78 lines Thai and 80 English, checked against the use cases, the SRS requirement
+list, the demo behaviour and the current status register.
+
+| # | Finding | Evidence | Class | Status |
+| --- | --- | --- | --- | --- |
+| 1 | No acceptance scenario covered FR-16, password recovery, although it is a Must requirement with its own test case (TC-25) | SRS FR-16, D-20 TC-25 | Material | **fixed**: UAT-08 added, and the count moved to eight in the document, the case study and STATUS |
+| 2 | UAT-05 promised a generated image. The demo disables `/ai/imagine` and shows the server-side mood painting instead, so a tester following the scenario would look for a button that is not there | `ai.ts` image flag, production 503 on 6 Dec | Material | **fixed**: the scenario now names the painting and says prompt images are off in the demo |
+| 3 | The participants were project roles only, so the person who built the system would also be the only person accepting it | D-21 section 3, STATUS UAT row | Material | **fixed**: the plan now requires at least three testers from outside the team and states that none has run a scenario yet |
+| 4 | The result log listed seven rows without a standing line, so the document did not say whether acceptance had been granted | D-21 section 6 | Minor | **fixed**: "0 of 8 scenarios, acceptance has not been granted" in both editions |
+| 5 | The document was still version 1.0 with no record of this review | D-21 section 1 | Cosmetic | **fixed**: version 1.1 with the review date and the not-run state |
+
+**What the plan can and cannot claim.** It is a plan, not a result: every row still says awaiting
+test, and the overall criteria section now says so in words. The gap that matters is people, not
+text: three outside testers are needed, and that is the owner's action.
+
+**Checks (5).** UAT must cover FR-16, must require outside testers, its log must have one row per
+scenario, the case study must state the same count, and UAT-05 must name the painting the demo
+actually ships.

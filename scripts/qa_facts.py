@@ -148,6 +148,42 @@ check(
     f"rows {len(tp_rows)}, passed {tp_passed}, partly {tp_partly}, not started {tp_not_started}",
 )
 
+# D-21 covered six use cases but no password recovery, which is a Must requirement,
+# and described an AI image the demo does not generate.
+uat = read(DOCS, "05-quality", "UAT.md")
+uat_en = read(DOCS, "en", "05-quality", "UAT.md")
+uat_scenarios = uat[uat.index("## 4."): uat.index("## 5.")]
+uat_log = uat[uat.index("## 6."): uat.index("## 7.")]
+uat_count = count_lines(uat_scenarios, r"^\| UAT-\d{2} \|")
+uat_logged = count_lines(uat_log, r"^\| UAT-\d{2} \|")
+case_th = read(DOCS, "00-case-study", "CASE-STUDY.md")
+case_en = read(DOCS, "en", "00-case-study", "CASE-STUDY.md")
+check(
+    "UAT covers password recovery",
+    "UAT-08" in uat and "FR-16" in uat and "UAT-08" in uat_en and "FR-16" in uat_en,
+    "UAT-08 and FR-16 present in both editions",
+)
+check(
+    "UAT requires testers from outside the team",
+    "ผู้ทดสอบภายนอก" in uat and "outside tester" in uat_en,
+    "outside testers are required in both editions",
+)
+check(
+    "the UAT log covers every scenario",
+    uat_count == 8 and uat_logged == 8,
+    f"scenarios {uat_count}, logged {uat_logged}",
+)
+check(
+    "the case study states the UAT count",
+    f"{uat_count} สถานการณ์" in case_th and f"{uat_count} scenarios" in case_en,
+    "the case study count matches the UAT table",
+)
+check(
+    "UAT describes the painting the demo ships",
+    "ภาพจากอารมณ์" in uat and "painting" in uat_en,
+    "UAT-05 names the server painting",
+)
+
 api = read(DOCS, "04-design", "API-CONTRACT.md")
 endpoints = count_lines(api, r"^\|\s*\d+\s*\|\s*(?:GET|POST|PATCH|PUT|DELETE)\s*\|")
 check("endpoints = 22", endpoints == 22, str(endpoints))
