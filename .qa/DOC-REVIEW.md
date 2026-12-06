@@ -1144,3 +1144,17 @@ clears the vector, BR-06 matching `2026-12-03_ai_consent.sql` and the 403 `conse
 BR-03 matching `is_sample`, and both decision tables. DT-1 row 4 relies on the search empty-state
 hint, which exists as `search.emptyHint2` in the front end ("the semantic index may still be
 building").
+
+## Page-level pass, D-09 (7 December)
+
+| # | Finding | Class | Status |
+| --- | --- | --- | --- |
+| 1 | The coverage table said no requirement lacks a screen, while NFR-07 has "-" in that column by design. The note below explained it, but the metric contradicted the row | Material | **fixed** in both languages: the value now carries the NFR-07 exception |
+| 2 | The FR-17 blockquote ended with a literal pipe, which printed as " |" at the end of the line | Cosmetic | **fixed** in both languages |
+| 3 | The Thai document used "endpoint" in the column header, two rows and two improvement lines where the SRS says "ปลายทาง" | Cosmetic | **fixed**: ปลายทาง API, ทุกปลายทางที่เข้าถึงข้อมูล |
+| 4 | Version 1.0 with a last-updated line from 5 December | Cosmetic | **fixed**: 1.1, 7 December 2026 |
+
+Verified while reading: 26 rows (18 FR and 8 NFR) with FR-17 excluded, every screen path existing in
+`frontend/app`, every API path matching a route (`GET /export` and `DELETE /data` in
+`modules/data/data.ts`, `GET/POST/DELETE /consent` in `modules/consent/consent.ts`,
+`POST /notes/:id/image` in `modules/image/image.ts`), and the 27 test-case codes matching TEST-PLAN.

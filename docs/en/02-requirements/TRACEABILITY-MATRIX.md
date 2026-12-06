@@ -10,11 +10,11 @@
 | Item | Detail |
 | --- | --- |
 | Document | Requirements Traceability Matrix |
-| Version | 1.0 |
+| Version | 1.1 |
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
 | Status | Reviewed, round 1 (25 October 2026) |
-| Last updated | 5 December 2026 (FR-18/FR-19 added, real screens corrected, count moved to 26) |
+| Last updated | 7 December 2026 (FR-18/FR-19 added, real screens corrected, count moved to 26; NFR-07 noted as having no screen by design) |
 | Related documents | SRS, USER-STORIES, USE-CASES, TEST-PLAN |
 
 ## 2. Purpose and how to read it
@@ -63,10 +63,10 @@ A dash means there is no direct link.
 | Total requirements | 26 |
 | Requirements with a link in every relevant column | 26 |
 | Coverage | 100 percent |
-| Requirements with no screen | 0 |
+| Requirements with no screen | 0 (NFR-07 is a process property and has no screen by design) |
 | Requirements with no test case | 0 |
 
-> FR-17 (administrator, planned v2.0) is not counted among the 26 v1.0 requirements, because there is no screen, API endpoint or test case for it yet. |
+> FR-17 (administrator, planned v2.0) is not counted among the 26 v1.0 requirements, because there is no screen, API endpoint or test case for it yet.
 
 > In the demo, POST /ai/imagine is off because the free plan allows zero image generations. The image the user sees is the mood painting (FR-19) and the browser card; TC-12 runs once billing is enabled.
 
