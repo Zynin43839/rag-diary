@@ -998,6 +998,31 @@ if os.path.isdir(portfolio_docs):
 else:
     check("the portfolio copies match the built PDFs", True, "portfolio folder not present")
 
+# Every stated count must match the register it summarises. The scanner lives in
+# its own file so the patterns can be reviewed and extended.
+import subprocess
+claim_run = subprocess.run(
+    [sys.executable, os.path.join(ROOT, "scripts", "qa_doc_claims.py")],
+    capture_output=True,
+    text=True,
+)
+check(
+    "no document states a stale count",
+    claim_run.returncode == 0,
+    (claim_run.stdout.strip().splitlines()[-1] if claim_run.stdout.strip() else "scanner failed"),
+)
+
+ref_run = subprocess.run(
+    [sys.executable, os.path.join(ROOT, "scripts", "qa_doc_refs.py")],
+    capture_output=True,
+    text=True,
+)
+check(
+    "every identifier and relative link resolves",
+    ref_run.returncode == 0,
+    (ref_run.stdout.strip().splitlines()[-1] if ref_run.stdout.strip() else "reference scan failed"),
+)
+
 # ---------------------------------------------------------------- report
 failed = 0
 for label, ok, detail in results:

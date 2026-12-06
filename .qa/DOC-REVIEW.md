@@ -1050,3 +1050,23 @@ document-by-document read, not a sweep, so they are recorded as the next writing
 silently rewritten.
 
 **Checks (2).** The layout command in the gate and the em-dash fact. Gate size 258.
+
+## Page-level text pass (7 December)
+
+The owner asked for a second pass that reads the text of every PDF, page by page, rather than the
+Markdown source. A new checker, `scripts/qa_pdf_text.py`, extracts each PDF and proves that every
+heading, paragraph, table cell and image caption from the source reached the page. It runs over all
+50 files as a gate command. This section records what the first files turned up.
+
+| Document | Finding | Class | Status |
+| --- | --- | --- | --- |
+| D-00 | Version and last-updated were stale; the claim of 25 documents, a 22-slide deck, a 30-second clip and 26/26 traceability rows all checked against the files | Cosmetic | **fixed**: version 1.1, 7 December 2026, status line records the full review |
+| D-01 | ADR count said 11, user stories 10, roadmap releases 3, and the English edition said 6 problems. The real counts are 14, 12, 4 and 5 | Material | **fixed** |
+| D-01 | Every English link pointed at the Thai file and carried "(TH)", although the English set exists | Material | **fixed**: 26 links now resolve inside `docs/en`, DOCUMENT-PLAN marked Thai only |
+| D-01 | The English edition said every PDF uses Cordia New, a Thai font | Minor | **fixed**: the English row says A4 |
+| D-02 | Version and last-updated were stale | Cosmetic | **fixed** |
+| D-02 | The business-risk table used BR-01 to BR-03, the same codes the glossary defines for business rules | Material | **fixed**: renamed RB-01 to RB-03, and the glossary now defines RB |
+
+**What the automated pass proves and does not prove.** It proves nothing is dropped between source and
+page, and it caught a code-fence false positive in D-16 on the first run. It cannot prove a number is
+true; that is why each document is still read and checked against the code, the registers or a run.

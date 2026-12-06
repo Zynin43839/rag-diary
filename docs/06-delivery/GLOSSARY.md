@@ -27,6 +27,7 @@
 | UC-xx | Use Case (กรณีใช้งาน) | USE-CASES, RTM |
 | US-xx | User Story (เรื่องราวผู้ใช้) | USER-STORIES, RTM |
 | BR-xx | Business Rule (กฎธุรกิจ) | BUSINESS-RULES |
+| RB-xx | Business risk summary (ความเสี่ยงเชิงธุรกิจ) | PRODUCT-BRIEF |
 | GAP-xx | Gap (ช่องว่างระหว่าง AS-IS และ TO-BE) | AS-IS-TO-BE |
 | PP-xx | Pain Point | AS-IS-TO-BE |
 | SH-xx | Stakeholder (ผู้มีส่วนได้เสีย) | STAKEHOLDER-MATRIX |

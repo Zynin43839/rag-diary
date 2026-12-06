@@ -29,6 +29,7 @@ Records what each abbreviation and technical term in documents D-00 to D-24 mean
 | UC-xx | Use case | USE-CASES, RTM |
 | US-xx | User story | USER-STORIES, RTM |
 | BR-xx | Business rule | BUSINESS-RULES |
+| RB-xx | Business risk summary | PRODUCT-BRIEF |
 | GAP-xx | Gap between the as-is and the to-be state | AS-IS-TO-BE |
 | PP-xx | Pain point | AS-IS-TO-BE |
 | SH-xx | Stakeholder | STAKEHOLDER-MATRIX |

@@ -10,12 +10,12 @@
 | Item | Detail |
 | --- | --- |
 | Document | Product Brief (business requirements) for RAG-Diary |
-| Version | 1.0 |
+| Version | 1.1 |
 | Prepared | 15 October 2026 |
 | Author | Product Analyst (project owner) |
 | Approver | Product Owner |
 | Status | Reviewed, round 1 (25 October 2026) |
-| Last updated | 1 December 2026 |
+| Last updated | 7 December 2026 |
 | Related documents | SRS, Risk Register, Roadmap, DFD-Privacy |
 
 ## 2. Executive summary
@@ -114,9 +114,9 @@ All nine stakeholders, with power, interest, the communication plan and the RACI
 
 | ID | Risk | Level | Mitigation in brief |
 | --- | --- | --- | --- |
-| BR-01 | Diary data leaks outside the user's boundary | High | Row-level security, with every data access point reviewed |
-| BR-02 | AI cost grows through repeated calls | Medium | Rate limiting and usage monitoring |
-| BR-03 | Users do not return because search misses their intent | Medium | Test with real users and tune the similarity threshold before launch |
+| RB-01 | Diary data leaks outside the user's boundary | High | Row-level security, with every data access point reviewed |
+| RB-02 | AI cost grows through repeated calls | Medium | Rate limiting and usage monitoring |
+| RB-03 | Users do not return because search misses their intent | Medium | Test with real users and tune the similarity threshold before launch |
 
 Full system risks and mitigation plans are in the Risk Register.
 
