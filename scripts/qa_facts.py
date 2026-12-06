@@ -184,6 +184,36 @@ check(
     "UAT-05 names the server painting",
 )
 
+# D-22 still claimed 22 tests, put a finished item in a future release, and named FR-16
+# where the v2.0 item is FR-17.
+roadmap = read(DOCS, "06-delivery", "ROADMAP.md")
+roadmap_en = read(DOCS, "en", "06-delivery", "ROADMAP.md")
+check(
+    "the roadmap states the current test count",
+    f"{server_tests + frontend_tests} การทดสอบ" in roadmap
+    and f"{server_tests + frontend_tests} tests" in roadmap_en
+    and "22 unit tests" not in roadmap
+    and "22 unit tests" not in roadmap_en,
+    "97 tests stated in both editions",
+)
+check(
+    "the roadmap's v2.0 priority names FR-17",
+    "FR-17 (v2.0)" in roadmap and "FR-17 (v2.0)" in roadmap_en,
+    "FR-17 named for v2.0",
+)
+check(
+    "the roadmap milestones carry a status",
+    "สถานะ ณ 6 ธ.ค. 2569" in roadmap
+    and "Status on 6 Dec 2026" in roadmap_en
+    and "ยังไม่เริ่ม" in roadmap,
+    "status column present",
+)
+check(
+    "the roadmap names the server-side consent work",
+    "ai_consent_events" in roadmap and "ai_consent_events" in roadmap_en,
+    "consent row present",
+)
+
 api = read(DOCS, "04-design", "API-CONTRACT.md")
 endpoints = count_lines(api, r"^\|\s*\d+\s*\|\s*(?:GET|POST|PATCH|PUT|DELETE)\s*\|")
 check("endpoints = 22", endpoints == 22, str(endpoints))
@@ -331,6 +361,7 @@ STALE = [
     (r"\b(?:response|answer) streams\b|\bstreams the (?:answer|response)\b", "the chat answer is buffered, not streamed"),
     (r"11 (?:บันทึกการตัดสินใจ|decision records)", "ADR count (see FACTS)"),
     (r"12 (?:บันทึกการตัดสินใจ|decision records)", "ADR count (see FACTS)"),
+    (r"22 unit tests", "test count (see FACTS)"),
     (r"Elysia \(Bun\)", "the API runs on Node"),
     (r"Oranut_s", "typo for Oranut's"),
 ]

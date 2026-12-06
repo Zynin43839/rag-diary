@@ -967,3 +967,21 @@ text: three outside testers are needed, and that is the owner's action.
 **Checks (5).** UAT must cover FR-16, must require outside testers, its log must have one row per
 scenario, the case study must state the same count, and UAT-05 must name the painting the demo
 actually ships.
+
+## D-22 Roadmap (read 6 December)
+
+Read in full: 101 lines Thai and 103 English, checked against the delivered features, the test tree,
+the CI workflows and the current release state.
+
+| # | Finding | Evidence | Class | Status |
+| --- | --- | --- | --- | --- |
+| 1 | v1.1 claimed "22 unit tests and GitHub Actions". The tree holds 97 tests and CI runs three jobs including Playwright smoke and axe | `server/tests`, `frontend/tests`, `ci.yml` | Material | **fixed**: the row states the derived count |
+| 2 | The rate-limit row listed five routes; the code limits eleven, plus per-IP limits on auth | `enforceRateLimit` call sites | Minor | **fixed**: the full list |
+| 3 | v1.1 omitted the two decisions delivered in December, server-enforced consent and the sample-only demo, so the release that shipped them looked unchanged | ADR-13, ADR-14 | Material | **fixed**: both rows added with their dates |
+| 4 | The threshold tuning sat under v1.2 (a future release) while marked done. What is actually missing is feedback collection | D-22 section 4.3 | Material | **fixed**: the v1.1 row records the threshold change, the v1.2 row is feedback and says not started |
+| 5 | The MoSCoW table named "FR-16 (v2.0)". FR-16 is password recovery, already delivered; the v2.0 item is FR-17 | SRS, D-22 section 5 | Material | **fixed** |
+| 6 | The milestone table had no status, so M4 "UAT signed off" read as delivered | D-22 section 6 | Material | **fixed**: a status column says M1 nearly complete, M2 and M3 done, M4 and M5 not started |
+| 7 | Version 1.0 with no record of this review | D-22 section 1 | Cosmetic | **fixed**: version 1.1 with the review date |
+
+**Checks (4).** The roadmap must state the derived test count, must name FR-17 for v2.0, must keep a
+status column on its milestones, and must list the consent work it shipped.
