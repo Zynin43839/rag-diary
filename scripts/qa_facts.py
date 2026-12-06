@@ -6,6 +6,7 @@ This script derives each number from that source, compares it with the copies, a
 a copy has drifted. Run it from the project root.
 """
 import glob
+import hashlib
 import io
 import os
 import re
@@ -972,6 +973,30 @@ for root, dirs, files in os.walk(DOCS):
         if "\u2014" in io.open(path, encoding="utf-8").read():
             emdash_files.append(os.path.relpath(path, ROOT))
 check("no em dash in the document set", not emdash_files, ", ".join(emdash_files[:4]))
+
+# The portfolio keeps its own copy of every PDF. On 6 December those copies were
+# from 30 November, so the site still showed the layout the rebuild had fixed.
+portfolio_docs = os.path.join(os.path.dirname(ROOT), "oranut-blueprint", "assets", "docs")
+if os.path.isdir(portfolio_docs):
+    drift = []
+    for src_dir, dst_dir in [
+        (os.path.join(ROOT, "output", "pdf"), portfolio_docs),
+        (os.path.join(ROOT, "output", "pdf", "en"), os.path.join(portfolio_docs, "en")),
+    ]:
+        for name in os.listdir(src_dir):
+            if not name.endswith(".pdf"):
+                continue
+            src = os.path.join(src_dir, name)
+            dst = os.path.join(dst_dir, name)
+            if not os.path.exists(dst):
+                drift.append("missing " + name)
+                continue
+            with open(src, "rb") as a, open(dst, "rb") as b:
+                if hashlib.sha256(a.read()).hexdigest() != hashlib.sha256(b.read()).hexdigest():
+                    drift.append("stale " + name)
+    check("the portfolio copies match the built PDFs", not drift, ", ".join(drift[:4]))
+else:
+    check("the portfolio copies match the built PDFs", True, "portfolio folder not present")
 
 # ---------------------------------------------------------------- report
 failed = 0

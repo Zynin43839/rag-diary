@@ -1,6 +1,6 @@
 # Status — one page for "what is wrong, what is done, what is next"
 
-Updated 6 December 2026. This file does not replace the registers; it answers the
+Updated 7 December 2026. This file does not replace the registers; it answers the
 question "where do we stand" without reading seven of them. Every row names the register
 that owns the detail and the evidence.
 
@@ -10,7 +10,7 @@ that owns the detail and the evidence.
 | --- | --- |
 | Production commit | `530dc12` on both Vercel projects, deployed from `main` by push; the commits after it are documentation only |
 | Database | Supabase `eu-central-1`, 15 tables, 11 RLS policies, 1 HNSW index, both rate-limit functions live, palette v5 active, 16 migrations recorded in `schema_migrations` |
-| Tests | 78 server, 19 frontend, 108 Playwright (7 engines), 258 QA checks, 148 document facts |
+| Tests | 78 server, 19 frontend, 108 Playwright (7 engines), 258 QA checks, 149 document facts |
 | Documents | 25 of 25 read in both languages, checked against the code or the run that proves them, and rebuilt as PDFs on 6 December 2026 (`.qa/DOC-REVIEW.md`) |
 | Coverage | server **69.85% lines / 72.18% functions** (`bun test --coverage`, measured 27 Nov) |
 | Measured p50 (from Bangkok) | `/health` 489 ms, `/health?deep=1` 396 ms (83 ms warm), authenticated `GET /notes` 420 ms |

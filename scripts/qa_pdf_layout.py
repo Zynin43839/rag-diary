@@ -47,8 +47,10 @@ def check_pdf(path):
 
         if lines:
             last = lines[-1]
-            if last["size"] >= 13 and last["bbox"][3] > height * 0.72:
-                problems.append((index, "heading at the bottom of the page: %r" % last["text"][:60]))
+            # Any heading as the last line means its content moved to the next page.
+            # The vertical position is irrelevant: the blank space below is the defect.
+            if last["size"] >= 13:
+                problems.append((index, "heading is the last line of the page: %r" % last["text"][:60]))
 
         for image in images:
             y0, y1 = image["bbox"][1], image["bbox"][3]

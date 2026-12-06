@@ -14,10 +14,10 @@ All 25 documents are available in English, in the same order and with the same i
 | Item | Detail |
 | --- | --- |
 | Document set | BA/SA document set: RAG-Diary |
-| Version | 1.0 |
+| Version | 1.1 |
 | Prepared | 15 October 2026 |
-| Status | Reviewed, round 1 (25 October 2026) |
-| Last updated | 1 December 2026 |
+| Status | Reviewed, round 1 (25 October 2026); all 25 documents reviewed (6 December 2026) |
+| Last updated | 7 December 2026 |
 | Extent | 25 documents (D-00 to D-24), a 22-slide deck and a 30-second clip |
 
 ## Intended readers
