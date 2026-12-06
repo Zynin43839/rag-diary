@@ -36,7 +36,7 @@
 
 ## 4. Level 1: Context
 
-![ภาพที่ 4: C4 Level 1 — System Context](../assets/diagrams/d11-c4-l1.png)
+![ภาพที่ 4: C4 Level 1 – System Context](../assets/diagrams/d11-c4-l1.png)
 
 - ผู้เยี่ยมชม: ยังไม่มีบัญชี ใช้ได้เฉพาะการลงทะเบียน เข้าสู่ระบบ และขอลิงก์กู้รหัสผ่าน
 - ผู้ใช้ทั่วไป: เจ้าของบันทึกทั้งหมดที่ระบบจัดการ
@@ -45,7 +45,7 @@
 
 ## 5. Level 2: Container
 
-![ภาพที่ 5: C4 Level 2 — Container](../assets/diagrams/d11-c4-l2.png)
+![ภาพที่ 5: C4 Level 2 – Container](../assets/diagrams/d11-c4-l2.png)
 
 - Frontend: แสดงหน้าจอ จัดการเซสชัน และส่งคำขอ API
 - API Server: ตรรกะธุรกิจทั้งหมดของระบบ แยกเป็นโมดูล auth, notes, ai, data, image, consent และ demo
@@ -57,7 +57,7 @@
 
 ## 6. Level 3: Component
 
-![ภาพที่ 6: C4 Level 3 — Component](../assets/diagrams/d11-c4-l3.png)
+![ภาพที่ 6: C4 Level 3 – Component](../assets/diagrams/d11-c4-l3.png)
 
 | Component | ไฟล์ | ความรับผิดชอบ | กรณีใช้งานที่เกี่ยวข้อง |
 | --- | --- | --- | --- |

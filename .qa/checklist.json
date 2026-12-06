@@ -1510,6 +1510,11 @@
     {
       "name": "document facts match their sources",
       "cmd": "python scripts/qa_facts.py"
+    },
+    {
+      "name": "pdf layout (no orphan headings or split figures)",
+      "cmd": "python scripts/qa_pdf_layout.py",
+      "expect_exit": 0
     }
   ]
 }

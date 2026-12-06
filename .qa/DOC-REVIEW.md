@@ -1025,3 +1025,28 @@ step, and the blueprint HTML lives outside this repository and needs its own dep
 
 **Checks (3).** The glossary must name the model in use, must cover the four December terms, and must
 say what CI actually runs.
+
+## Layout and prose gates (6 December)
+
+The owner asked for two things a content check cannot see: the PDF must look right, and the prose
+must meet the house style. Both are now measured.
+
+| # | Change | Why |
+| --- | --- | --- |
+| 1 | Images are wrapped in `figure` with their alt text as a visible `figcaption` | The caption existed only as alt text, so a reader of the PDF saw a picture with no number or title |
+| 2 | `h1`-`h4` carry `break-after: avoid`; paragraphs get `orphans`/`widows`; figures carry `break-inside: avoid` and `max-height: 225mm` | A heading could end a page alone, and one portrait diagram split from its caption across pages 5 and 6 of D-04 |
+| 3 | `scripts/qa_pdf_layout.py` scans every generated PDF for a heading as the last line, an image without its caption, and a caption at the top of a page with no image | The defect is visual; a text check never sees it |
+| 4 | The checker is a gate command, and `qa_facts.py` fails on an em dash | A rule with no check does not exist |
+| 5 | Em dashes removed from the built documents, captions switched to an en dash | House style bans the em dash in client prose |
+
+**Result.** 50 PDFs, 0 layout problems. The wireframe document grew from 6 to 9 pages because six
+figures now keep their captions, which is the intended cost.
+
+**Prose gate.** `para_check.py` over all 50 documents reports 197 flagged paragraphs: 127 colons,
+91 paragraphs with numbers and no citation, and 10 em dashes (now zero). Most colon flags are labels
+and lists, which the house rule allows ("Errors: 401 ...", "Out of scope: ..."); the no-citation flags
+are numbers sourced from code, tests and the registers rather than from a bibliography. Both need a
+document-by-document read, not a sweep, so they are recorded as the next writing pass rather than
+silently rewritten.
+
+**Checks (2).** The layout command in the gate and the em-dash fact. Gate size 258.

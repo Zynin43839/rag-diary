@@ -32,9 +32,9 @@ Entry text and queries cross the boundary to Google Gemini when an index is buil
 
 ## 4. DFD Level 1
 
-![Figure 4a: DFD Level 1 — write and build the index](../../assets/diagrams/d14-dfd-l1a.png)
+![Figure 4a: DFD Level 1 – write and build the index](../../assets/diagrams/d14-dfd-l1a.png)
 
-![Figure 4b: DFD Level 1 — read, manage data and the session](../../assets/diagrams/d14-dfd-l1b.png)
+![Figure 4b: DFD Level 1 – read, manage data and the session](../../assets/diagrams/d14-dfd-l1b.png)
 
 Level 1 is split into two views because one diagram with eighteen flows cannot be read. 4a is writing an entry and building its index; 4b is reading, managing data and authentication. Both use the same processes and stores. The numbers on the lines (F1 to F18) are explained in this table.
 

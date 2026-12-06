@@ -38,7 +38,7 @@ Out of scope: the data model (in DATA-MODEL), detailed message sequence (in SEQU
 
 ## 4. Level 1: Context
 
-![Figure 4: C4 Level 1 — System Context](../../assets/diagrams/d11-c4-l1.png)
+![Figure 4: C4 Level 1 – System Context](../../assets/diagrams/d11-c4-l1.png)
 
 - Visitor: has no account yet, and can only register, log in and ask for a password-reset link.
 - Registered user: owns every entry the system manages.
@@ -47,7 +47,7 @@ Out of scope: the data model (in DATA-MODEL), detailed message sequence (in SEQU
 
 ## 5. Level 2: Container
 
-![Figure 5: C4 Level 2 — Container](../../assets/diagrams/d11-c4-l2.png)
+![Figure 5: C4 Level 2 – Container](../../assets/diagrams/d11-c4-l2.png)
 
 - Frontend: shows screens, manages the session and sends API requests.
 - API server: all business logic, split into auth, notes, ai, data, image, consent and demo modules.
@@ -59,7 +59,7 @@ Out of scope: the data model (in DATA-MODEL), detailed message sequence (in SEQU
 
 ## 6. Level 3: Component
 
-![Figure 6: C4 Level 3 — Component](../../assets/diagrams/d11-c4-l3.png)
+![Figure 6: C4 Level 3 – Component](../../assets/diagrams/d11-c4-l3.png)
 
 | Component | File | Responsibility | Related use cases |
 | --- | --- | --- | --- |

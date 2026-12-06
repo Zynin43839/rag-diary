@@ -960,6 +960,19 @@ check(
     "the runner no longer imports the tested splitter",
 )
 
+# The house style bans the em dash in client prose. Captions now use an en dash.
+emdash_files = []
+for root, dirs, files in os.walk(DOCS):
+    if "assets" in root:
+        continue
+    for name in files:
+        if not name.endswith(".md") or name == "DOCUMENT-PLAN.md":
+            continue
+        path = os.path.join(root, name)
+        if "\u2014" in io.open(path, encoding="utf-8").read():
+            emdash_files.append(os.path.relpath(path, ROOT))
+check("no em dash in the document set", not emdash_files, ", ".join(emdash_files[:4]))
+
 # ---------------------------------------------------------------- report
 failed = 0
 for label, ok, detail in results:

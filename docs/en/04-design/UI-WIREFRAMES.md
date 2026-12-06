@@ -72,7 +72,7 @@ The font stack lists Latin first and Thai after, so English text keeps its inten
 | Search and chat | /search | UC-04 | Search on the left, chat on the right, both behind the consent gate |
 | Entry history | /historyBoard | UC-03 | The same list component as /diary |
 | Settings | /setting | UC-06 | Export, delete, AI consent, language, log out |
-| Public landing | / | — | The marketing page; outside the six wireframes below |
+| Public landing | / | – | The marketing page; outside the six wireframes below |
 
 ## 6. Wireframes
 
