@@ -27,7 +27,7 @@ Out of scope: the detail of each quality requirement (in NFR-SPEC) and the actua
 
 Testing is risk-based, starting with what affects security, privacy and cost: per-user data isolation and authentication.
 
-Automated testing: unit and API contract tests use bun test. There are 97 tests today (78 server, 19 frontend), plus 108 browser tests across 7 device profiles. CI runs lint, audit, typecheck, unit tests, build and the Playwright smoke and axe checks on every push. The 259 quality checks must pass before a deploy, but they run locally only: the documents they inspect are gitignored and absent from a CI checkout.
+Automated testing: unit and API contract tests use bun test. There are 97 tests today (78 server, 19 frontend), plus 138 browser tests across 7 device profiles. CI runs lint, audit, typecheck, unit tests, build and the whole Playwright suite on every push. The 259 quality checks must pass before a deploy, but they run locally only: the documents they inspect are gitignored and absent from a CI checkout.
 
 Manual testing: accessibility inspection, load testing and cross-browser testing.
 
@@ -94,7 +94,7 @@ Concurrency check (12 November 2026): concurrent searches at the database layer 
 
 Concurrency rerun at 20 users (14 November 2026): p50 1.39 s, p95 10.49 s, and three HTTP 500 responses out of 200 requests. That is worse than the 30-user run, which returned no errors at all, so the problem is stability under high concurrency rather than latency growing with data size. The database connection pool limit has to be checked before TC-21 can be closed.
 
-Every route rate limited (14 November 2026): GET /notes returns 429 on request 61 and DELETE /notes/:id on request 31, both with Retry-After: 60. CI also runs three Playwright smoke tests and two axe accessibility tests on every push.
+Every route rate limited (14 November 2026): GET /notes returns 429 on request 61 and DELETE /notes/:id on request 31, both with Retry-After: 60. CI also runs the whole Playwright suite on every push: the smoke file holds three tests and the axe file two, each repeated across the seven device profiles.
 
 Per-route counter (14 November 2026): the counter was originally keyed on the user alone, so ten searches also consumed the image quota. Adding the route to the key separates the counters, and the code falls back to the original counter while the migration is unapplied, so deploying first cannot switch the limits off.
 

@@ -1301,3 +1301,18 @@ correct heat-map cell (for example R-04 at likelihood 5 and impact 5, R-11 at 2 
 R-09's "97 cases = 78 + 19, 2 CI workflows" matching `.github/workflows/ci.yml` and `uptime.yml`; R-15's
 residual note matching the manual `migrate --verify`; and the watch list naming the same five risks
 that the heat map puts at the top.
+
+## Page-level pass, D-20 (7 December)
+
+| # | Finding | Class | Status |
+| --- | --- | --- | --- |
+| 1 | The document said 108 browser tests across seven device profiles. `npx playwright test --list` reports **138 tests in 5 files** today | Material | **fixed** in both languages |
+| 2 | The CI sentence said three smoke tests and two axe tests run on every push. CI runs `playwright test`, which executes the whole suite across the seven profiles, so the sentence now says that and keeps the 3 + 2 file counts | Cosmetic | **fixed** in both languages |
+
+Verified while reading: 27 test cases with the status split 7 passed, 7 partly, 13 not started matching
+the text; 97 unit tests confirmed by running both suites (78 server, 19 frontend); the seven Playwright
+projects matching `playwright.config.ts`; CI running lint, audit, typecheck, unit tests, build and
+Playwright; the 259-check gate described as local only; the 6 December production evidence (401, 403,
+201, image 101,450 bytes, chat 908 bytes, 503) matching the recorded run; and the performance table
+keeping the 5 November p50 and 12 November p95 in separate rows with a note that they cannot be read as
+one distribution.
