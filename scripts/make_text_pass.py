@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import qa_pdf_text as q  # noqa: E402
 
 # Documents whose text was read line by line in the chat, not only checked by script.
-MANUAL = ["D-00", "D-01", "D-02", "D-03", "D-04", "D-05", "D-06", "D-07", "D-08", "D-09", "D-10", "D-11", "D-12", "D-13"]
+MANUAL = ["D-00", "D-01", "D-02", "D-03", "D-04", "D-05", "D-06", "D-07", "D-08", "D-09", "D-10", "D-11", "D-12", "D-13", "D-14"]
 
 
 def findings_for(review, doc_id):

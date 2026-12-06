@@ -26,17 +26,17 @@ Out of scope: data structure detail (in DATA-MODEL) and security measures (in NF
 
 ## 3. DFD Level 0 (context diagram)
 
-![Figure 3: DFD Level 0 (context diagram)](../../assets/diagrams/d14-dfd-l0.png)
+![Figure 1: DFD Level 0 (context diagram)](../../assets/diagrams/d14-dfd-l0.png)
 
 Entry text and queries cross the boundary to Google Gemini when an index is built, a summary is produced, a question is asked, or a prompt image is requested, and only when the server holds a consent record for the user. Without consent nothing leaves and the entry stays out of semantic search. In the demo only the seeded sample rows are sent, so text a visitor writes never leaves the server, and the mood painting is drawn on the server with no provider call. This is the boundary NFR-03 governs.
 
 ## 4. DFD Level 1
 
-![Figure 4a: DFD Level 1 – write and build the index](../../assets/diagrams/d14-dfd-l1a.png)
+![Figure 2a: DFD Level 1 – write and build the index](../../assets/diagrams/d14-dfd-l1a.png)
 
-![Figure 4b: DFD Level 1 – read, manage data and the session](../../assets/diagrams/d14-dfd-l1b.png)
+![Figure 2b: DFD Level 1 – read, manage data and the session](../../assets/diagrams/d14-dfd-l1b.png)
 
-Level 1 is split into two views because one diagram with eighteen flows cannot be read. 4a is writing an entry and building its index; 4b is reading, managing data and authentication. Both use the same processes and stores. The numbers on the lines (F1 to F18) are explained in this table.
+Level 1 is split into two views because one diagram with eighteen flows cannot be read. 2a is writing an entry and building its index; 2b is reading, managing data and authentication. Both use the same processes and stores. The numbers on the lines (F1 to F18) are explained in this table.
 
 | ID | From → to | Data |
 | --- | --- | --- |

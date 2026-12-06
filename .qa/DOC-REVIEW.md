@@ -1214,3 +1214,16 @@ every AI route calling `denyWithoutConsent` (`modules/ai/ai.ts` lines 44, 94, 11
 note that SEQ-02, SEQ-03 and SEQ-04 begin with the consent check is correct; the demo sample filter;
 and `DELETE /data` used in a single call in SEQ-05. The English edition grew to nine pages because the
 summary table now starts on page 2; the layout check reports no orphan heading and no split figure.
+
+## Page-level pass, D-14 (7 December)
+
+| # | Finding | Class | Status |
+| --- | --- | --- | --- |
+| 1 | The context diagram was captioned "Figure 3" and the two Level 1 halves "4a" and "4b", although they are the only three images in the document | Cosmetic | **fixed**: 1, 2a, 2b, and the body sentence that refers to them |
+| 2 | Version 1.0 with a last-updated line from 5 December | Cosmetic | **fixed**: 1.1, 7 December 2026 |
+
+Verified while reading: 18 flows (F1 to F18) in the table, the process and store list matching the
+diagrams, the PII inventory matching what leaves the system (content and date in the chat context,
+tag excluded, `rag.ts` builds `[date]: content`), the cookie row matching `lib/cookies.ts`
+(httpOnly, SameSite=Lax, Secure in production), the consent 403 path, the demo sample scope, and the
+free-tier wording matching the Gemini API terms.
