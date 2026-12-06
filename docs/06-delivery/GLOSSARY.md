@@ -8,10 +8,10 @@
 | หัวข้อ | รายละเอียด |
 | --- | --- |
 | ชื่อเอกสาร | Glossary |
-| เวอร์ชัน | 1.0 |
+| เวอร์ชัน | 1.1 |
 | วันที่จัดทำ | 15 ตุลาคม 2569 |
 | ผู้จัดทำ | Business Analyst / System Analyst (เจ้าของผลงาน) |
-| สถานะ | ผ่านการตรวจทานรอบ 1 (25 ตุลาคม 2569) |
+| สถานะ | ผ่านการตรวจทานรอบ 1 (25 ตุลาคม 2569) และเพิ่มศัพท์ของงานธันวาคมเมื่อ 6 ธันวาคม 2569 |
 
 ## 2. Purpose
 
@@ -46,6 +46,7 @@
 | ศัพท์ | ความหมาย (ไทย/อังกฤษ) | อ้างอิง |
 | --- | --- | --- |
 | AI | ปัญญาประดิษฐ์ (Artificial Intelligence) | ADR, API-CONTRACT |
+| append-only log | บันทึกที่เพิ่มได้อย่างเดียว ไม่แก้และไม่ลบ ใช้เก็บเหตุการณ์ความยินยอม | DATA-MODEL, ADR-13 |
 | MoSCoW | วิธีจัดลำดับความสำคัญ Must, Should, Could, Won't | SRS, ROADMAP |
 | PDPA | พระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล | NFR-SPEC, DFD-PRIVACY |
 | PII | Personally Identifiable Information (ข้อมูลส่วนบุคคล) | DFD-PRIVACY |
@@ -56,17 +57,23 @@
 | BA | นักวิเคราะห์ธุรกิจ (Business Analyst) | หลายเอกสาร |
 | DPO | ผู้คุ้มครองข้อมูลส่วนบุคคล (Data Protection Officer) | STAKEHOLDER-MATRIX |
 | embedding | เวกเตอร์ตัวแทนข้อมูล (ข้อความ) เพื่อค้นหาเชิงความหมาย | DATA-MODEL, ADR |
-| gemini-3.5-flash | โมเดลแชทของ Google Gemini | AI module, ADR |
+| ETag | ตัวระบุเวอร์ชันของภาพสำหรับแคช เมื่อตรงกันระบบตอบ 304 โดยไม่วาดใหม่ | API-CONTRACT |
+| gemini-3-flash-preview | โมเดลแชตค่าเริ่มต้นของ Google Gemini (เดิมตั้ง `gemini-3.5-flash` แต่โมเดลนั้นไม่ตอบบน API) | AI module, ADR-08 |
 | HNSW | Hierarchical Navigable Small World (ดัชนีเวกเตอร์) | DATA-MODEL, NFR-SPEC |
 | localStorage | พื้นที่เก็บข้อมูลฝั่งเบราว์เซอร์ (ไม่ใช้เก็บ session แล้วตั้งแต่ ADR-10) | ADR-06, ADR-10 |
+| mood | กลุ่มอารมณ์แปดกลุ่ม พร้อมความเข้ม 1 ถึง 3 และส่วนผสมที่ถ่วงน้ำหนัก | SRS (FR-18), DATA-MODEL |
+| mood painting | ภาพที่วาดจากค่าอารมณ์บนเซิร์ฟเวอร์ ไม่เรียกผู้ให้บริการ AI | SRS (FR-19), API-CONTRACT |
 | httpOnly cookie | คุกกี้ที่ JavaScript อ่านไม่ได้ ใช้เก็บ session | ADR-10, API-CONTRACT |
+| is_sample | ธงบนบันทึกตัวอย่าง เดโมส่งเฉพาะแถวนี้ไปยังผู้ให้บริการ AI | DATA-MODEL, ADR-14 |
 | rate limit | การจำกัดจำนวนครั้งที่เรียกต่อผู้ใช้ในหนึ่งช่วงเวลา | API-CONTRACT, RISK-REGISTER |
-| CI | Continuous Integration: ตรวจ typecheck test และ build อัตโนมัติ | TEST-PLAN |
+| CI | Continuous Integration: รัน lint, audit, typecheck, unit test, build และ Playwright smoke กับ axe อัตโนมัติ | TEST-PLAN, DEPLOYMENT |
+| consent | ความยินยอมของผู้ใช้ก่อนส่งข้อความไปยังผู้ให้บริการ AI บังคับที่เซิร์ฟเวอร์ | NFR-03, ADR-13, API-CONTRACT |
 | Google Gemini | ผู้ให้บริการ AI (free tier ผ่าน Google AI Studio) | ADR, DFD-PRIVACY |
 | pgvector | ส่วนขยาย PostgreSQL สำหรับเวกเตอร์ | DATA-MODEL, ADR |
 | prompt | คำสั่งให้ AI สร้างผลลัพธ์ | ADR, FR-11 |
 | RAG | Retrieval-Augmented Generation (ค้นคืนก่อนสร้างคำตอบ) | ADR, SEQUENCE-DIAGRAMS |
 | RLS | Row Level Security (การควบคุมระดับแถว) | DATA-MODEL, ADR |
+| schema migration | ไฟล์ SQL ที่เปลี่ยนโครงสร้างฐานข้อมูล ทีละไฟล์ พร้อม checksum ที่บันทึกไว้ | DEPLOYMENT, ADR |
 | SA | นักวิเคราะห์ระบบ (System Analyst) | หลายเอกสาร |
 | semantic search | การค้นหาเชิงความหมาย | FR-09, API-CONTRACT |
 | Supabase | โซลูชันปลายทางสำหรับฐานข้อมูลและ Auth | C4-ARCHITECTURE |

@@ -242,6 +242,30 @@ check(
     f"case study count against {cr_rows}",
 )
 
+# D-24 defined the model that does not answer and stopped before the December terms.
+glossary = read(DOCS, "06-delivery", "GLOSSARY.md")
+glossary_en = read(DOCS, "en", "06-delivery", "GLOSSARY.md")
+check(
+    "the glossary defines the model in use",
+    "gemini-3-flash-preview" in glossary
+    and "gemini-3-flash-preview" in glossary_en
+    and "| gemini-3.5-flash |" not in glossary
+    and "| gemini-3.5-flash |" not in glossary_en,
+    "gemini-3-flash-preview named",
+)
+december_terms = ["consent", "is_sample", "mood painting", "schema migration"]
+check(
+    "the glossary covers the December terms",
+    all(term in glossary for term in december_terms)
+    and all(term in glossary_en for term in december_terms),
+    "all four terms present",
+)
+check(
+    "the glossary describes what CI runs",
+    "lint" in glossary and "lint" in glossary_en,
+    "lint named",
+)
+
 api = read(DOCS, "04-design", "API-CONTRACT.md")
 endpoints = count_lines(api, r"^\|\s*\d+\s*\|\s*(?:GET|POST|PATCH|PUT|DELETE)\s*\|")
 check("endpoints = 22", endpoints == 22, str(endpoints))

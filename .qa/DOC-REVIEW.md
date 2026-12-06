@@ -1005,3 +1005,23 @@ to change, so the trace runs both ways.
 
 **Checks (4).** The log must hold 16 rows, CR-09 must be closed, the consent entry must name the
 table it created, and the case study must state the same count.
+
+## D-24 Glossary (read 6 December)
+
+Read in full: 76 lines Thai and 78 English, checked against the code, the ADRs and the documents
+that use each term. This closes the 25-document read.
+
+| # | Finding | Evidence | Class | Status |
+| --- | --- | --- | --- | --- |
+| 1 | The glossary defined `gemini-3.5-flash` as the chat model. The default is `gemini-3-flash-preview`, and 3.5 does not answer on either API surface | `lib/ai-config.ts`, ADR-08 update | Material | **fixed**: the row names the model in use and why it changed |
+| 2 | The December vocabulary was absent: consent, append-only log, `is_sample`, mood, mood painting, schema migration, ETag | ADR-13, ADR-14, FR-18, FR-19 | Material | **fixed**: seven terms added in both languages |
+| 3 | CI was described as typecheck, tests and build. It also runs lint, audit, the Playwright smoke and axe checks | `ci.yml` | Minor | **fixed** |
+| 4 | Version 1.0 with no record of this review | D-24 section 1 | Cosmetic | **fixed**: version 1.1 with the review date |
+
+**The read is complete.** All 25 documents have now been read in both languages, checked against the
+code or the run that proves them, and rebuilt as PDFs. The remaining open items are not documents:
+UAT has no outside tester, the test plan's exit criteria are unmet, R-15 still relies on a manual
+step, and the blueprint HTML lives outside this repository and needs its own deploy.
+
+**Checks (3).** The glossary must name the model in use, must cover the four December terms, and must
+say what CI actually runs.
