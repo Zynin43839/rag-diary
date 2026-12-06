@@ -13,7 +13,7 @@
 | Author | Business Analyst / System Analyst (project owner) |
 | Project type | Self-initiated personal project |
 | Prepared | 15 October 2026 |
-| Last updated | 1 December 2026 |
+| Last updated | 7 December 2026 |
 | Roles covered | Business analysis, system analysis, documentation |
 
 ## 2. Executive summary
@@ -48,11 +48,11 @@ The work began with understanding the stakeholders and the current situation, th
 
 | Output | Document | Substance |
 | --- | --- | --- |
-| Business requirements | PRODUCT-BRIEF | 6 problems, 5 goals, scope and measures |
+| Business requirements | PRODUCT-BRIEF | 5 problems, 5 goals, scope and measures |
 | Stakeholder view | STAKEHOLDER-MATRIX | 9 groups with power, interest and a communication plan |
 | Current and target state | AS-IS-TO-BE | 6 pain points and 7 gaps, tied to requirements |
 | Requirements | SRS | 18 FRs and 8 NFRs, each with a verification method |
-| User stories | USER-STORIES | 10 stories with Given/When/Then acceptance criteria |
+| User stories | USER-STORIES | 12 stories with Given/When/Then acceptance criteria |
 | Use cases | USE-CASES | 6 cases with main, alternative and exception paths |
 | Business rules | BUSINESS-RULES | 10 rules in three groups |
 | Traceability | TRACEABILITY-MATRIX | 26 rows linking requirements to test cases |
@@ -70,7 +70,7 @@ Requirements were turned into models and specifications a development team can a
 | Personal data flow | DFD-PRIVACY | Trust boundaries and the points where data leaves |
 | Screen structure | UI-WIREFRAMES | 6 screens with the real palette and fonts |
 | API contract | API-CONTRACT | 22 endpoints with example payloads |
-| Decision records | ADR | 11 architecture decisions |
+| Decision records | ADR | 14 architecture decisions |
 
 ## 8. Quality assurance
 
@@ -87,7 +87,7 @@ Quality was made measurable, mapped to the characteristics of ISO/IEC 25010:2023
 
 | Output | Document | Substance |
 | --- | --- | --- |
-| Delivery plan | ROADMAP | 3 releases with MoSCoW priorities |
+| Delivery plan | ROADMAP | 4 releases with MoSCoW priorities |
 | Change log | CHANGE-REQUEST-LOG | 16 real requests (CR-01 to CR-16) with impact analysis |
 | Glossary | GLOSSARY | Codes and technical terms in one place |
 
@@ -99,7 +99,7 @@ Tangible outputs for a portfolio:
 
 | Output | Detail | Location |
 | --- | --- | --- |
-| 25 documents | Markdown is the source of truth, with a PDF for each (A4, Cordia New) | docs/ and output/pdf/ |
+| 25 documents | Markdown is the source of truth, with a PDF for each (A4) | docs/ and output/pdf/ |
 | 22-slide deck | Problem, architecture, data, privacy, quality and delivery plan, with speaker notes | output/presentation/ |
 | 30-second clip | Tells the project story with real screens and diagrams from the documents | output/clip/ |
 | Working system | Frontend and API deployed separately on Vercel, with a Supabase database | rag-diary-app.vercel.app and rag-diary-api.vercel.app |
@@ -118,16 +118,16 @@ A second lesson is that quality has to be written so it can be measured. If qual
 
 ## 13. Document links
 
-Links marked (TH) point to the Thai edition until that document is translated.
+All documents are available in English. DOCUMENT-PLAN remains Thai only.
 
 | Group | Documents |
 | --- | --- |
-| Package | [README](../README.md), [DOCUMENT-PLAN](../../DOCUMENT-PLAN.md) (TH), CASE-STUDY (this document) |
-| Discovery | [PRODUCT-BRIEF](../../01-discovery/PRODUCT-BRIEF.md) (TH), [STAKEHOLDER-MATRIX](../../01-discovery/STAKEHOLDER-MATRIX.md) (TH), [AS-IS-TO-BE](../../01-discovery/AS-IS-TO-BE.md) (TH) |
-| Requirements | [SRS](../../02-requirements/SRS.md) (TH), [USER-STORIES](../../02-requirements/USER-STORIES.md) (TH), [USE-CASES](../../02-requirements/USE-CASES.md) (TH), [BUSINESS-RULES](../../02-requirements/BUSINESS-RULES.md) (TH), [TRACEABILITY-MATRIX](../../02-requirements/TRACEABILITY-MATRIX.md) (TH) |
-| Modelling | [PROCESS-FLOWS](../../03-modeling/PROCESS-FLOWS.md) (TH), [C4-ARCHITECTURE](../../03-modeling/C4-ARCHITECTURE.md) (TH), [DATA-MODEL](../../03-modeling/DATA-MODEL.md) (TH), [SEQUENCE-DIAGRAMS](../../03-modeling/SEQUENCE-DIAGRAMS.md) (TH), [DFD-PRIVACY](../../03-modeling/DFD-PRIVACY.md) (TH) |
-| Design | [UI-WIREFRAMES](../../04-design/UI-WIREFRAMES.md) (TH), [API-CONTRACT](../../04-design/API-CONTRACT.md) (TH), [ADR](../../04-design/ADR.md) (TH) |
-| Quality | [NFR-SPEC](../../05-quality/NFR-SPEC.md) (TH), [RISK-REGISTER](../../05-quality/RISK-REGISTER.md) (TH), [TEST-PLAN](../../05-quality/TEST-PLAN.md) (TH), [UAT](../../05-quality/UAT.md) (TH) |
-| Delivery | [ROADMAP](../../06-delivery/ROADMAP.md) (TH), [CHANGE-REQUEST-LOG](../../06-delivery/CHANGE-REQUEST-LOG.md) (TH), [GLOSSARY](../../06-delivery/GLOSSARY.md) (TH) |
+| Package | [README](../README.md), [DOCUMENT-PLAN](../../DOCUMENT-PLAN.md) (Thai only), CASE-STUDY (this document) |
+| Discovery | [PRODUCT-BRIEF](../01-discovery/PRODUCT-BRIEF.md), [STAKEHOLDER-MATRIX](../01-discovery/STAKEHOLDER-MATRIX.md), [AS-IS-TO-BE](../01-discovery/AS-IS-TO-BE.md) |
+| Requirements | [SRS](../02-requirements/SRS.md), [USER-STORIES](../02-requirements/USER-STORIES.md), [USE-CASES](../02-requirements/USE-CASES.md), [BUSINESS-RULES](../02-requirements/BUSINESS-RULES.md), [TRACEABILITY-MATRIX](../02-requirements/TRACEABILITY-MATRIX.md) |
+| Modelling | [PROCESS-FLOWS](../03-modeling/PROCESS-FLOWS.md), [C4-ARCHITECTURE](../03-modeling/C4-ARCHITECTURE.md), [DATA-MODEL](../03-modeling/DATA-MODEL.md), [SEQUENCE-DIAGRAMS](../03-modeling/SEQUENCE-DIAGRAMS.md), [DFD-PRIVACY](../03-modeling/DFD-PRIVACY.md) |
+| Design | [UI-WIREFRAMES](../04-design/UI-WIREFRAMES.md), [API-CONTRACT](../04-design/API-CONTRACT.md), [ADR](../04-design/ADR.md) |
+| Quality | [NFR-SPEC](../05-quality/NFR-SPEC.md), [RISK-REGISTER](../05-quality/RISK-REGISTER.md), [TEST-PLAN](../05-quality/TEST-PLAN.md), [UAT](../05-quality/UAT.md) |
+| Delivery | [ROADMAP](../06-delivery/ROADMAP.md), [CHANGE-REQUEST-LOG](../06-delivery/CHANGE-REQUEST-LOG.md), [GLOSSARY](../06-delivery/GLOSSARY.md) |
 
 > Everything lives in the project's docs folder, with DOCUMENT-PLAN as the central register.
