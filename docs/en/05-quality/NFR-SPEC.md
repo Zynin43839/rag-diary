@@ -10,10 +10,11 @@
 | Item | Detail |
 | --- | --- |
 | Document | Non-Functional Requirements Specification |
-| Version | 1.0 |
+| Version | 1.1 |
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
 | Status | Reviewed, round 1 (25 October 2026) |
+| Last updated | 7 December 2026 (criteria, measures and results checked against the code and real runs) |
 | Related documents | SRS, TRACEABILITY-MATRIX, TEST-PLAN, C4-ARCHITECTURE |
 
 ## 2. Purpose and scope

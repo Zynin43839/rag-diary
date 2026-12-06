@@ -1274,3 +1274,17 @@ the ADR-08 update matching `ai-config.ts` (chat `gemini-3-flash-preview`, embed
 ADR-12 painting details matching `modules/image/image.ts`; ADR-13's five guarded routes matching the
 five `denyWithoutConsent` calls and the `2026-12-04` policy version; and ADR-14's
 `DEMO_SAMPLE_ONLY !== 'false'` default and the `is_sample` filter in both search functions.
+
+## Page-level pass, D-18 (7 December)
+
+| # | Finding | Class | Status |
+| --- | --- | --- | --- |
+| 1 | The document control block had no last-updated row | Cosmetic | **fixed**: 1.1, 7 December 2026 |
+
+Verified while reading: eight v1.0 NFRs plus NFR-09 marked as planned and excluded from the count; the
+ISO/IEC 25010:2023 mapping using the 2023 names (Interaction Capability, Flexibility); NFR-02 excluding
+the public routes exactly as the SRS now does; NFR-04's live region or `role="alert"` matching
+`login/page.tsx`, `SemanticSearch.tsx` and `toast.tsx` (`aria-live="polite"`); NFR-05's 502/503 codes
+matching the API; the 12 November measurements (p95 1.31 s at 5,000 entries, 2.78 s at 10 concurrent,
+3.51 s at 30, reported honestly as slightly over target); and NFR-07's split between the front-end
+type check and the 78 server tests.
