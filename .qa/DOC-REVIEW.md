@@ -925,3 +925,24 @@ and return without error, which is what keeps the currently deployed server work
 **What is still not proven.** The new code is not deployed, so the 403 consent path and the
 sample-only filter have not run against production. That is the next step, and it needs its own
 approval.
+
+## D-20 Test Plan (read 6 December)
+
+Read in full: 146 lines Thai and 149 English, checked against `ci.yml`, `playwright.config.ts`,
+the test tree and the production checks run earlier the same day.
+
+| # | Finding | Evidence | Class | Status |
+| --- | --- | --- | --- | --- |
+| 1 | The strategy said full browser testing "still needs Playwright, which is not installed". Playwright is a dev dependency, the config has seven projects, CI installs three engines and runs the smoke and axe checks on every push | `frontend/package.json`, `playwright.config.ts`, `ci.yml` e2e job | Material | **fixed**: both editions describe the tooling that exists |
+| 2 | The strategy placed the 257-check quality gate in CI. `ci.yml` says the opposite: the documents it inspects are gitignored, so it runs locally | `ci.yml` header comment | Material | **fixed**: the checklist is described as a local pre-deploy gate, CI is described as lint, audit, typecheck, tests, build and e2e |
+| 3 | Every case was "Not started", although the same document recorded smoke passes for TC-01 to TC-04, TC-09, TC-13 and TC-14, a p95 pass for TC-16, and the concurrency failure for TC-21 | D-20 sections 6 and 7 | Material | **fixed**: seven cases marked passed on smoke or load evidence, seven marked partly, the rest still not started |
+| 4 | The exit criteria and the Thai references stopped at TC-25 while the plan holds 27 cases | D-20 sections 7 and 10 | Minor | **fixed**: both now reach TC-27 |
+| 5 | The performance table put p50 and max from the 30-entry run beside a p95 from the 5,000-entry run, which reads as one distribution | D-20 section 7.1 | Material | **fixed**: a run column names the source of each row, with a sentence saying the numbers cannot be read together |
+| 6 | The 6 December production checks were not recorded anywhere in the plan | this session's run | Minor | **fixed**: a paragraph records 403 before consent, 201 on grant, 200 on search, 200 on the painting, 200 on chat and 503 on the image route |
+
+**What the statuses do not claim.** "Passed (smoke)" means the path answered correctly in the
+recorded run, not that the case was executed formally with all its branches. "Partly" names the
+branch that was seen. The plan still has no formal run for most cases, and the exit criteria say so.
+
+**Checks (4).** The plan must not claim Playwright is missing, must keep the QA checklist outside
+CI, must reach TC-27 in its exit criteria, and must carry the production consent evidence.

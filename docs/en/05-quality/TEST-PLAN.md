@@ -10,10 +10,10 @@
 | Item | Detail |
 | --- | --- |
 | Document | Test Plan |
-| Version | 1.1 |
+| Version | 1.2 |
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
-| Status | Reviewed, round 1 (25 October 2026); test evidence added 14 November 2026 |
+| Status | Reviewed, round 1 (25 October 2026); test evidence added 14 November 2026; tooling and statuses reviewed 6 December 2026 |
 | Related documents | SRS, NFR-SPEC, TRACEABILITY-MATRIX, USE-CASES |
 
 ## 2. Purpose and scope
@@ -27,7 +27,7 @@ Out of scope: the detail of each quality requirement (in NFR-SPEC) and the actua
 
 Testing is risk-based, starting with what affects security, privacy and cost: per-user data isolation and authentication.
 
-Automated testing: unit and API contract tests use bun test. There are 97 tests today (78 server, 19 frontend), plus 108 browser tests across 7 device profiles and 257 quality checks that must pass before a deploy and they run in CI on every push alongside typecheck and build. Full end-to-end browser testing still needs Playwright, which is not installed in the project, so system testing is manual this round, with smoke tests against production.
+Automated testing: unit and API contract tests use bun test. There are 97 tests today (78 server, 19 frontend), plus 108 browser tests across 7 device profiles. CI runs lint, audit, typecheck, unit tests, build and the Playwright smoke and axe checks on every push. The 257 quality checks must pass before a deploy, but they run locally only: the documents they inspect are gitignored and absent from a CI checkout.
 
 Manual testing: accessibility inspection, load testing and cross-browser testing.
 
@@ -56,33 +56,33 @@ All cases start as Not started until they are actually run.
 
 | ID | Description | Verifies | Level | Type | Status |
 | --- | --- | --- | --- | --- | --- |
-| TC-01 | Register succeeds, and is refused for an invalid email or a password shorter than 6 characters | FR-01 | System | Automated | Not started |
-| TC-02 | Login succeeds, a wrong password is reported, and an expired access token is renewed with the refresh token | FR-02 | System | Automated | Not started |
-| TC-03 | Logout discards the token | FR-03 | System | Automated | Not started |
-| TC-04 | A new entry is written with a tag | FR-04 | System | Automated | Not started |
+| TC-01 | Register succeeds, and is refused for an invalid email or a password shorter than 6 characters | FR-01 | System | Automated | Passed (smoke) |
+| TC-02 | Login succeeds, a wrong password is reported, and an expired access token is renewed with the refresh token | FR-02 | System | Automated | Partly (login) |
+| TC-03 | Logout discards the token | FR-03 | System | Automated | Passed (smoke) |
+| TC-04 | A new entry is written with a tag | FR-04 | System | Automated | Passed (smoke) |
 | TC-05 | The semantic index is built automatically when an entry is created | FR-05 | Integration | Automated | Not started |
 | TC-06 | The user's own entries are listed, newest first | FR-06 | System | Automated | Not started |
 | TC-07 | Editing an entry rebuilds its index | FR-07 | System | Automated | Not started |
 | TC-08 | Deleting an entry removes it from the list | FR-08 | System | Automated | Not started |
-| TC-09 | Semantic search returns related results | FR-09 | System | Automated | Not started |
-| TC-10 | Chat answers are grounded in the user's entries | FR-10 | System | Automated | Not started |
+| TC-09 | Semantic search returns related results | FR-09 | System | Automated | Passed (smoke) |
+| TC-10 | Chat answers are grounded in the user's entries | FR-10 | System | Automated | Partly (answer returned) |
 | TC-11 | A mood summary and an image prompt are returned | FR-11 | System | Automated | Not started |
 | TC-12 | An image is generated from the prompt and its URL is returned | FR-12 | System | Manual | Not started |
-| TC-13 | Exporting returns a complete file | FR-13 | System | Automated | Not started |
-| TC-14 | Deleting all data leaves nothing behind | FR-14 | System | Automated | Not started |
+| TC-13 | Exporting returns a complete file | FR-13 | System | Automated | Passed (smoke) |
+| TC-14 | Deleting all data leaves nothing behind | FR-14 | System | Automated | Passed (smoke) |
 | TC-15 | Two users cannot see each other's data | FR-15 | System | Automated | Not started |
-| TC-16 | Search time stays within 3.5 seconds at p95 | NFR-01 | System | Manual (load) | Not started |
-| TC-17 | No cross-user access is found and every data endpoint requires authentication | NFR-02 | System | Automated | Not started |
-| TC-18 | Consent is requested before data leaves, and data can be managed | NFR-03 | System | Manual | Not started |
+| TC-16 | Search time stays within 3.5 seconds at p95 | NFR-01 | System | Manual (load) | Passed (p95 1.31 s) |
+| TC-17 | No cross-user access is found and every data endpoint requires authentication | NFR-02 | System | Automated | Partly (401/403 and RLS) |
+| TC-18 | Consent is requested before data leaves, and data can be managed | NFR-03 | System | Manual | Partly (403 to 201 to withdraw) |
 | TC-19 | Every flow works by keyboard and status messages are readable | NFR-04 | System | Manual | Not started |
 | TC-20 | The system stays usable when an external service fails | NFR-05 | Integration | Manual | Not started |
-| TC-21 | Response time stays stable as data grows | NFR-06 | System | Manual (load) | Not started |
+| TC-21 | Response time stays stable as data grows | NFR-06 | System | Manual (load) | Partly (500s at 20 users) |
 | TC-22 | Type checking passes and no data access code is duplicated | NFR-07 | Unit | Automated | Not started |
 | TC-23 | Rendering is correct across browsers and screen sizes | NFR-08 | System | Manual | Not started |
-| TC-24 | When the image provider quota is exhausted, the page states the reason and offers the on-device mood card | FR-12, NFR-05 | Both | Manual | Not started |
+| TC-24 | When the image provider quota is exhausted, the page states the reason and offers the on-device mood card | FR-12, NFR-05 | Both | Manual | Partly (503 with a reason) |
 | TC-25 | Request a recovery link, set a new password and sign in with it | FR-16 | System | Manual | Not started |
 | TC-26 | Mood, intensity and blend through the whole cycle: create, read back, edit the mood without touching the text, clear it and keep the entry, and find the values in the export | FR-18, FR-13 | System | Automated | Not started |
-| TC-27 | The mood painting is drawn on the server with no outbound request, answers 400 without a mood or a blend, and 304 on a matching etag | FR-19 | System | Automated | Not started |
+| TC-27 | The mood painting is drawn on the server with no outbound request, answers 400 without a mood or a blend, and 304 on a matching etag | FR-19 | System | Automated | Partly (200 image/jpeg) |
 
 First run (25 October 2026): parts of TC-01 and TC-02 passed (short password and malformed email were refused). Cases that need the database and the AI provider could not run because the Supabase project for the test environment was unavailable (the host name did not resolve), so their status stays Not started until the environment is restored.
 
@@ -102,22 +102,26 @@ Agent-as-user run (Microfish, 14 November 2026): two personas across five scenar
 
 Test data hygiene (14 November 2026): the agent transcripts are committed as evidence and carried the test-account password, 24 occurrences across 10 files. Credentials are now filtered before the file is written, the existing files are scrubbed, and a script deletes the test accounts. The lesson is to filter at write time, not at commit time.
 
+Production check after the schema deploy (6 December 2026): `GET /consent` answered 401 without a session, search before consent answered 403 `consent_required`, granting answered 201 with policy `2026-12-04`, and search then answered 200 with a sample entry. The mood painting answered 200 `image/jpeg`, 101,450 bytes with an etag; chat answered 200 `text/plain`, 908 bytes; `/ai/imagine` answered 503 `image_unavailable` as designed.
+
 ## 7. Entry and exit criteria
 
 Entry criteria: requirements are stable, the environment is ready, test data is ready, and the build passes type checking.
 
-Exit criteria: 100 percent of test cases run, a pass rate of at least 95 percent, every Must requirement passing, at least 80 percent of Should requirements passing, no open critical or high defects, and TC-16 to TC-25 all passing.
+Exit criteria: 100 percent of test cases run, a pass rate of at least 95 percent, every Must requirement passing, at least 80 percent of Should requirements passing, no open critical or high defects, and TC-16 to TC-27 all passing.
 
 ### 7.1 Latest performance measurement (5 November 2026)
 
 Measured on production (rag-diary-api.vercel.app) with one test account, 30 entries and 20 Thai queries.
 
-| Measure | Result |
-| --- | --- |
-| p50 | 2.39 seconds |
-| p95 | 1.31 seconds (load test 12 Nov 2026: 5,000 entries, 100 requests) |
-| max | 3.32 seconds |
-| Against NFR-01 (p95 within 3.5 seconds) | Pass |
+| Measure | Result | Run |
+| --- | --- | --- |
+| p50 | 2.39 seconds | 5 Nov 2026, 30 entries and 20 queries |
+| max | 3.32 seconds | 5 Nov 2026, same run |
+| p95 | 1.31 seconds | 12 Nov 2026, 5,000 entries and 100 requests |
+| Against NFR-01 (p95 within 3.5 seconds) | Pass | uses the p95 from the 12 Nov run |
+
+The p50 and the p95 come from different runs, so they cannot be read as one distribution.
 
 Most of the time is the external embedding call, which sits on every query. That time has not yet been separated from the database search time, so it has to be measured separately before deciding on an architecture change or a further revision of the NFR target.
 

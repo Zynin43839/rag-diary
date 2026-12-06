@@ -100,6 +100,31 @@ check(
     and "every data endpoint requires authentication" in test_plan_en,
     "TC-17 still says every endpoint",
 )
+# D-20 said Playwright was not installed while CI ran it, and placed the 257-check
+# checklist in CI when the documents it inspects are gitignored.
+check(
+    "the test plan names the browser tooling that exists",
+    "Playwright" in test_plan
+    and "ยังไม่ได้ติดตั้ง" not in test_plan
+    and "not installed in the project" not in test_plan_en
+    and "Playwright smoke" in test_plan_en,
+    "the plan still says the browser tests are missing",
+)
+check(
+    "the test plan keeps the QA checklist outside CI",
+    "รันในเครื่องเท่านั้น" in test_plan and "run locally only" in test_plan_en,
+    "the plan still claims the checklist runs in CI",
+)
+check(
+    "the test plan's exit criteria cover all 27 cases",
+    "TC-16 ถึง TC-27" in test_plan and "TC-16 to TC-27" in test_plan_en,
+    "a criterion still stops at TC-25",
+)
+check(
+    "the test plan records the production consent check",
+    test_plan.count("consent_required") >= 1 and test_plan_en.count("consent_required") >= 1,
+    "the 403 evidence is missing",
+)
 
 api = read(DOCS, "04-design", "API-CONTRACT.md")
 endpoints = count_lines(api, r"^\|\s*\d+\s*\|\s*(?:GET|POST|PATCH|PUT|DELETE)\s*\|")
