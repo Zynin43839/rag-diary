@@ -1,6 +1,6 @@
 # Session Handoff
 
-Last updated: 1 December 2026
+Last updated: 7 December 2026
 
 This file is the continuity record for the RAG-Diary project. It states what is
 verified, what is still open, and which actions need a human because an agent
@@ -9,6 +9,65 @@ cannot perform them.
 **Start with `.qa/STATUS.md`.** It is one page: every open problem with its fix, what
 was closed this week, and where each register lives. The sections below are the
 detailed history behind it.
+
+---
+
+## 0.4 Session 7 December 2026 - page-level text pass, one document at a time
+
+**Owner's instruction:** deploy every changed file, then read every document page by page from the
+extracted PDF text, in both languages, check each claim against the code, the routes, the migrations
+or a real run, fix in place and rebuild the PDF. The owner reviews the visual format afterwards.
+
+**State at the time of this handoff**
+
+| Item | Value |
+| --- | --- |
+| Content review | 25/25 documents read in both languages (`.qa/DOC-REVIEW.md`) |
+| Page-level pass read line by line | D-00 to D-04 (both languages) |
+| Next document | **D-05 SRS**, 366 lines, 12 Thai / 15 English pages |
+| PDF text fidelity | 25 x 2 files, 0 missing blocks, 0 U+FFFD |
+| Stated counts | 0 mismatches against the registers |
+| References and links | 0 undefined identifiers, 0 broken relative links |
+| PDF layout | 50 files, 0 orphan headings, 0 split figures |
+| Gate | 259 checks PASS; facts checker 151 PASS |
+| Live portfolio | `https://oranut-blueprint.vercel.app` serves the rebuilt PDFs (hash check in the gate) |
+
+**Fixes in this session's page pass**
+
+- D-00: version 1.1, 7 December 2026, status line; 25 documents, 22-slide deck, 30.000 s clip and
+  26/26 traceability rows all verified.
+- D-01: ADR 11 to 14, user stories 10 to 12, roadmap 3 to 4 releases, English "6 problems" to 5;
+  all 26 English links repointed to `docs/en` and the "(TH)" markers removed.
+- D-02: version and date; the business-risk codes BR-01..03 collided with Business Rules, renamed
+  RB-01..03 and RB added to the glossary.
+- D-03: Administrator cited FR-16, corrected to FR-17; the single figure renumbered from 4 to 1.
+- D-04: version and date only; counts, figures and requirement references all matched.
+
+**Tools added (all in the gate)**
+
+| Script | What it proves |
+| --- | --- |
+| `scripts/qa_pdf_text.py --all` | every heading, paragraph, table cell and image caption reaches the PDF |
+| `scripts/qa_doc_claims.py` | every stated count matches the register that owns it |
+| `scripts/qa_doc_refs.py` | every FR/NFR/UC/TC/ADR/R/CR reference and relative link exists |
+| `scripts/qa_pdf_layout.py` | no heading ends a page, no figure splits from its caption |
+
+**How to continue after a compact**
+
+1. Read `.qa/TEXT-PASS.md`: one row per document, pages, blocks, missing count, how it was checked.
+2. Run `python scripts/qa_pdf_text.py D-05` (add `--en` for English) and read the dump path it prints.
+3. Check the document's claims against the code or register, fix the Markdown in place, then
+   `python scripts/build_docs_pdf.py D-05` (and `--en`), then `python scripts/sync_portfolio_pdfs.py`
+   to copy into the portfolio, then commit both repositories and push.
+4. Rebuild nothing else; the gate re-checks the whole set.
+
+**Still open, not documents**
+
+- UAT has 0 of 8 scenarios run and no outside tester; acceptance has not been granted.
+- The test plan's exit criteria are unmet (7 passed, 7 partly, 13 not started).
+- 197 prose flags remain (127 colons, 91 numbers without citation); em dashes are at zero.
+- R-15 depends on a manual `bun run migrate --verify` until CI has `SUPABASE_DB_URL`.
+- The 30-second clip exists but the portfolio publishes the 2:50 film only.
 
 ---
 
