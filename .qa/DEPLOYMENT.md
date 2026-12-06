@@ -1,8 +1,8 @@
 # Deployment and observability register — RAG-Diary
 
-Written 24 November 2026. Deployment targets are read from the repo's own config;
-the live hosts were **not** contacted during this pass, so treat the URLs as
-"what the config points at", not as verified uptime.
+Written 24 November 2026. Deployment targets are read from the repo's own config.
+The live hosts were **not** contacted in that first pass; the checks dated 6 December
+in section 8 did contact production, and those rows are measured rather than read.
 
 ---
 
@@ -204,3 +204,11 @@ mirrored somewhere (for example `vercel build` in CI, uploaded as an artifact).
 | 2026-11-24 | missing-variable behaviour | `ok:false` with the missing name when a required variable is unset |
 | 2026-11-24 | `ci.yml` parses | 3 jobs, 7 / 6 / 5 steps |
 | 2026-11-24 | `uptime.yml` parses | 1 job, 1 step, cron `*/15 * * * *` |
+| 2026-12-06 | production `GET /consent` without a session | **401**, so the route exists; it answered 404 before the deploy |
+| 2026-12-06 | demo reset after the deploy | 6 deleted, 6 inserted, 3 embedded |
+| 2026-12-06 | search before consent | **403 `consent_required`**, the check that proves the table and the guard are live |
+| 2026-12-06 | grant, then search | 201 with policy `2026-12-04`, then 200 with a sample entry |
+| 2026-12-06 | `POST /notes/:id/image` | 200 `image/jpeg`, 101,450 bytes, etag present |
+| 2026-12-06 | `POST /chat` | 200 `text/plain; charset=utf-8`, 908 bytes |
+| 2026-12-06 | `POST /ai/imagine` | 503 `image_unavailable`, the demo behaviour |
+| 2026-12-06 | withdraw consent | 200, `granted: false` |
