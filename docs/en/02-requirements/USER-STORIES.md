@@ -10,11 +10,11 @@
 | Item | Detail |
 | --- | --- |
 | Document | User Stories and Acceptance Criteria |
-| Version | 1.0 |
+| Version | 1.1 |
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
 | Status | Reviewed, round 1 (25 October 2026) |
-| Last updated | 3 December 2026 (US-11 and US-12 added; criteria in US-01, US-02, US-03 and US-09 corrected) |
+| Last updated | 7 December 2026 (US-11 and US-12 added; criteria in US-01, US-02, US-03 and US-09 corrected; US-01 criterion 3 aligned with the generic API answer) |
 | Related documents | SRS, AS-IS-TO-BE, USE-CASES, TEST-PLAN |
 
 ## 2. Purpose and how to read it
@@ -52,7 +52,7 @@ Every story that has to send text to the AI provider (search, chat, mood summary
 
 1. Given the sign-up page is open, when a valid email and password are entered and submitted, then the system creates the account and signs the user in, or asks them to confirm their email, depending on the provider setting.
 2. Given a password shorter than 6 characters, when the form is submitted, then the system shows an error and creates no account.
-3. Given an email already in use, when that email is submitted, then the system says the email is already taken.
+3. Given an email already in use, when that email is submitted, then the system reports a general failure and creates no second account, without saying that the address is already registered.
 4. Given the login page is open, when wrong credentials are submitted, then the system reports them as invalid and does not sign the user in.
 5. Given the user has logged out, when a protected page is opened, then the system returns the user to the login page.
 

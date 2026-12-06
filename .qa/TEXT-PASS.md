@@ -13,7 +13,7 @@ the register that owns it. Both checks are in the gate.
 | D-03-STAKEHOLDER-MATRIX | 5p / 171b | 7p / 175b | 0 | 3 | read in chat |
 | D-04-AS-IS-TO-BE | 7p / 153b | 8p / 152b | 0 | 7 | read in chat |
 | D-05-SRS | 12p / 250b | 16p / 238b | 0 | 4 | read in chat |
-| D-06-USER-STORIES | 5p / 118b | 7p / 117b | 0 | 9 | automated + earlier full read |
+| D-06-USER-STORIES | 5p / 118b | 7p / 117b | 0 | 9 | read in chat |
 | D-07-USE-CASES | 8p / 223b | 9p / 200b | 0 | 9 | automated + earlier full read |
 | D-08-BUSINESS-RULES | 3p / 112b | 4p / 110b | 0 | 8 | automated + earlier full read |
 | D-09-TRACEABILITY-MATRIX | 4p / 117b | 4p / 120b | 0 | 8 | automated + earlier full read |
@@ -35,5 +35,5 @@ the register that owns it. Both checks are in the gate.
 
 **Result.** 25 documents, 50 PDFs, 0 missing blocks, 0 replacement characters,
 0 stale counts, 0 undefined references, 0 broken links, 0 layout problems.
-D-00, D-01, D-02, D-03, D-04 and D-05 were also read line by line in the chat; the rest carry the automated page
+D-00, D-01, D-02, D-03, D-04, D-05 and D-06 were also read line by line in the chat; the rest carry the automated page
 check plus the full read recorded in DOC-REVIEW.

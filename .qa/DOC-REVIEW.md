@@ -1104,3 +1104,16 @@ FR-06, FR-07, FR-08, FR-19.
 
 Read page by page: 12 Thai pages and 16 English pages, no block missing. The English document grew
 from 15 to 16 pages because the document control table now sits on page 1.
+
+## Page-level pass, D-06 (7 December)
+
+| # | Finding | Class | Status |
+| --- | --- | --- | --- |
+| 1 | US-01 criterion 3 promised "the system says the email is already taken". The register route answers every failure with one generic message so it cannot be used to discover accounts (`modules/user/auth.ts`, `auth.registerFailed` in the front end) | Material | **fixed** in both languages: a general failure, no second account, and no hint that the address is registered |
+| 2 | US-10 criterion 3 used the English word "endpoint" where the SRS and NFR-SPEC say "ปลายทาง" | Cosmetic | **fixed** |
+| 3 | Version 1.0 with a last-updated line from 3 December | Cosmetic | **fixed**: 1.1, 7 December 2026 |
+
+Verified while reading: 12 stories (US-01 to US-12), 18 of 19 FRs covered with FR-17 excluded by
+design, the coverage table matching the SRS section 6 mapping, US-03 criterion 4 matching the PATCH
+handler that clears the old vector when the text changes without consent, and the US-04 priority rule
+(highest requirement wins, so Must) matching the FR table.
