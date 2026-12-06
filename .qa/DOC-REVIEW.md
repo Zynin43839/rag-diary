@@ -1130,3 +1130,17 @@ handler that clears the old vector when the text changes without consent, and th
 Verified while reading: 6 primary use cases plus UC-02a and UC-07, the section 5 table matching
 USE-CASES section 5, all 18 FRs covered, the include/extend table matching the diagram note, UC-03
 showing the server painting per entry, and UC-06 handling consent status and withdrawal.
+
+## Page-level pass, D-08 (7 December)
+
+| # | Finding | Class | Status |
+| --- | --- | --- | --- |
+| 1 | BR-02 said every user-facing route that touches data needs a session, with demo reset as the only exception. The register, login, forgot, reset, refresh and logout routes are public by design, and NFR-02 already names them | Material | **fixed** in both languages: the rule covers entry data, and the pre-session routes plus health are named |
+| 2 | BR-02 used the English word "endpoint" in the Thai text | Cosmetic | **fixed**: "ปลายทาง" |
+| 3 | Version 1.0 with a last-updated line from 5 December | Cosmetic | **fixed**: 1.1, 7 December 2026 |
+
+Verified while reading: 10 rules in three groups with no gap, BR-04 matching the PATCH handler that
+clears the vector, BR-06 matching `2026-12-03_ai_consent.sql` and the 403 `consent_required` path,
+BR-03 matching `is_sample`, and both decision tables. DT-1 row 4 relies on the search empty-state
+hint, which exists as `search.emptyHint2` in the front end ("the semantic index may still be
+building").

@@ -10,11 +10,11 @@
 | Item | Detail |
 | --- | --- |
 | Document | Business Rules |
-| Version | 1.0 |
+| Version | 1.1 |
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
 | Status | Reviewed, round 1 (25 October 2026) |
-| Last updated | 5 December 2026 (consent enforcement, demo sample-only, decision tables) |
+| Last updated | 7 December 2026 (consent enforcement, demo sample-only, decision tables; BR-02 names the pre-session routes, matching NFR-02) |
 | Related documents | SRS, USE-CASES, NFR-SPEC, DFD-PRIVACY |
 
 ## 2. Purpose and meaning
@@ -36,7 +36,7 @@ The difference from the other documents: a functional requirement says what the 
 | ID | Rule | Reason | How it is enforced | Impact if broken | Related FR / UC |
 | --- | --- | --- | --- | --- | --- |
 | BR-01 | Every entry has one owner, and one user cannot read another user's data | Diary privacy is the product's core value | Enforced in the database with row-level security | Data leaks and trust is lost | FR-15, all UCs |
-| BR-02 | Every user-facing endpoint that touches data requires a session | Data belongs only to the signed-in user | The session is checked at the API layer on every user route. The demo reset is the one exception; it runs on a machine secret and touches only the demo account | A visitor reaches entries without authorisation | FR-15, NFR-02, UC-01 |
+| BR-02 | Every user-facing endpoint that touches entry data requires a session | Data belongs only to the signed-in user | The session is checked at the API layer on every user route. The routes that exist to create a session (register, login, forgot, reset, refresh, logout) and health are not counted. The demo reset is the one exception for data; it runs on a machine secret and touches only the demo account | A visitor reaches entries without authorisation | FR-15, NFR-02, UC-01 |
 | BR-03 | An entry can only be found by semantic search once it has an embedding | Search depends on the vector index being present | An embedding is built when the user has consented. Without consent the entry is stored with no vector, and in the demo only the seeded sample rows are embedded | Search misses entries and results are unreliable | FR-05, UC-02 |
 | BR-04 | When the text of an entry changes, the index must follow the text | Stops results from pointing at text that no longer exists | With consent the vector is rebuilt from the new text. Without consent the old vector is cleared, because it describes text that is gone, and the client is told the entry cannot be found by meaning yet | Results contradict the current text | FR-05, FR-07, UC-02, UC-03 |
 | BR-05 | AI answers must be grounded only in the entries of the user who asked | Stops answers from mixing in someone else's data | Search runs only against the signed-in user's index | Wrong answers and data leakage | FR-10, UC-04 |
