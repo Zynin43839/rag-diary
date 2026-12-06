@@ -10,10 +10,11 @@
 | Item | Detail |
 | --- | --- |
 | Document | API Contract |
-| Version | 1.0 |
+| Version | 1.1 |
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
 | Status | Reviewed, round 1 (25 October 2026) |
+| Last updated | 7 December 2026 (every endpoint checked against the code: status codes, limits, image headers) |
 | Related documents | DATA-MODEL, SEQUENCE-DIAGRAMS, SRS |
 
 ## 2. Purpose and scope

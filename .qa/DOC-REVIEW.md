@@ -1241,3 +1241,21 @@ Roboto Mono no longer loaded, the screen inventory matching the routes in `front
 `max-w-6xl xl:max-w-7xl` frame, and the delete dialog closing on Escape (`confirm.tsx`). The scope
 says seven drawn screens across six figures, which matches figures 6.1 to 6.6: login and register
 share one figure, and forgot/reset reuse the same card.
+
+## Page-level pass, D-16 (7 December)
+
+| # | Finding | Class | Status |
+| --- | --- | --- | --- |
+| 1 | The document control block had no last-updated row | Cosmetic | **fixed**: 1.1, 7 December 2026 |
+| 2 | The Thai text said the server "does not accept" a client flag, while the schema still accepts `allowAi` and ignores it. The English text already said "ignores" | Cosmetic | **fixed**: "ไม่ใช้ค่าจากไคลเอนต์" |
+
+Verified while reading, endpoint by endpoint against `server/src`: 22 routes with the auth column
+matching each handler; `POST /notes` 201 with `{entry, indexed}` and tag default `General`; `GET /notes`
+array with limit 1 to 1000; search defaults 0.6 and 10 with query 1 to 500 and limit 1 to 50; chat
+`text/plain` with 502 `ai_empty` and 503 `ai_unavailable`; summarize `noteIds` 1 to 200 of 1 to 64
+characters, 120,000 total, 413, 404 and 45 s; imagine 503 `image_unavailable`, 502 `image_empty` or
+`image_provider_error`, 429 at 5 a minute; refresh rotating both cookies and clearing them on 401;
+export shape; delete-all `{success, deleted}`; index batch of 10 with `remaining` as the true backlog;
+image 960x540 with `etag`, `x-image-seed`, `x-image-mix` and `cache-control: private, max-age=300`;
+reset token lengths 20/10/4096 and password 6 to 200; consent `{granted, decidedAt, policyVersion}` with
+201 then 200; and every per-user and per-IP limit matching `enforceRateLimit`.
