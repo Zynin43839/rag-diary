@@ -8,11 +8,11 @@
 | หัวข้อ | รายละเอียด |
 | --- | --- |
 | ชื่อเอกสาร | Data Model และพจนานุกรมข้อมูล |
-| เวอร์ชัน | 1.0 |
+| เวอร์ชัน | 1.1 |
 | วันที่จัดทำ | 15 ตุลาคม 2569 |
 | ผู้จัดทำ | Business Analyst / System Analyst (เจ้าของผลงาน) |
 | สถานะ | ผ่านการตรวจทานรอบ 1 (25 ตุลาคม 2569) |
-| ปรับปรุงล่าสุด | 5 ธันวาคม 2569 (คอลัมน์อารมณ์และภาพ ธงตัวอย่าง ตารางความยินยอม และข้อจำกัดที่เปิดอยู่) |
+| ปรับปรุงล่าสุด | 7 ธันวาคม 2569 (คอลัมน์อารมณ์และภาพ ธงตัวอย่าง ตารางความยินยอม และข้อจำกัดที่เปิดอยู่; migration 2026-12-04 ถูก apply แล้ว) |
 | เอกสารที่เกี่ยวข้อง | C4-ARCHITECTURE, SRS, BUSINESS-RULES, API-CONTRACT |
 
 ## 2. Purpose และ Scope
@@ -24,7 +24,7 @@
 
 ## 3. Entity Relationship Diagram
 
-![ภาพที่ 3: Entity Relationship Diagram](../assets/diagrams/d12-erd.png)
+![ภาพที่ 1: Entity Relationship Diagram](../assets/diagrams/d12-erd.png)
 
 ตาราง auth.users เป็นของผู้ให้บริการยืนยันตัวตน จัดการโดยระบบภายนอก แอปพลิเคชันเป็นเจ้าของสองตาราง ได้แก่ diary_entries ซึ่งเก็บข้อความและสิ่งที่คำนวณจากข้อความ และ ai_consent_events ซึ่งบันทึกสิทธิ์ในการส่งข้อความออก ทั้งสองตารางแสดงในไดอะแกรม
 
@@ -45,7 +45,7 @@
 | image_reroll | integer | CHECK อย่างน้อย 0, default 0 | ของเดิม ไม่มีโค้ดปัจจุบันอ่าน |
 | palette_version | integer | Nullable | ของเดิม บันทึกว่าภาพใช้พาเลตต์ฉบับใด |
 | image_plan | jsonb | Nullable, CHECK เป็น object | ของเดิม แผนวาดภาพที่เก็บไว้จากต้นแบบ |
-| is_sample | boolean | Not Null, default false | ทำเครื่องหมายแถวตัวอย่างของเดโม เพิ่มด้วย migration 2026-12-04 ซึ่งยังไม่ apply |
+| is_sample | boolean | Not Null, default false | ทำเครื่องหมายแถวตัวอย่างของเดโม เพิ่มด้วย migration 2026-12-04 ซึ่ง apply แล้วเมื่อ 7 ธันวาคม 2569 |
 
 ## 4.1 ตาราง ai_consent_events
 
@@ -66,16 +66,16 @@
 | diary_entries_user_id_idx | btree บน user_id | ค้นบันทึกของผู้ใช้คนเดียวอย่างรวดเร็ว เป็นคอลัมน์ที่นโยบาย RLS ใช้กรอง |
 | diary_entries_embedding_idx | HNSW บน embedding ด้วย vector_cosine_ops | ค้นความคล้ายเชิงความหมายได้เร็วแม้ข้อมูลเพิ่มขึ้น |
 | diary_entries_fts_idx | GIN บน to_tsvector('english', content) | รองรับสาขาค้นด้วยคำสำคัญของการค้นแบบผสม |
-| diary_entries_sample_idx | btree บน (user_id, is_sample) | วางแผนไว้กับ migration 2026-12-04 ทำให้ตัวกรองตัวอย่างถูก |
+| diary_entries_sample_idx | btree บน (user_id, is_sample) | สร้างด้วย migration 2026-12-04 (apply แล้ว 7 ธันวาคม 2569) ทำให้ตัวกรองตัวอย่างถูก |
 
 ## 6. ฟังก์ชันค้นหาในฐานข้อมูล
 
 | ฟังก์ชัน | พารามิเตอร์ | ลักษณะการทำงาน |
 | --- | --- | --- |
-| match_diary_entries | query_embedding, match_threshold, match_count, match_sample_only (planned) | ค้นเชิงความหมายล้วน คำนวณความคล้ายเป็น 1 ลบระยะ cosine กรองตาม threshold และกรองเฉพาะแถวตัวอย่างเมื่อขอ |
-| search_diary_entries | query_text, query_embedding, match_limit, keyword_weight, semantic_weight, match_sample_only (planned) | ค้นแบบผสม ใช้ทั้งการให้คะแนนคำสำคัญและความคล้ายเชิงความหมาย แล้วถ่วงน้ำหนักตามที่กำหนด |
+| match_diary_entries | query_embedding, match_threshold, match_count, match_sample_only | ค้นเชิงความหมายล้วน คำนวณความคล้ายเป็น 1 ลบระยะ cosine กรองตาม threshold และกรองเฉพาะแถวตัวอย่างเมื่อขอ |
+| search_diary_entries | query_text, query_embedding, match_limit, keyword_weight, semantic_weight, match_sample_only | ค้นแบบผสม ใช้ทั้งการให้คะแนนคำสำคัญและความคล้ายเชิงความหมาย แล้วถ่วงน้ำหนักตามที่กำหนด |
 
-ฟังก์ชันค้นหาแบบผสมเป็นเหตุผลรองรับ FR-09 ที่ต้องการให้ค้นคืนได้แม้จำคำตรงไม่ได้ โดยยังเสริมการจับคำสำคัญไว้ด้วย ทั้งสองฟังก์ชันตั้ง `search_path` และ `hnsw.ef_search = 100` ต่อการเรียก เพื่อไม่ให้คำขอหนึ่งเปลี่ยนค่าของฐานข้อมูลทั้งระบบ
+ฟังก์ชันค้นหาแบบผสมเป็นเหตุผลรองรับ FR-09 ที่ต้องการให้ค้นคืนได้แม้จำคำตรงไม่ได้ โดยยังเสริมการจับคำสำคัญไว้ด้วย ทั้งสองฟังก์ชันตั้ง `hnsw.ef_search = 100` ต่อการเรียกด้วย `set_config` และอ้างตารางแบบระบุสคีมา (`public.diary_entries`) จึงไม่ขึ้นกับ `search_path` และคำขอหนึ่งไม่เปลี่ยนค่าของฐานข้อมูลทั้งระบบ
 
 ## 7. นโยบาย Row Level Security
 

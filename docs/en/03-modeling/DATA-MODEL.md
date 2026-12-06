@@ -10,11 +10,11 @@
 | Item | Detail |
 | --- | --- |
 | Document | Data Model and Data Dictionary |
-| Version | 1.0 |
+| Version | 1.1 |
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
 | Status | Reviewed, round 1 (25 October 2026) |
-| Last updated | 5 December 2026 (mood and image columns, sample flag, consent table, open limits) |
+| Last updated | 7 December 2026 (mood and image columns, sample flag, consent table, open limits; migration 2026-12-04 is applied) |
 | Related documents | C4-ARCHITECTURE, SRS, BUSINESS-RULES, API-CONTRACT |
 
 ## 2. Purpose and scope
@@ -26,7 +26,7 @@ Out of scope: vector index tuning (covered by the NFRs) and API contract detail 
 
 ## 3. Entity relationship diagram
 
-![Figure 3: Entity relationship diagram](../../assets/diagrams/d12-erd.png)
+![Figure 1: Entity relationship diagram](../../assets/diagrams/d12-erd.png)
 
 The auth.users table belongs to the authentication provider and is managed outside the application. The application owns two tables: diary_entries, which holds the writing and what is derived from it, and ai_consent_events, which records permission to send text out. Both are shown in the diagram.
 
@@ -47,7 +47,7 @@ The auth.users table belongs to the authentication provider and is managed outsi
 | image_reroll | integer | CHECK at least 0, default 0 | Legacy; no current code reads it |
 | palette_version | integer | Nullable | Legacy; records which palette draft an entry was painted with |
 | image_plan | jsonb | Nullable, CHECK object | Legacy; the stored painting plan from the prototype |
-| is_sample | boolean | Not null, default false | Marks the seeded demo rows. Added by migration 2026-12-04, not applied yet |
+| is_sample | boolean | Not null, default false | Marks the seeded demo rows. Added by migration 2026-12-04 and applied on 7 December 2026 |
 
 ## 4.1 Table ai_consent_events
 
@@ -70,16 +70,16 @@ and withdrawn stays inspectable.
 | diary_entries_user_id_idx | btree on user_id | Find one user's entries quickly; this is the column RLS policies filter on |
 | diary_entries_embedding_idx | HNSW on embedding with vector_cosine_ops | Fast semantic similarity even as data grows |
 | diary_entries_fts_idx | GIN on to_tsvector('english', content) | Backs the keyword branch of the hybrid search |
-| diary_entries_sample_idx | btree on (user_id, is_sample) | Planned with migration 2026-12-04; keeps the sample filter cheap |
+| diary_entries_sample_idx | btree on (user_id, is_sample) | Created by migration 2026-12-04 (applied 7 December 2026); keeps the sample filter cheap |
 
 ## 6. Database search functions
 
 | Function | Parameters | Behaviour |
 | --- | --- | --- |
-| match_diary_entries | query_embedding, match_threshold, match_count, match_sample_only (planned) | Pure semantic search: similarity is 1 minus cosine distance, filtered by the threshold and, when asked, to the sample rows |
-| search_diary_entries | query_text, query_embedding, match_limit, keyword_weight, semantic_weight, match_sample_only (planned) | Hybrid search: scores keyword matching and semantic similarity, then weights them as given |
+| match_diary_entries | query_embedding, match_threshold, match_count, match_sample_only | Pure semantic search: similarity is 1 minus cosine distance, filtered by the threshold and, when asked, to the sample rows |
+| search_diary_entries | query_text, query_embedding, match_limit, keyword_weight, semantic_weight, match_sample_only | Hybrid search: scores keyword matching and semantic similarity, then weights them as given |
 
-The hybrid function is what supports FR-09, which needs retrieval even when the exact words are forgotten, while still keeping keyword matching as a signal. Both functions pin `search_path` and `hnsw.ef_search = 100` per call, so one query does not change the setting for the rest of the database.
+The hybrid function is what supports FR-09, which needs retrieval even when the exact words are forgotten, while still keeping keyword matching as a signal. Both functions raise `hnsw.ef_search` to 100 per call with `set_config` and name the table schema-qualified (`public.diary_entries`), so they do not depend on `search_path` and one query does not change the setting for the rest of the database.
 
 ## 7. Row-level security policies
 

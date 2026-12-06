@@ -1185,3 +1185,19 @@ Verified while reading: the component list matching the module tree, `authGuard`
 httpOnly cookie with the Bearer fallback (`lib/auth.ts`), the demo reset requiring
 `DEMO_RESET_SECRET`, the mood painting using skia-canvas with no provider call, and every rate limit
 matching `enforceRateLimit` in `modules/`.
+
+## Page-level pass, D-12 (7 December)
+
+| # | Finding | Class | Status |
+| --- | --- | --- | --- |
+| 1 | `is_sample` was described as "added by migration 2026-12-04, not applied yet". The migration was applied to production on 7 December | Material | **fixed** in both languages |
+| 2 | `diary_entries_sample_idx` was described as "planned", and `match_sample_only` as "(planned)" in both function rows | Material | **fixed**: created by the same migration, which is applied |
+| 3 | The document said both search functions pin `search_path`. The 2026-12-04 definitions are plpgsql, set only `hnsw.ef_search` with `set_config`, and name `public.diary_entries` explicitly, so no `search_path` setting remains | Material | **fixed**: the sentence now states what the current definitions do |
+| 4 | The only figure was captioned "Figure 3" | Cosmetic | **fixed**: Figure 1 |
+| 5 | Version 1.0 with a last-updated line from 5 December | Cosmetic | **fixed**: 1.1, 7 December 2026 |
+
+Verified while reading: every column in the dictionary matching the migrations (mood has no CHECK after
+`2026-11-15_mood_states_v3.sql`, `mood_intensity` checks 1 to 3, `mood_mix` checks an array of 1 to 3),
+the four `diary_entries` policies and the two `ai_consent_events` policies, the FTS index from
+`2026-11-23_fts_index.sql`, the append-only consent table, and the claim that no current code reads
+`image_seed`, `image_reroll`, `palette_version` or `image_plan` (confirmed by search).
