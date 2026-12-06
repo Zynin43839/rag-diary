@@ -88,7 +88,7 @@ Quality was made measurable, mapped to the characteristics of ISO/IEC 25010:2023
 | Output | Document | Substance |
 | --- | --- | --- |
 | Delivery plan | ROADMAP | 3 releases with MoSCoW priorities |
-| Change log | CHANGE-REQUEST-LOG | 9 real requests (CR-01 to CR-09) with impact analysis |
+| Change log | CHANGE-REQUEST-LOG | 16 real requests (CR-01 to CR-16) with impact analysis |
 | Glossary | GLOSSARY | Codes and technical terms in one place |
 
 ## 10. Results

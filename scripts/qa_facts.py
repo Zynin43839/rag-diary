@@ -214,6 +214,34 @@ check(
     "consent row present",
 )
 
+# D-23 stopped at CR-10 and left CR-09 in progress, while the case study still
+# counted nine requests.
+cr = read(DOCS, "06-delivery", "CHANGE-REQUEST-LOG.md")
+cr_en = read(DOCS, "en", "06-delivery", "CHANGE-REQUEST-LOG.md")
+cr_rows = count_lines(cr, r"^\| CR-\d{2} \|")
+check(
+    "the change log records the November and December changes",
+    cr_rows == 16 and "CR-16" in cr and "CR-16" in cr_en,
+    f"{cr_rows} rows",
+)
+cr09_th = next(line for line in cr.split("\n") if line.startswith("| CR-09 |"))
+cr09_en = next(line for line in cr_en.split("\n") if line.startswith("| CR-09 |"))
+check(
+    "the language switch request is closed",
+    "ปิดแล้ว" in cr09_th and "Closed" in cr09_en,
+    "CR-09 still says in progress",
+)
+check(
+    "the change log records server-side consent",
+    "ai_consent_events" in cr and "ai_consent_events" in cr_en,
+    "no consent entry",
+)
+check(
+    "the case study states the change-request count",
+    f"{cr_rows} คำขอ" in case_th and f"{cr_rows} real requests" in case_en,
+    f"case study count against {cr_rows}",
+)
+
 api = read(DOCS, "04-design", "API-CONTRACT.md")
 endpoints = count_lines(api, r"^\|\s*\d+\s*\|\s*(?:GET|POST|PATCH|PUT|DELETE)\s*\|")
 check("endpoints = 22", endpoints == 22, str(endpoints))

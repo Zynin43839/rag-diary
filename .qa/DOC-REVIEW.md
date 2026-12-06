@@ -65,7 +65,7 @@ matrix, which counts 15 FR + 8 NFR.
 
 | # | Finding | Class | Status |
 | --- | --- | --- | --- |
-| 1 | It says "9 คำขอจริง (CR-01 ถึง CR-09)" but the change log now holds 10 (CR-10, added 11 Nov) | Material | open: Case Study is stale |
+| 1 | It says "9 คำขอจริง (CR-01 ถึง CR-09)" but the change log now holds 10 (CR-10, added 11 Nov) | Material | **closed 6 Dec**: the log holds 16 and the case study states 16 (CR-01 to CR-16) |
 | 2 | The portfolio's project card says "7 หน้าจอ" and "ทะเบียนความเสี่ยง 11 รายการ", while D-15 has 6 screens and D-19 has 13 risks. The document is right and the **website is wrong** | Material | open: fix the site, not the document |
 | 3 | "วันที่จัดทำ 15 ต.ค. 2569" with no "last updated", same as D-00 | Cosmetic | open |
 
@@ -985,3 +985,23 @@ the CI workflows and the current release state.
 
 **Checks (4).** The roadmap must state the derived test count, must name FR-17 for v2.0, must keep a
 status column on its milestones, and must list the consent work it shipped.
+
+## D-23 Change Request Log (read 6 December)
+
+Read in full: 70 lines Thai and 72 English, checked against the commits, the ADRs, the deployment
+register and the documents that describe the same changes.
+
+| # | Finding | Evidence | Class | Status |
+| --- | --- | --- | --- | --- |
+| 1 | The log stopped at CR-10 on 11 November. Six changes after that were never recorded: buffered chat, server-side consent, the chat model switch, the sample-only demo, FR-18 and FR-19 added to the SRS, and the migration runner | ADR-08, ADR-13, ADR-14, D10, R-15 | Material | **fixed**: CR-11 to CR-16 added in date order, each with its reason and the documents it touched |
+| 2 | CR-09, the language switch and English documents, was still "in progress" although all 25 English documents were finished on 30 November | `docs/en/`, STATUS | Material | **fixed**: closed with the date |
+| 3 | The case study said "9 คำขอจริง (CR-01 ถึง CR-09)" while the log held ten. This was an open peer-review finding from an earlier round | `.qa/DOC-REVIEW.md` finding 1 of the case-study review | Material | **fixed**: the log now holds 16 and the case study states 16; the open finding is closed in the register |
+| 4 | Version 1.0 with no record of this review | D-23 section 1 | Cosmetic | **fixed**: version 1.1 with the review date |
+
+**Why these entries matter.** A change log that stops before the security work is worse than no log:
+a reader concludes that nothing changed after 11 November, while the consent model, the demo data
+rule and the schema process all changed in December. Each new entry names the documents it forced
+to change, so the trace runs both ways.
+
+**Checks (4).** The log must hold 16 rows, CR-09 must be closed, the consent entry must name the
+table it created, and the case study must state the same count.
