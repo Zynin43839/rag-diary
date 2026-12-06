@@ -10,8 +10,8 @@ the register that owns it. Both checks are in the gate.
 | D-00-README | 4p / 111b | 4p / 116b | 0 | 3 | read in chat |
 | D-01-CASE-STUDY | 4p / 137b | 5p / 141b | 0 | 3 | read in chat |
 | D-02-PRODUCT-BRIEF | 4p / 134b | 6p / 127b | 0 | 4 | read in chat |
-| D-03-STAKEHOLDER-MATRIX | 5p / 169b | 7p / 173b | 0 | 3 | automated + earlier full read |
-| D-04-AS-IS-TO-BE | 7p / 151b | 8p / 150b | 0 | 7 | automated + earlier full read |
+| D-03-STAKEHOLDER-MATRIX | 5p / 171b | 7p / 175b | 0 | 3 | read in chat |
+| D-04-AS-IS-TO-BE | 7p / 153b | 8p / 152b | 0 | 7 | read in chat |
 | D-05-SRS | 12p / 236b | 15p / 228b | 0 | 4 | automated + earlier full read |
 | D-06-USER-STORIES | 5p / 118b | 7p / 117b | 0 | 9 | automated + earlier full read |
 | D-07-USE-CASES | 8p / 223b | 9p / 200b | 0 | 9 | automated + earlier full read |
@@ -34,5 +34,5 @@ the register that owns it. Both checks are in the gate.
 | D-24-GLOSSARY | 3p / 138b | 4p / 132b | 0 | 4 | automated + earlier full read |
 
 **Result.** 25 documents, 50 PDFs, 0 missing blocks, 0 replacement characters,
-0 stale counts, 0 undefined references, 0 broken links, 0 layout problems. D-00, D-01 and D-02 were also read line by line in chat;
+0 stale counts, 0 layout problems. D-00, D-01 and D-02 were also read line by line in chat;
 the other 22 carry the automated page check plus the full read recorded in DOC-REVIEW.

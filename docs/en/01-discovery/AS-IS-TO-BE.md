@@ -10,10 +10,11 @@
 | Item | Detail |
 | --- | --- |
 | Document | AS-IS / TO-BE and Gap Analysis |
-| Version | 1.0 |
+| Version | 1.1 |
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
 | Status | Reviewed, round 1 (25 October 2026) |
+| Last updated | 7 December 2026 |
 | Related documents | PRODUCT-BRIEF, STAKEHOLDER-MATRIX, SRS, PROCESS-FLOWS |
 
 ## 2. Purpose and scope

@@ -10,10 +10,11 @@
 | Item | Detail |
 | --- | --- |
 | Document | Stakeholder Register and Power/Interest Matrix |
-| Version | 1.0 |
+| Version | 1.1 |
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
 | Status | Reviewed, round 1 (25 October 2026) |
+| Last updated | 7 December 2026 |
 | Related documents | PRODUCT-BRIEF, SRS, TRACEABILITY-MATRIX |
 
 ## 2. Purpose and scope
@@ -51,7 +52,7 @@ This table links the register to the personas in PRODUCT-BRIEF, so that nobody h
 
 ## 4. Power/Interest matrix (Mendelow)
 
-![Figure 4: Stakeholder power/interest matrix](../../assets/diagrams/d03-power-interest.png)
+![Figure 1: Stakeholder power/interest matrix](../../assets/diagrams/d03-power-interest.png)
 
 | Group | Stakeholders | Strategy |
 | --- | --- | --- |
@@ -104,7 +105,7 @@ A = accountable for the outcome, R = responsible for the work, C = consulted, I 
 ## 8. Assumptions and ownership
 
 - This is a self-initiated project that was actually built. The author takes the Product Owner and BA/SA roles together.
-- The Administrator role (planned v2.0, per FR-16) is a user role, not a stakeholder, so it is not in this register.
+- The Administrator role (planned v2.0, per FR-17) is a user role, not a stakeholder, so it is not in this register.
 - The other roles (Dev, QA, DPO, Ops) simulate how a team works, to reflect a real analysis process. They are not a real team of individuals.
 - External providers are treated as supplier stakeholders, because they affect cost limits and privacy.
 

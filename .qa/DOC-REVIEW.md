@@ -1070,3 +1070,15 @@ heading, paragraph, table cell and image caption from the source reached the pag
 **What the automated pass proves and does not prove.** It proves nothing is dropped between source and
 page, and it caught a code-fence false positive in D-16 on the first run. It cannot prove a number is
 true; that is why each document is still read and checked against the code, the registers or a run.
+
+## Page-level pass, D-03 and D-04 (7 December)
+
+| Document | Finding | Class | Status |
+| --- | --- | --- | --- |
+| D-03 | Section 8 said the Administrator role is planned under FR-16. FR-16 is password recovery; the administrator is FR-17 | Material | **fixed** in both languages |
+| D-03 | The single figure was numbered "Figure 4" although it is the first image in the document | Cosmetic | **fixed**: Figure 1 |
+| D-03 | Version 1.0 with no last-updated line | Cosmetic | **fixed**: 1.1, 7 December 2026 |
+| D-04 | Version 1.0 with no last-updated line. Counts, figures, PP/GAP identifiers and TC references all matched | Cosmetic | **fixed**: 1.1, 7 December 2026 |
+
+Both documents were read page by page from the extracted PDF text: D-03 five pages Thai and seven
+English with one figure; D-04 seven and eight pages with two figures. No block was missing.
