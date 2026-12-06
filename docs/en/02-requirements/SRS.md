@@ -1,9 +1,21 @@
 # Software Requirements Specification (SRS): RAG-Diary
 
-> Version 1.0 of the software requirements specification.
+> Version 1.1 of the software requirements specification.
 > Turns the business requirements in the Product Brief into specifications that can be tested.
 
 > Thai version: [SRS.md](../../02-requirements/SRS.md)
+
+## Document control
+
+| Item | Detail |
+| --- | --- |
+| Document | Software Requirements Specification (SRS) for RAG-Diary |
+| Version | 1.1 |
+| Prepared | 26 November 2026 |
+| Author | Business Analyst / System Analyst (project owner) |
+| Status | Current |
+| Last updated | 7 December 2026 |
+| Related documents | PRODUCT-BRIEF, USE-CASES, TRACEABILITY-MATRIX, API-CONTRACT, NFR-SPEC |
 
 ## 1. Introduction
 
@@ -217,7 +229,7 @@ Priority summary (MoSCoW): Must is required for launch, Should is expected, Coul
 - **Postcondition:** The generated image is shown.
 - **Acceptance:** Given there is no prompt, when the user asks for an image, then the system asks them to summarise first.
 - **Acceptance:** Given a prompt exists, when the user asks for an image, then the system shows the image, or an understandable error when the provider does not respond.
-- **Acceptance:** Given the image provider has no quota left When the user generates an image Then the page states the reason and offers a mood card drawn in the browser from the summary instead, a different path from FR-19, which paints from the mood on the server
+- **Acceptance:** Given the image provider has no quota left, when the user generates an image, then the page states the reason and offers a mood card drawn in the browser from the summary instead, a different path from FR-19, which paints from the mood on the server.
 
 ### FR-13 Export all data
 
@@ -254,9 +266,9 @@ Priority summary (MoSCoW): Must is required for launch, Should is expected, Coul
 - **Description:** A user who forgot the password requests a link by email and sets a new password from it. The system signs them in as soon as the new password is set.
 - **Precondition:** The user has an account and cannot remember the password.
 - **Postcondition:** The new password is in force and the user holds a new session without signing in again.
-- **Acceptance:** Given a user enters an email When the request is sent Then the answer is the same in every case and never reveals whether the address has an account
-- **Acceptance:** Given an unexpired link When the user sets a new password Then they can sign in with it immediately
-- **Acceptance:** Given an expired or already used link When the user opens it Then the system says the link cannot be used and offers a new one
+- **Acceptance:** Given a user enters an email, when the request is sent, then the answer is the same in every case and never reveals whether the address has an account.
+- **Acceptance:** Given an unexpired link, when the user sets a new password, then they can sign in with it immediately.
+- **Acceptance:** Given an expired or already used link, when the user opens it, then the system says the link cannot be used and offers a new one.
 
 ### FR-17 An administrator reaches content only with the owner's consent (planned v2.0)
 - **MoSCoW:** Could, not part of v1.0 and not counted among the 18 delivered FRs
@@ -264,9 +276,9 @@ Priority summary (MoSCoW): Must is required for launch, Should is expected, Coul
 - **Description:** The administrator sees metadata only (entry counts, account status). Opening any entry's content requires the owner's consent for that single action, which the owner can withdraw at once.
 - **Precondition:** The administrator is signed in with the administrator role and the owner has not consented for that entry.
 - **Postcondition:** The system records who asked, who approved and when, and the access sits in an audit log.
-- **Acceptance:** Given an administrator tries to open an entry's content When there is no consent Then the system refuses and returns no content
-- **Acceptance:** Given the owner consents for one entry When the administrator opens it Then the access is allowed as approved and written to the audit log
-- **Acceptance:** Given the owner withdraws consent When the administrator calls again Then the system refuses immediately
+- **Acceptance:** Given an administrator tries to open an entry's content, when there is no consent, then the system refuses and returns no content.
+- **Acceptance:** Given the owner consents for one entry, when the administrator opens it, then the access is allowed as approved and written to the audit log.
+- **Acceptance:** Given the owner withdraws consent, when the administrator calls again, then the system refuses immediately.
 
 ### FR-18 Record a mood with the entry
 - **MoSCoW:** Must
@@ -385,7 +397,7 @@ This section states how each requirement is verified, applying the guidance of I
 | ID | Requirement | Method | Pass criteria |
 | --- | --- | --- | --- |
 | NFR-01 | Performance | Analysis and load test | Semantic search stays within 3.5 seconds at p95 |
-| NFR-02 | Security | Security test | Zero cross-user access, and every endpoint requires authentication |
+| NFR-02 | Security | Security test | Zero cross-user access, and every data endpoint requires authentication (the public endpoints, register, login, forgot, reset, refresh and logout, are excluded) |
 | NFR-03 | Privacy (PDPA) | Inspection and demonstration | Consent is requested and recorded, and export and deletion work |
 | NFR-04 | Usability and accessibility | Inspection and keyboard test | Every flow works by keyboard, and status messages are readable by a screen reader |
 | NFR-05 | Error handling | Failure injection test | When an external service fails the system shows an understandable message and allows a retry |

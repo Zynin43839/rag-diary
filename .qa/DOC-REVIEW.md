@@ -1082,3 +1082,25 @@ true; that is why each document is still read and checked against the code, the 
 
 Both documents were read page by page from the extracted PDF text: D-03 five pages Thai and seven
 English with one figure; D-04 seven and eight pages with two figures. No block was missing.
+
+## Page-level pass, D-05 (7 December)
+
+| # | Finding | Class | Status |
+| --- | --- | --- | --- |
+| 1 | NFR-02 pass criteria said "every endpoint requires authentication". The API serves `/`, `/health`, `/auth/register`, `/auth/login`, `/auth/forgot`, `/auth/reset`, `/auth/refresh` and `/auth/logout` without a session, and NFR-SPEC 5.2 already excluded them | Material | **fixed** in both languages: "every data endpoint", with the public endpoints named |
+| 2 | Section 3 intro ended at "Could means included if time allows" as "มีได้ถ้าเอื้อ" — the word เวลา was cut off | Cosmetic | **fixed**: "มีได้ถ้าเอื้อเวลา" |
+| 3 | Section 5.3 listed both "ผู้ใช้" and "เจ้าของ" as separate entry fields, but `user_id` is the owner (the English text lists it once) | Cosmetic | **fixed**: "รหัส เจ้าของ ข้อความ ..." |
+| 4 | The English acceptance criteria used two styles: lowercase "when ... then" for FR-01 to FR-15 and capital "When ... Then" for FR-12, FR-16 and FR-17 | Cosmetic | **fixed**: all seven normalised to lowercase with a closing full stop |
+| 5 | The SRS was the only core specification without a document control block (version, date, author, status), while 22 other documents carry one | Cosmetic | **fixed**: unnumbered block on page 1; document version 1.1, prepared 26 November 2026 (git), updated 7 December 2026. Section numbers 1 to 8 unchanged |
+
+Verified against the code while reading: 19 FR headings (18 delivered plus FR-17 planned), 8 NFR,
+password minimum 6 and generic duplicate-email answer in `modules/user/auth.ts`, httpOnly cookies
+in `lib/cookies.ts`, mood default 2 and blend limit 1 to 3 in `modules/notes/note.ts`, painting
+960x540 with 400/304/503 in `modules/image/image.ts`, consent table with `policy_version` in
+`2026-12-03_ai_consent.sql`, rate limiter active 12 Nov 2026 (git: `enforce and verify the rate
+limit`), and the Gemini API terms dated 23 March 2026 on `ai.google.dev/gemini-api/terms`.
+The traceability summary matches USE-CASES: UC-02 holds FR-04, FR-05, FR-18 and UC-03 holds
+FR-06, FR-07, FR-08, FR-19.
+
+Read page by page: 12 Thai pages and 16 English pages, no block missing. The English document grew
+from 15 to 16 pages because the document control table now sits on page 1.
