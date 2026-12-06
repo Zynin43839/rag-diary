@@ -1259,3 +1259,18 @@ export shape; delete-all `{success, deleted}`; index batch of 10 with `remaining
 image 960x540 with `etag`, `x-image-seed`, `x-image-mix` and `cache-control: private, max-age=300`;
 reset token lengths 20/10/4096 and password 6 to 200; consent `{granted, decidedAt, policyVersion}` with
 201 then 200; and every per-user and per-IP limit matching `enforceRateLimit`.
+
+## Page-level pass, D-17 (7 December)
+
+| # | Finding | Class | Status |
+| --- | --- | --- | --- |
+| 1 | Two sections were numbered 17: ADR-14 and References | Cosmetic | **fixed**: References is section 18 |
+| 2 | The document control block had no last-updated row | Cosmetic | **fixed**: 1.1, 7 December 2026 |
+
+Verified while reading: 14 ADRs with ADR-04 superseded by ADR-08 and ADR-06 by ADR-10; the module
+count in the ADR-07 update matching the seven modules in `server/src/modules` plus image/data/consent;
+the ADR-08 update matching `ai-config.ts` (chat `gemini-3-flash-preview`, embed
+`gemini-embedding-001` at 1536, image `gemini-3.1-flash-image`, all overridable by environment); the
+ADR-12 painting details matching `modules/image/image.ts`; ADR-13's five guarded routes matching the
+five `denyWithoutConsent` calls and the `2026-12-04` policy version; and ADR-14's
+`DEMO_SAMPLE_ONLY !== 'false'` default and the `is_sample` filter in both search functions.

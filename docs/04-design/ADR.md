@@ -8,10 +8,11 @@
 | หัวข้อ | รายละเอียด |
 | --- | --- |
 | ชื่อเอกสาร | Architecture Decision Records |
-| เวอร์ชัน | 1.0 |
+| เวอร์ชัน | 1.1 |
 | วันที่จัดทำ | 15 ตุลาคม 2569 |
 | ผู้จัดทำ | Business Analyst / System Analyst (เจ้าของผลงาน) |
 | สถานะ | ผ่านการตรวจทานรอบ 1 (25 ตุลาคม 2569) |
+| ปรับปรุงล่าสุด | 7 ธันวาคม 2569 (ตรวจสถานะและชื่อโมเดลกับโค้ดจริง และแก้เลขหัวข้อ References) |
 | เอกสารที่เกี่ยวข้อง | C4-ARCHITECTURE, DATA-MODEL, DFD-PRIVACY |
 
 ## 2. Purpose
@@ -241,7 +242,7 @@
 
 **เอกสารที่กระทบ:** SRS (FR-09 ถึง FR-11), API-CONTRACT (5.9 ถึง 5.12), DFD-PRIVACY (free tier), DATA-MODEL (`is_sample`)
 
-## 17. References
+## 18. References
 
 | เอกสาร | ความสัมพันธ์ |
 | --- | --- |

@@ -10,10 +10,11 @@
 | Item | Detail |
 | --- | --- |
 | Document | Architecture Decision Records |
-| Version | 1.0 |
+| Version | 1.1 |
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
 | Status | Reviewed, round 1 (25 October 2026) |
+| Last updated | 7 December 2026 (statuses and model names checked against the code; references heading renumbered) |
 | Related documents | C4-ARCHITECTURE, DATA-MODEL, DFD-PRIVACY |
 
 ## 2. Purpose
@@ -243,7 +244,7 @@ Consequences: JavaScript cannot read the token, the impact of XSS is reduced, an
 
 **Documents affected:** SRS (FR-09 to FR-11), API-CONTRACT (5.9 to 5.12), DFD-PRIVACY (free tier), DATA-MODEL (`is_sample`)
 
-## 17. References
+## 18. References
 
 | Document | Relationship |
 | --- | --- |
