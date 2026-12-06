@@ -1288,3 +1288,16 @@ the public routes exactly as the SRS now does; NFR-04's live region or `role="al
 matching the API; the 12 November measurements (p95 1.31 s at 5,000 entries, 2.78 s at 10 concurrent,
 3.51 s at 30, reported honestly as slightly over target); and NFR-07's split between the front-end
 type check and the 78 server tests.
+
+## Page-level pass, D-19 (7 December)
+
+| # | Finding | Class | Status |
+| --- | --- | --- | --- |
+| - | No defect found. Version 1.3, reviewed 6 December with R-15 | - | unchanged |
+
+Verified while reading: 15 risks (R-01 to R-15) each with likelihood, impact and a score that matches
+the band table (1 to 4 Low, 5 to 9 Medium, 10 to 15 High, 16 to 25 Critical); all 15 placed in the
+correct heat-map cell (for example R-04 at likelihood 5 and impact 5, R-11 at 2 and 4, R-13 at 2 and 3);
+R-09's "97 cases = 78 + 19, 2 CI workflows" matching `.github/workflows/ci.yml` and `uptime.yml`; R-15's
+residual note matching the manual `migrate --verify`; and the watch list naming the same five risks
+that the heat map puts at the top.

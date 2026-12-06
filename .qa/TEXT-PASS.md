@@ -26,7 +26,7 @@ the register that owns it. Both checks are in the gate.
 | D-16-API-CONTRACT | 12p / 319b | 13p / 327b | 0 | 11 | read in chat |
 | D-17-ADR | 7p / 130b | 9p / 128b | 0 | 7 | read in chat |
 | D-18-NFR-SPEC | 5p / 198b | 6p / 169b | 0 | 8 | read in chat |
-| D-19-RISK-REGISTER | 4p / 119b | 4p / 115b | 0 | 8 | automated + earlier full read |
+| D-19-RISK-REGISTER | 4p / 119b | 4p / 115b | 0 | 8 | read in chat |
 | D-20-TEST-PLAN | 5p / 183b | 7p / 176b | 0 | 6 | automated + earlier full read |
 | D-21-UAT | 3p / 68b | 3p / 72b | 0 | 5 | automated + earlier full read |
 | D-22-ROADMAP | 4p / 101b | 4p / 99b | 0 | 7 | automated + earlier full read |
@@ -35,5 +35,5 @@ the register that owns it. Both checks are in the gate.
 
 **Result.** 25 documents, 50 PDFs, 0 missing blocks, 0 replacement characters,
 0 stale counts, 0 undefined references, 0 broken links, 0 layout problems.
-D-00, D-01, D-02, D-03, D-04, D-05, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17 and D-18 were also read line by line in the chat; the rest carry the automated page
+D-00, D-01, D-02, D-03, D-04, D-05, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18 and D-19 were also read line by line in the chat; the rest carry the automated page
 check plus the full read recorded in DOC-REVIEW.
