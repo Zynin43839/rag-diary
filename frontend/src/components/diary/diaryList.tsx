@@ -1,7 +1,6 @@
 'use client'
 
 import { api, renderEntryImage } from '@/lib/api'
-import { hasAiConsent } from '@/lib/consent'
 import { MOODS, LEVELS, moodLabelKey, levelLabelKey, mixOf } from '@/lib/moods'
 import { DIARY_ENTRIES_QUERY_KEY, useDiaryEntries } from '@/lib/hooks/useDiary'
 import { DiaryEntry } from '@/types/diary'
@@ -51,13 +50,12 @@ export default function DiaryList() {
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, content, tag, mood, intensity, clearMix }: { id: string; content: string; tag: string; mood: string | null; intensity: number; clearMix: boolean }) => {
-      // Send the consent flag the same way the composer does. Without it the
-      // server must drop the old vector on a content edit (the text changed, so
-      // the stored embedding no longer describes this entry).
-      const { error } = await api.notes({ id }).patch({
+      // The server holds the consent record and decides whether the new text may
+      // be embedded. Without it the old vector is dropped, because the text it
+      // described no longer exists.
+      const { data, error } = await api.notes({ id }).patch({
         content,
         tag,
-        allowAi: hasAiConsent(),
         mood: mood ?? undefined,
         moodIntensity: mood ? intensity : undefined,
         // Only when the writer actually changed the mood: otherwise the stored
@@ -65,11 +63,17 @@ export default function DiaryList() {
         ...(clearMix ? { moodMix: null } : {}),
       })
       if (error) throw new Error(String(error.value))
+      return data
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: DIARY_ENTRIES_QUERY_KEY })
       setEditingId(null)
       toast.success(t('diary.edited'))
+      // An edit can drop the vector (new text, no consent). Saying so beats
+      // letting the entry quietly disappear from semantic search.
+      if (result && 'indexed' in result && result.indexed === false) {
+        toast.toast(t('diary.indexMissing'), 'info')
+      }
     },
     onError: (err) => {
       toast.error(t(friendlyError(err, 'diary.editFailed')))

@@ -41,7 +41,7 @@ Out of scope: future release plans (those are in ROADMAP).
 | CR-01 | 15 Oct 2026 | QA | Add error screens and a notification system | Prevent blank screens and make failures understandable | NFR-05; adds error screen files and the toast system | Approved | Closed |
 | CR-02 | 15 Oct 2026 | Dev | Consolidate entry fetching into one source | Reduce duplication and inconsistent data | NFR-07; reworks the data hook | Approved | Closed |
 | CR-03 | 15 Oct 2026 | PO | Remove the favourites menu for now | No data supports it and it is not on the main path | Affects the main screens; deferred to v1.2 | Approved | Closed |
-| CR-04 | 15 Oct 2026 | BA | Add a verification section to the SRS | Align with ISO/IEC/IEEE 29148 | SRS; adds links to test cases | Approved | Closed |
+| CR-04 | 15 Oct 2026 | BA | Add a verification section to the SRS | Apply the guidance of ISO/IEC/IEEE 29148:2018 | SRS; adds links to test cases | Approved | Closed |
 | CR-05 | 15 Oct 2026 | BA | Restructure the document folders | Follow common practice and make files easier to find | Changes file paths across the set | Approved | Closed |
 | CR-06 | 25 Oct 2026 | BA | Inform the user and ask for consent before AI features | Close the NFR-03 and BR-06 gap, which was only a proposal | NFR-03, BR-06, DFD-PRIVACY, the settings page and all four AI features | Approved | Closed |
 | CR-07 | 25 Oct 2026 | BA | Add Thai fonts and translate the screens into Thai | Match UI-WIREFRAMES, which specifies Thai content | NFR-04, NFR-08, UI-WIREFRAMES | Approved | Closed |

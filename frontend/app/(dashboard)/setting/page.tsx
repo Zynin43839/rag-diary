@@ -6,13 +6,13 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/utils/auth-context'
 import { DIARY_ENTRIES_QUERY_KEY } from '@/lib/hooks/useDiary'
 import { api } from '@/lib/api'
-import { hasAiConsent, revokeAiConsent } from '@/lib/consent'
 import { friendlyError } from '@/lib/errors'
 import { useT } from '@/lib/i18n'
 import { LocaleToggle } from '@/components/layout/locale-toggle'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/components/ui/toast'
 import { useConfirm } from '@/components/ui/confirm'
+import { useConsentState } from '@/components/ui/ai-consent'
 
 export default function SettingPage() {
   const { user, logout } = useAuth()
@@ -22,7 +22,8 @@ export default function SettingPage() {
   const confirm = useConfirm()
   const t = useT()
   const [busy, setBusy] = useState(false)
-  const [aiConsent, setAiConsent] = useState(() => hasAiConsent())
+  // Consent is read from the server, so this screen shows what the API will act on.
+  const { granted: aiConsent, loading: consentLoading, grant, withdraw } = useConsentState()
 
   function handleLogout() {
     logout()
@@ -80,10 +81,27 @@ export default function SettingPage() {
     }
   }
 
-  function handleRevokeConsent() {
-    revokeAiConsent()
-    setAiConsent(false)
-    toast.success(t('setting.revoked'))
+  async function handleRevokeConsent() {
+    try {
+      await withdraw()
+      toast.success(t('setting.revoked'))
+    } catch (err) {
+      toast.error(t(friendlyError(err, 'setting.consentFailed')))
+    }
+  }
+
+  /**
+   * The settings screen is the second way into the consent gate. Before this,
+   * the only way to grant consent was to trigger an AI feature and accept the
+   * dialog, so a user who had declined could not find the permission anywhere.
+   */
+  async function handleGrantConsent() {
+    try {
+      const granted = await grant()
+      if (granted) toast.success(t('setting.consentGranted'))
+    } catch (err) {
+      toast.error(t(friendlyError(err, 'setting.consentFailed')))
+    }
   }
 
   return (
@@ -128,11 +146,16 @@ export default function SettingPage() {
           })}
         </p>
         {aiConsent ? (
-          <Button variant="outline" onClick={handleRevokeConsent}>
+          <Button variant="outline" onClick={handleRevokeConsent} disabled={consentLoading}>
             {t('setting.revoke')}
           </Button>
         ) : (
-          <p className="text-sm text-pa-pencil">{t('setting.consentHint')}</p>
+          <>
+            <p className="mb-3 text-sm text-pa-pencil">{t('setting.consentHint')}</p>
+            <Button variant="outline" onClick={handleGrantConsent} disabled={consentLoading}>
+              {t('setting.grant')}
+            </Button>
+          </>
         )}
       </section>
 

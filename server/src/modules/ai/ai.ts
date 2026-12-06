@@ -6,6 +6,8 @@ import { findSimilarEntries, formatContext, generateEmbedding } from './rag.js';
 import { authGuard } from '../../lib/auth.js';
 import { imageFailure } from '../../lib/ai-errors.js';
 import { enforceRateLimit } from '../../lib/rate-limit.js';
+import { denyWithoutConsent } from '../consent/consent.js';
+import { AI_IMAGES_ENABLED, DEMO_SAMPLE_ONLY } from '../../lib/demo-mode.js';
 import {
     CHAT_MODEL,
     GEMINI_API_BASE,
@@ -37,15 +39,19 @@ export const aiRoutes = new Elysia()
      * search cannot see them. This route fills them in, a small batch at a time,
      * and only ever touches the caller's own rows.
      */
-    .post("/ai/index", async ({ db, user }) => {
+    .post("/ai/index", async ({ db, user, set }) => {
         await enforceRateLimit(db, user.id, 6, 60, 'ai.index');
+        const denied = await denyWithoutConsent(db, user.id, set);
+        if (denied) return denied;
         const BATCH = 10;
-        const { data, error } = await db
+        let batch = db
             .from('diary_entries')
             .select('id, content')
             .eq('user_id', user.id)
-            .is('embedding', null)
-            .limit(BATCH);
+            .is('embedding', null);
+        // Demo: only the seed may be sent to the provider.
+        if (DEMO_SAMPLE_ONLY) batch = batch.eq('is_sample', true);
+        const { data, error } = await batch.limit(BATCH);
         if (error) throw new Error(error.message);
 
         let indexed = 0;
@@ -83,8 +89,10 @@ export const aiRoutes = new Elysia()
         return { indexed, remaining: count ?? 0 };
     })
 
-    .post("/search/semantic", async ({ db, user, body }) => {
+    .post("/search/semantic", async ({ db, user, body, set }) => {
         await enforceRateLimit(db, user.id, 60, 60, 'search');
+        const denied = await denyWithoutConsent(db, user.id, set);
+        if (denied) return denied;
         try {
             const results = await findSimilarEntries(
                 db,
@@ -106,6 +114,8 @@ export const aiRoutes = new Elysia()
 
     .post("/chat", async ({ db, user, body, set }) => {
         await enforceRateLimit(db, user.id, 20, 60, 'chat');
+        const denied = await denyWithoutConsent(db, user.id, set);
+        if (denied) return denied;
         try {
             const relevantEntries = await findSimilarEntries(db, body.query, 0.6, 5);
             const context = formatContext(relevantEntries);
@@ -176,6 +186,8 @@ export const aiRoutes = new Elysia()
 
     .post("/ai/summarize", async ({ db, user, body, set }) => {
         await enforceRateLimit(db, user.id, 20, 60, 'summarize');
+        const denied = await denyWithoutConsent(db, user.id, set);
+        if (denied) return denied;
         if (body.noteIds.length === 0) {
             set.status = 400;
             return { error: 'noteIds must not be empty', code: 'invalid_value' };
@@ -183,12 +195,14 @@ export const aiRoutes = new Elysia()
 
         // Read the rows here. The caller sends ids, never text, so a request cannot
         // spend this project's provider quota on somebody else's words (S7). RLS and
-        // the explicit user filter both apply.
-        const { data: rows, error } = await db
+        // the explicit user filter both apply, and the demo sends the seed only.
+        let summaryQuery = db
             .from('diary_entries')
             .select('id, content, created_at')
             .in('id', body.noteIds)
             .eq('user_id', user.id);
+        if (DEMO_SAMPLE_ONLY) summaryQuery = summaryQuery.eq('is_sample', true);
+        const { data: rows, error } = await summaryQuery;
         if (error) throw new Error(error.message);
         if (!rows || rows.length === 0) {
             set.status = 404;
@@ -207,15 +221,33 @@ export const aiRoutes = new Elysia()
             .map((n) => `-${n.created_at ?? ''}: ${n.content}`)
             .join("\n");
 
-        const completion = await geminiClient().chat.completions.create({
-            messages: [
-                { role: "system", content: "คุณเป็นเพื่อนที่อบอุ่น ช่วยอ่านไดอารี่แล้วสรุปความเป็นไปในชีวิตให้หน่อย เป็นภาษาไทยที่อ่านง่าย และตอนท้ายให้ช่วยคิด 'Prompt ภาษาอังกฤษ' สำหรับเอาไปวาดรูป ที่สื่อถึงอารมณ์โดยรวมของไดอารี่ชุดนี้ โดยขึ้นต้นบรรทัด Prompt ว่า 'IMAGE_PROMPT: ...'" },
-                { role: "user", content: `This is my Diary:\n${allText}` }
-            ],
-            model: CHAT_MODEL,
-        });
-        const choice = completion.choices[0];
-        const resultText = choice?.message?.content ?? "";
+        let resultText = "";
+        try {
+            const completion = await geminiClient().chat.completions.create({
+                messages: [
+                    { role: "system", content: "คุณเป็นเพื่อนที่อบอุ่น ช่วยอ่านไดอารี่แล้วสรุปความเป็นไปในชีวิตให้หน่อย เป็นภาษาไทยที่อ่านง่าย และตอนท้ายให้ช่วยคิด 'Prompt ภาษาอังกฤษ' สำหรับเอาไปวาดรูป ที่สื่อถึงอารมณ์โดยรวมของไดอารี่ชุดนี้ โดยขึ้นต้นบรรทัด Prompt ว่า 'IMAGE_PROMPT: ...'" },
+                    { role: "user", content: `This is my Diary:\n${allText}` }
+                ],
+                model: CHAT_MODEL,
+            }, {
+                // One attempt with a hard ceiling. Without it a dead provider left the
+                // browser on "กำลังรวบรวมเรื่องราว…" until the function timed out, and the
+                // writer never learned that nothing was coming.
+                timeout: 45_000,
+                maxRetries: 0,
+            });
+            const choice = completion.choices[0];
+            resultText = choice?.message?.content ?? "";
+        } catch (error) {
+            // A dead provider is "try again later"; our own bug must stay a 500.
+            console.warn('[ai] summary failed:', (error as Error).message?.slice(0, 160));
+            if (isProviderFailure(error)) {
+                set.status = 503;
+                return { error: 'The AI provider did not answer. Try again shortly.', code: 'ai_unavailable' };
+            }
+            set.status = 500;
+            return { error: 'Internal server error', code: 'internal' };
+        }
         return { result: resultText };
     }, {
         body: t.Object({
@@ -225,6 +257,17 @@ export const aiRoutes = new Elysia()
 
     .post("/ai/imagine", async ({ db, user, body, set }) => {
         await enforceRateLimit(db, user.id, 5, 60, 'imagine');
+        const denied = await denyWithoutConsent(db, user.id, set);
+        if (denied) return denied;
+        // The free tier allows no image generations at all (limit 0), and prompt
+        // images need the paid plan. The demo uses the abstract painting instead.
+        if (!AI_IMAGES_ENABLED) {
+            set.status = 503;
+            return {
+                error: 'Image generation is off in the demo. The mood painting is used instead.',
+                code: 'image_unavailable',
+            };
+        }
         const res = await fetch(
             `${GEMINI_API_BASE}/models/${IMAGE_MODEL}:generateContent`,
             {

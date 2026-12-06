@@ -14,6 +14,7 @@
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
 | Status | Reviewed, round 1 (25 October 2026) |
+| Last updated | 5 December 2026 (consent step, index rebuild, real export and delete paths) |
 | Related documents | USE-CASES, AS-IS-TO-BE, SEQUENCE-DIAGRAMS |
 
 ## 2. Purpose and scope
@@ -38,8 +39,10 @@ Out of scope: the AS-IS story (in AS-IS-TO-BE) and object-level message sequence
 Decision points and failure paths
 
 - If the session is invalid, the system refuses and redirects to the login page.
-- If the embedding provider fails, the entry is still saved without an index and the user is notified; it can be retried, and the entry will not appear in search until it is saved again.
-- If the entry is edited later, the system rebuilds the index from the new text.
+- Without consent the entry is stored, nothing is sent out, and the user is told semantic search cannot see it yet, with a button to build the index when ready.
+- If the embedding provider fails, the entry is still saved, the missing index is reported, and it can be built later without rewriting the entry.
+- On a later edit, consent means the vector is rebuilt from the new text. Without consent the old vector is cleared, because it describes text that is gone, and the user is told.
+- In the demo the index is built only for the sample rows; entries a visitor writes are never sent out.
 
 ## 5. PF-02 Search and ask questions
 
@@ -47,7 +50,8 @@ Decision points and failure paths
 
 Decision points and failure paths
 
-- Search runs only against the signed-in user's index, so there is no path to another user's data.
+- Before any request leaves, the system checks consent. Without it the notice appears and nothing is sent.
+- Search runs only against the signed-in user's index, so there is no path to another user's data, and in the demo it is limited to the sample entries.
 - If no related result is found, the system says so and suggests trying again.
 - If a provider fails, the system shows an understandable message and allows a retry.
 
@@ -57,15 +61,16 @@ Decision points and failure paths
 
 Decision points and failure paths
 
-- Export uses GET /export, which returns only the signed-in user's data, and the file is assembled on the client.
+- Export uses GET /export, which returns only the signed-in user's data with each entry's tag and mood, and the client assembles the JSON file.
 - Delete-all uses DELETE /data in a single call; it replaced the earlier loop of DELETE /notes/:id.
+- The settings screen is also where consent is granted or withdrawn; the state is read from the server, and a withdrawal applies to the next request.
 - If the user cancels, nothing is deleted and all data remains.
 - If the user is not signed in, the system redirects to the login page.
 
 ## 7. General notes
 
 - All lanes show system roles rather than individuals, following the framing agreed for this document set.
-- Every process requires authentication before touching data, per business rules BR-02 and BR-10.
+- Every user process requires authentication before touching data, per business rules BR-02 and BR-10. The one exception is the demo reset, which runs on a machine secret and is not a user process.
 - Drawing lanes with Mermaid is a tool limitation, because Mermaid has no native swimlane form.
 
 ## 8. References

@@ -125,13 +125,20 @@ alter table diary_entries enable row level security;
 cd server && bun install
 cp .env.example .env          # SUPABASE_URL, SUPABASE_ANON_KEY, GEMINI_API_KEY,
                               # SUPABASE_DB_URL for migrations, FRONTEND_ORIGIN for CORS
-bun run apply:schema          # additive and idempotent
+bun run apply:schema          # base schema: diary_entries and the search functions
+bun run migrate --dry-run     # which migrations are still pending
+bun run migrate --apply-all --yes   # fresh database only; on an existing one, see below
 bun run dev
 
 # Frontend
 cd frontend && npm install
 npm run dev
 ```
+
+On a database that already exists, record its history once with
+`bun run migrate --baseline --yes`, then apply each new file by name with
+`bun run migrate --apply <file>`. `bun run migrate --verify` exits non-zero while any
+file is unapplied, so it can gate a release.
 
 The demo reset is off unless all three of `DEMO_EMAIL`, `DEMO_PASSWORD` and
 `DEMO_RESET_SECRET` are set; without them the route answers 503.
@@ -140,9 +147,10 @@ The demo reset is off unless all three of `DEMO_EMAIL`, `DEMO_PASSWORD` and
 
 | Command | What it proves |
 |---|---|
-| `python ~/.config/opencode/skills/qa-checklist/scripts/checklist.py --config .qa/checklist.json` | 253 checks: types, lint, audits, unit tests, document content, palette parity, renderer parity |
+| `python ~/.config/opencode/skills/qa-checklist/scripts/checklist.py --config .qa/checklist.json` | 257 checks: types, lint, audits, unit tests, document content, palette parity, renderer parity |
 | `cd frontend && npx playwright test` | 108 browser checks against production across 7 engines |
 | `cd server && bun run check:rls` | 13 RLS checks with two accounts, including search and rate limits |
+| `python scripts/check_ai_models.py` | The three AI models answer with the configured key (chat and embedding; add `--image` for one image call) |
 | `cd server && bun run load-concurrency` | p95 for painting an entry at concurrency 5 (5.5 s) |
 
 ## Deploy and rollback
@@ -154,6 +162,12 @@ the visitor.
 
 **Health:** `GET /health` returns `{ ok, uptimeSeconds, missing }`; add `?deep=1` for a
 database round trip. The scheduled `Uptime` workflow probes the deep form every 15 minutes.
+
+**Schema before the code.** The database is not deployed by Vercel. Apply the pending
+migrations first (`cd server && bun run migrate --verify`, then `bun run migrate --apply <file>`),
+because the server reads `ai_consent_events`, `diary_entries.is_sample` and the search
+functions that take `match_sample_only`. Deploying the server against a database without
+them answers 500 on every AI route, and the first failure is a consent read, not the AI call.
 
 **Rollback:** open Deployments in the Vercel project and promote the previous one. That is
 safe here because migrations are additive and idempotent and no rendered image is stored

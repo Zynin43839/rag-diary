@@ -12,6 +12,7 @@
 | วันที่จัดทำ | 15 ตุลาคม 2569 |
 | ผู้จัดทำ | Business Analyst / System Analyst (เจ้าของผลงาน) |
 | สถานะ | ผ่านการตรวจทานรอบ 1 (25 ตุลาคม 2569) |
+| ปรับปรุงล่าสุด | 5 ธันวาคม 2569 (runtime จริง โมดูล consent/รูปภาพ/เดโม และรายการคอมโพเนนต์ครบ) |
 | เอกสารที่เกี่ยวข้อง | DATA-MODEL, SEQUENCE-DIAGRAMS, ADR, NFR-SPEC |
 
 ## 2. Purpose และ Scope
@@ -25,19 +26,19 @@
 
 | ชั้น | เทคโนโลยี | บทบาท |
 | --- | --- | --- |
-| Frontend | Next.js App Router + Bun + React + TypeScript | เรนเดอร์หน้าจัดการสถานะฝั่งไคลเอนต์ |
+| Frontend | Next.js App Router + React + TypeScript (Bun ใช้ในงานพัฒนา) | เรนเดอร์หน้าจัดการสถานะฝั่งไคลเอนต์ |
 | UI | Tailwind CSS + TanStack Query | ออกแบบสไตล์และจัดการข้อมูลแบบ cache |
-| Backend | Elysia + Bun + TypeScript | ให้บริการ API และตรรกะธุรกิจ |
+| Backend | ElysiaJS บน Node + TypeScript (รันในเครื่องด้วย Bun) | ให้บริการ API และตรรกะธุรกิจ |
 | Database | Supabase Postgres + pgvector (HNSW) | เก็บข้อมูลและดัชนีเวกเตอร์ |
 | Security | Supabase Row Level Security | แยกข้อมูลระดับผู้ใช้ |
 | Identity | Supabase Auth | ยืนยันตัวตนและจัดการเซสชัน |
-| AI | Google Gemini (embeddings, chat, image) | สร้างเวกเตอร์ สร้างคำตอบ และสร้างภาพ |
+| AI | Google Gemini (embeddings, chat, image) | สร้างเวกเตอร์ สร้างคำตอบ และสร้างภาพเมื่อเปิดใช้ ส่วนภาพจากอารมณ์วาดบนเซิร์ฟเวอร์เอง |
 
 ## 4. Level 1: Context
 
 ![ภาพที่ 4: C4 Level 1 — System Context](../assets/diagrams/d11-c4-l1.png)
 
-- ผู้เยี่ยมชม: ยังไม่มีบัญชี ใช้ได้เฉพาะการลงทะเบียนและเข้าสู่ระบบ
+- ผู้เยี่ยมชม: ยังไม่มีบัญชี ใช้ได้เฉพาะการลงทะเบียน เข้าสู่ระบบ และขอลิงก์กู้รหัสผ่าน
 - ผู้ใช้ทั่วไป: เจ้าของบันทึกทั้งหมดที่ระบบจัดการ
 - Google Gemini: ให้บริการสร้างเวกเตอร์ สร้างคำตอบ และสร้างภาพ
 - Supabase: ให้บริการฐานข้อมูลและระบบยืนยันตัวตน
@@ -47,10 +48,12 @@
 ![ภาพที่ 5: C4 Level 2 — Container](../assets/diagrams/d11-c4-l2.png)
 
 - Frontend: แสดงหน้าจอ จัดการเซสชัน และส่งคำขอ API
-- API Server: ตรรกะธุรกิจทั้งหมดของระบบ
+- API Server: ตรรกะธุรกิจทั้งหมดของระบบ แยกเป็นโมดูล auth, notes, ai, data, image, consent และ demo
 - Database: เก็บบันทึก ดัชนีเวกเตอร์ และบังคับการแยกข้อมูลด้วย RLS
 - Supabase Auth: ยืนยันตัวตนและออกเซสชัน
-- Google Gemini: ประมวลผล AI ทั้งสามด้าน
+- Google Gemini: ประมวลผล AI ทั้งสามด้านเมื่อเปิดใช้
+- ภาพวาดจากอารมณ์: วาดบนเซิร์ฟเวอร์ด้วย skia-canvas ไม่เรียกผู้ให้บริการ
+- บันทึกความยินยอม: ตาราง append-only ที่ API อ่านก่อนส่งข้อมูลออกทุกครั้ง
 
 ## 6. Level 3: Component
 
@@ -65,6 +68,15 @@
 | authGuard | lib/auth.ts | ตรวจเซสชันจาก cookie httpOnly (รับ Bearer token เป็นทางถอย) และผูกไคลเอนต์ฐานข้อมูลตามสิทธิ์ผู้ใช้ | ทุก UC ที่เข้าถึงข้อมูล |
 | error.ts | lib/error.ts | แปลงข้อผิดพลาดเป็นรูปแบบที่ส่งกลับ API | ทุก UC |
 | db client | lib/db.ts | เชื่อมต่อฐานข้อมูลและรันคำสั่ง | ทุก UC ที่เข้าถึงข้อมูล |
+| dataRoutes | modules/data/data.ts | ส่งออกเป็น JSON และลบทั้งหมดในคำสั่งเดียว | UC-06 |
+| imageRoutes | modules/image/image.ts | วาดภาพจากอารมณ์บนเซิร์ฟเวอร์ ไม่ส่งข้อมูลออก | UC-03 |
+| consentRoutes | modules/consent/consent.ts | อ่าน บันทึก และถอนความยินยอม พร้อมบังคับใช้ที่ API | UC-02, UC-04, UC-05, UC-06 |
+| demoRoutes | modules/demo/demo.ts | รีเซ็ตบัญชีเดโมด้วย secret ของเครื่อง | ไม่ผูก UC (งานดูแลระบบ) |
+| index-entry.ts | lib/index-entry.ts | ตัดสินว่าจะสร้างเวกเตอร์หรือไม่ และคืนสถานะดัชนี | UC-02 |
+| rate-limit.ts | lib/rate-limit.ts | จำกัดอัตราต่อผู้ใช้และต่อ IP | ทุก UC |
+| ai-config.ts | lib/ai-config.ts | ชื่อโมเดลและคีย์ของผู้ให้บริการ | UC-02, UC-04, UC-05 |
+| demo-mode.ts | lib/demo-mode.ts | สวิตช์ sample-only และสวิตช์ภาพจาก prompt | UC-02, UC-04, UC-05 |
+| image renderer | lib/image/render.ts | วาดภาพ Abstract จากค่าอารมณ์ | UC-03 |
 
 ## 7. ข้อสังเกตเชิงสถาปัตยกรรม
 
@@ -74,7 +86,7 @@
 | การเก็บเวกเตอร์ | pgvector พร้อมดัชนี HNSW | เหมาะกับสเกลของเวอร์ชัน 1.0 |
 | การแยกข้อมูล | บังคับด้วย RLS ที่ฐานข้อมูล | ควรทดสอบการแยกข้อมูลเป็นกรณีพิเศษเสมอ |
 | การเก็บ token | cookie แบบ httpOnly ผ่าน same-origin proxy (ADR-10) | JavaScript อ่านไม่ได้ ต้อง proxy ผ่าน Next.js ทุกคำขอ |
-| การป้องกัน endpoint | จำกัดอัตราต่อผู้ใช้เปิดใช้แล้ว (search 60, chat 20, summarize 20, imagine 5, notes 60 ต่อนาที) | ตรวจแล้ว 12 พ.ย. 2569: คำขอที่ 6 ของ /ai/imagine ได้ 429 พร้อม Retry-After 60 |
+| การป้องกัน endpoint | จำกัดอัตราต่อผู้ใช้เปิดใช้แล้ว (search 60, chat 20, summarize 20, imagine 5, notes อ่าน/เขียน 60, image 5, index 6, export 10 ต่อนาที) | ตรวจแล้ว 12 พ.ย. 2569: คำขอที่ 6 ของ /ai/imagine ได้ 429 พร้อม Retry-After 60 |
 
 ## 8. References
 

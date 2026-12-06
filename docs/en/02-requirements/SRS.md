@@ -37,7 +37,7 @@ The system is a web application for private journaling, retrieval by meaning, co
 
 ### 1.5 Document overview
 
-Section 2 describes the product. Section 3 covers functional requirements, section 4 non-functional requirements, section 5 external interfaces, and section 6 summarises traceability. Section 8 records how each requirement is verified.
+Section 2 describes the product. Section 3 covers functional requirements, section 4 non-functional requirements, section 5 external interfaces, section 6 summarises traceability, section 7 explains the MoSCoW scale, and section 8 records how each requirement is verified.
 
 ## 2. Overall description
 
@@ -47,7 +47,7 @@ RAG-Diary is a new, self-built system that works with two external services: Sup
 
 ### 2.2 Capability overview
 
-The system covers account management, writing and managing entries, automatic semantic indexing, semantic search, question-and-answer conversation, mood summaries as text and images, and self-service export and deletion of all data.
+The system covers account management, writing and managing entries with a tag and a mood, automatic semantic indexing, semantic search, question-and-answer conversation, mood summaries as text and images, painting an illustration from the mood on the server, and self-service export and deletion of all data.
 
 ### 2.3 User classes
 
@@ -55,6 +55,7 @@ The system covers account management, writing and managing entries, automatic se
 | --- | --- |
 | Guest | Can reach the login and sign-up pages; cannot reach any entry data |
 | Registered user | Can manage all of their own entries and can reach only their own data |
+| Administrator (planned v2.0, not implemented) | Sees metadata only (entry counts, account status). Touching any content needs the owner's consent for that action, and every access is written to an audit log |
 
 ### 2.4 Operating environment
 
@@ -68,7 +69,7 @@ Current browsers on desktop and mobile that support today's standards. The syste
 
 ### 2.6 Assumptions and dependencies
 
-- A-01 Users consent to their entry text being processed by an external AI provider, after being informed.
+- A-01 When a user calls a feature that sends data out (embedding, mood summary, chat, and an image from a prompt), the user consents to the text being processed by an external AI provider after being informed. Painting from the mood (FR-19) sends nothing out and needs no consent. On the provider's free tier the submitted text may be used to improve its products and read by human reviewers under the Gemini API terms (effective 23 March 2026), so the consent notice must say so.
 - A-02 External services (Supabase and the AI provider) are available as agreed.
 
 ## 3. Functional requirements
@@ -92,6 +93,10 @@ Priority summary (MoSCoW): Must is required for launch, Should is expected, Coul
 | FR-13 | Export all data | UC-06 | Must |
 | FR-14 | Delete all data | UC-06 | Must |
 | FR-15 | Isolate data per user | Shared by all UCs | Must |
+| FR-16 | Password recovery by email | UC-01 | Must |
+| FR-17 | An administrator reaches content only with the owner's consent | UC-07 | Could (v2.0) |
+| FR-18 | Record a mood with the entry | UC-02 | Must |
+| FR-19 | Paint the illustration from the mood on the server | UC-03 | Must |
 
 ### FR-01 Register an account
 
@@ -136,10 +141,12 @@ Priority summary (MoSCoW): Must is required for launch, Should is expected, Coul
 
 - **MoSCoW:** Must
 - **Actor:** System
-- **Description:** When a new entry arrives, the system builds its semantic vector and stores it for search.
-- **Precondition:** An entry exists without a vector.
-- **Postcondition:** That entry can be found by meaning.
-- **Acceptance:** Given a new entry is saved, when indexing runs, then the entry appears in semantic search results.
+- **Description:** When a new entry arrives and the user has consented to sending text to the AI provider, the system builds its semantic vector and stores it for search. Without consent the entry is stored without sending anything, and the indexing state is returned to the client.
+- **Precondition:** An entry exists without a vector, and the user has consented to sending text out.
+- **Postcondition:** That entry can be found by meaning, or the user knows it cannot be yet and can build the index later.
+- **Acceptance:** Given the user has consented and a new entry is saved, when indexing succeeds, then the entry appears in semantic search results.
+- **Acceptance:** Given the user has not consented, when a new entry is saved, then the text is stored without being sent and the response reports that no index exists yet.
+- **Acceptance:** Given the embedding provider fails, when the entry is saved, then the entry is still stored, the response reports the missing index, and it can be built later without rewriting the entry.
 
 ### FR-06 View one's own entries
 
@@ -185,10 +192,10 @@ Priority summary (MoSCoW): Must is required for launch, Should is expected, Coul
 
 - **MoSCoW:** Should
 - **Actor:** Registered user
-- **Description:** A user asks questions about their own entries; the system retrieves relevant entries as context and streams the answer.
+- **Description:** A user asks questions about their own entries; the system retrieves relevant entries as context and answers in one piece.
 - **Precondition:** Signed in.
 - **Postcondition:** The user receives an answer grounded in their own entries.
-- **Acceptance:** Given a user asks a question, when the system answers, then the response streams and cites context from that user's entries.
+- **Acceptance:** Given a user asks a question, when the system answers, then the answer arrives as one message grounded in that user's entries.
 - **Acceptance:** Given the AI service fails, when the user asks, then the system shows an understandable error and does not hang.
 
 ### FR-11 Mood summary as text and an image prompt
@@ -210,7 +217,7 @@ Priority summary (MoSCoW): Must is required for launch, Should is expected, Coul
 - **Postcondition:** The generated image is shown.
 - **Acceptance:** Given there is no prompt, when the user asks for an image, then the system asks them to summarise first.
 - **Acceptance:** Given a prompt exists, when the user asks for an image, then the system shows the image, or an understandable error when the provider does not respond.
-- **AC:** Given the image provider has no quota left When the user generates an image Then the page states the reason and offers a mood card drawn on the device instead
+- **Acceptance:** Given the image provider has no quota left When the user generates an image Then the page states the reason and offers a mood card drawn in the browser from the summary instead, a different path from FR-19, which paints from the mood on the server
 
 ### FR-13 Export all data
 
@@ -219,7 +226,7 @@ Priority summary (MoSCoW): Must is required for launch, Should is expected, Coul
 - **Description:** A user downloads all of their entries as a file.
 - **Precondition:** Signed in.
 - **Postcondition:** A file containing only that user's data is downloaded.
-- **Acceptance:** Given a user exports, when it succeeds, then the file contains only their own entries.
+- **Acceptance:** Given a user exports, when it succeeds, then the file contains only their own entries, with the tag, mood, intensity and blend of each one.
 
 ### FR-14 Delete all data
 
@@ -241,14 +248,60 @@ Priority summary (MoSCoW): Must is required for launch, Should is expected, Coul
 - **Acceptance:** Given user A is signed in, when they try to read or change user B's data, then the system refuses and returns nothing.
 - **Acceptance:** Given a request arrives without authentication, when the system processes it, then the request is rejected.
 
+### FR-16 Password recovery by email
+- **MoSCoW:** Must
+- **Actor:** Guest
+- **Description:** A user who forgot the password requests a link by email and sets a new password from it. The system signs them in as soon as the new password is set.
+- **Precondition:** The user has an account and cannot remember the password.
+- **Postcondition:** The new password is in force and the user holds a new session without signing in again.
+- **Acceptance:** Given a user enters an email When the request is sent Then the answer is the same in every case and never reveals whether the address has an account
+- **Acceptance:** Given an unexpired link When the user sets a new password Then they can sign in with it immediately
+- **Acceptance:** Given an expired or already used link When the user opens it Then the system says the link cannot be used and offers a new one
+
+### FR-17 An administrator reaches content only with the owner's consent (planned v2.0)
+- **MoSCoW:** Could, not part of v1.0 and not counted among the 18 delivered FRs
+- **Actor:** Administrator, Registered user
+- **Description:** The administrator sees metadata only (entry counts, account status). Opening any entry's content requires the owner's consent for that single action, which the owner can withdraw at once.
+- **Precondition:** The administrator is signed in with the administrator role and the owner has not consented for that entry.
+- **Postcondition:** The system records who asked, who approved and when, and the access sits in an audit log.
+- **Acceptance:** Given an administrator tries to open an entry's content When there is no consent Then the system refuses and returns no content
+- **Acceptance:** Given the owner consents for one entry When the administrator opens it Then the access is allowed as approved and written to the audit log
+- **Acceptance:** Given the owner withdraws consent When the administrator calls again Then the system refuses immediately
+
+### FR-18 Record a mood with the entry
+- **MoSCoW:** Must
+- **Actor:** Registered user
+- **Description:** The user picks a mood from eight groups (joy, trust, anticipation, surprise, fear, sadness, disgust, anger), sets an intensity from 1 to 3, and may blend up to three moods.
+- **Precondition:** Signed in.
+- **Postcondition:** The entry carries the mood, its intensity and the blend (if any), or null when neither was given; a blend without a primary mood is stored as the blend, and the painting is drawn from it.
+- **Acceptance:** Given a user picks one mood When the entry is saved Then the system stores mood and mood_intensity (defaulting to 2 when the intensity is omitted)
+- **Acceptance:** Given a user picks two or more moods When the entry is saved Then the system stores up to three items in mood_mix, each with its weight
+- **Acceptance:** Given a request carries only mood_mix When the entry is saved Then the blend is stored and can be painted from, without a 400
+- **Acceptance:** Given a user edits only the mood When the entry is saved Then the text and the vector are unchanged
+- **Acceptance:** Given a user clears the mood When the entry is saved Then mood, mood_intensity and mood_mix become null and the entry survives
+- **Acceptance:** Given an entry has a mood When the list is opened Then its mood and intensity badges are shown
+
+### FR-19 Paint the illustration from the mood on the server
+- **MoSCoW:** Must
+- **Actor:** Registered user
+- **Description:** The system paints a 960x540 JPEG from the stored mood values, without sending any text or prompt to an external AI provider, and stores no image file on the server.
+- **Precondition:** The entry has a mood or a blend, at least one of the two.
+- **Postcondition:** The user gets a painting that matches the mood, and no text or prompt leaves the system.
+- **Acceptance:** Given an entry with a mood When the list is opened Then the painting is drawn on the server with no call to an AI provider and no text or prompt leaving the system (reading the entry from the database still happens)
+- **Acceptance:** Given an entry with neither a mood nor a blend When an image is requested Then the system answers 400 (mood_missing) and paints nothing
+- **Acceptance:** Given a user has not consented to AI use When they view the mood painting Then it still appears, because this path sends nothing out
+- **Acceptance:** Given a repeat call with the same etag When the painting has not changed Then the system answers 304 without painting again
+- **Acceptance:** Given the user asks for a new painting When reroll is sent Then a new painting of the same mood comes back, still with no AI call
+- **Acceptance:** Given the server-side renderer is unavailable When an image is requested Then the system answers 503 (image_unavailable) and invites a retry
+
 ## 4. Non-functional requirements
 
 | ID | Area | Requirement and acceptance |
 | --- | --- | --- |
 | NFR-01 | Performance | Semantic search returns within 3.5 seconds at the 95th percentile, with up to 5,000 entries per user |
 | NFR-02 | Security | Every data access is authenticated and isolated at the database by RLS, with zero cross-user cases |
-| NFR-03 | Privacy (PDPA) | Before text is sent to an external provider the user is informed and consents; the user can export and delete their own data |
-| NFR-04 | Usability and accessibility | The product is operable by keyboard, status messages expose an alert role for screen readers, and main colour pairs meet WCAG 2.1 AA contrast |
+| NFR-03 | Privacy (PDPA) | Before text is sent to an external provider the user is informed and consents; the system records that consent on the server with a timestamp and the policy version, and refuses requests without it; the notice states how the provider uses the text on the current plan; the user can export and delete their own data |
+| NFR-04 | Usability and accessibility | The product is operable by keyboard, status messages expose an alert role for screen readers, and the main colour pairs apply the WCAG 2.1 AA contrast guidance |
 | NFR-05 | Reliability and error handling | When an external service fails the system shows an understandable error, never a blank or frozen screen, and the user can retry |
 | NFR-06 | Scalability | Vector search uses an HNSW index so response time does not rise sharply as data grows |
 | NFR-07 | Maintainability | The code is TypeScript, type-checks cleanly, and data access logic comes from a single source rather than being duplicated |
@@ -266,7 +319,7 @@ The server exposes the core services: semantic search, question-and-answer chat,
 
 ### 5.3 Data interface
 
-An entry holds an ID, the owner, the text, a tag, the creation time and the semantic vector. The structure is specified in DATA-MODEL.
+An entry holds an ID, the owner, the text, a tag, the creation time, the semantic vector, the mood, its intensity and the mood blend (if any). The structure is specified in DATA-MODEL.
 
 ### 5.4 External service interfaces
 
@@ -283,6 +336,10 @@ Authentication and database come from Supabase; embeddings, summaries and images
 | FR-11 to FR-12 | UC-05 | Studio and image service |
 | FR-13 to FR-14 | UC-06 | Settings screen |
 | FR-15 | Shared by all UCs | RLS policies |
+| FR-16 | UC-01 | Forgot-password and set-password screens |
+| FR-17 | UC-07 | Planned v2.0 |
+| FR-18 | UC-02 | The entry screen and its mood picker |
+| FR-19 | UC-03 | The list that shows the painting |
 
 The detailed matrix (requirement to screen to API to test case) is in TRACEABILITY-MATRIX.
 
@@ -297,7 +354,7 @@ The detailed matrix (requirement to screen to API to test case) is in TRACEABILI
 
 ## 8. Verification
 
-This section states how each requirement is verified, following ISO/IEC/IEEE 29148 and its four standard methods: test, inspection, demonstration and analysis.
+This section states how each requirement is verified, applying the guidance of ISO/IEC/IEEE 29148:2018 and its four standard methods: test, inspection, demonstration and analysis.
 
 ### 8.1 Verifying the functional requirements
 
@@ -307,7 +364,7 @@ This section states how each requirement is verified, following ISO/IEC/IEEE 291
 | FR-02 | Log in | Test | Integration | Correct credentials set the session cookie; wrong credentials return 401 |
 | FR-03 | Log out | Test | Unit and integration | The server clears the httpOnly cookies and the client clears its cache immediately; requests with no cookie or a bad cookie return 401 (server-side token revocation is out of scope for v1.0) |
 | FR-04 | Write a new entry with a tag | Test | Integration and UI | The entry is stored with its tag and appears in the list |
-| FR-05 | Build the semantic index automatically | Test | Integration | An embedding is created every time an entry is written |
+| FR-05 | Build the semantic index automatically | Test | Integration | An embedding is created when the user has consented; without consent no provider call is made and the indexing state is returned; a failure keeps the entry and the index can be rebuilt |
 | FR-06 | View one's own entries | Test | Integration | The list shows only the signed-in user's entries |
 | FR-07 | Edit an entry | Test | Integration | The change is stored and reads back |
 | FR-08 | Delete a single entry | Test | Integration | The selected entry is deleted and leaves the list |
@@ -315,9 +372,13 @@ This section states how each requirement is verified, following ISO/IEC/IEEE 291
 | FR-10 | Chat with one's own entries | Test | Integration | Answers are grounded only in the signed-in user's entries |
 | FR-11 | Mood summary as text and an image prompt | Test | Integration | A non-empty summary and prompt are returned |
 | FR-12 | Generate an illustration from the prompt | Test | Integration | An image is returned when the provider responds |
-| FR-13 | Export all data | Test | Integration | The exported file contains all of the user's entries |
+| FR-13 | Export all data | Test | Integration | The exported file contains all of the user's entries, with their mood, intensity and blend |
 | FR-14 | Delete all data | Test | Integration | The user's data is gone and cannot be read back |
 | FR-15 | Isolate data per user | Test | Security test | No case exists where one user can read another's data |
+| FR-16 | Password recovery by email | Test | Integration and UI | The answer never reveals whether an account exists; a new password set from a valid link signs the user in; an expired link is refused |
+| FR-17 | An administrator reaches content with the owner's consent (v2.0) | Inspection and security test | Security test | 0 cases of access without consent, with an audit log entry each time (not yet tested, the role does not exist) |
+| FR-18 | Record a mood with the entry | Test | Integration and UI | Mood, intensity and blend persist and read back; editing the mood leaves the text alone; clearing the mood keeps the entry |
+| FR-19 | Paint from the mood | Test | Integration and UI | A 960x540 JPEG comes back; no AI call is made; 400 with neither a mood nor a blend; 304 on a matching etag; 503 when the renderer is unavailable |
 
 ### 8.2 Verifying the non-functional requirements
 

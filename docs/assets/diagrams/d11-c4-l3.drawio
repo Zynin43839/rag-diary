@@ -1,10 +1,10 @@
 <mxfile host="app.diagrams.net" type="device">
   <diagram id="d11-c4l3" name="C4-L3">
-    <mxGraphModel dx="1600" dy="900" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="650" math="0" shadow="0">
+    <mxGraphModel dx="1600" dy="900" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="900" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <mxCell id="srv" value="Elysia Server" style="rounded=0;dashed=1;fillColor=none;strokeColor=#c9bfa8;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;html=1;fontFamily=Cordia New;fontSize=16;fontStyle=1;fontColor=#9a9184;" vertex="1" parent="1"><mxGeometry x="40" y="40" width="720" height="520" as="geometry"/></mxCell>
+        <mxCell id="srv" value="Elysia Server" style="rounded=0;dashed=1;fillColor=none;strokeColor=#c9bfa8;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;html=1;fontFamily=Cordia New;fontSize=16;fontStyle=1;fontColor=#9a9184;" vertex="1" parent="1"><mxGeometry x="40" y="40" width="720" height="800" as="geometry"/></mxCell>
         <mxCell id="a1" value="[คอมโพเนนต์]&#xa;&lt;b&gt;authRoutes&lt;/b&gt;&#xa;register, login, logout, me" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef2e6;strokeColor=#6b8e5a;fontFamily=Cordia New;fontSize=15;lineHeight=1.5;" vertex="1" parent="srv"><mxGeometry x="40" y="70" width="280" height="100" as="geometry"/></mxCell>
         <mxCell id="n1" value="[คอมโพเนนต์]&#xa;&lt;b&gt;noteRoutes&lt;/b&gt;&#xa;GET, POST, PATCH, DELETE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef2e6;strokeColor=#6b8e5a;fontFamily=Cordia New;fontSize=15;lineHeight=1.5;" vertex="1" parent="srv"><mxGeometry x="400" y="70" width="280" height="100" as="geometry"/></mxCell>
         <mxCell id="ai1" value="[คอมโพเนนต์]&#xa;&lt;b&gt;aiRoutes&lt;/b&gt;&#xa;search, chat, summarize, imagine" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef2e6;strokeColor=#6b8e5a;fontFamily=Cordia New;fontSize=15;lineHeight=1.5;" vertex="1" parent="srv"><mxGeometry x="40" y="220" width="280" height="100" as="geometry"/></mxCell>
@@ -23,6 +23,11 @@
         <mxCell id="c7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;dashed=1;strokeColor=#666666;fontFamily=Cordia New;fontSize=13;exitX=0;exitY=0.5;entryX=0;entryY=0.25;" edge="1" source="e1" target="a1" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="60" y="460"/><mxPoint x="60" y="135"/></Array></mxGeometry></mxCell>
         <mxCell id="c8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;dashed=1;strokeColor=#666666;fontFamily=Cordia New;fontSize=13;exitX=1;exitY=0.5;entryX=0;entryY=0.45;" edge="1" source="e1" target="n1" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="410" y="460"/><mxPoint x="410" y="155"/></Array></mxGeometry></mxCell>
         <mxCell id="c9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;dashed=1;strokeColor=#666666;fontFamily=Cordia New;fontSize=13;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" source="e1" target="ai1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+      
+        <mxCell id="d1" value="[คอมโพเนนต์]&#xa;&lt;b&gt;dataRoutes&lt;/b&gt;&#xa;GET /export, DELETE /data" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef2e6;strokeColor=#6b8e5a;fontFamily=Cordia New;fontSize=15;lineHeight=1.5;" vertex="1" parent="srv"><mxGeometry x="40" y="520" width="280" height="100" as="geometry"/></mxCell>
+        <mxCell id="i1" value="[คอมโพเนนต์]&#xa;&lt;b&gt;imageRoutes&lt;/b&gt;&#xa;POST /notes/:id/image (skia)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef2e6;strokeColor=#6b8e5a;fontFamily=Cordia New;fontSize=15;lineHeight=1.5;" vertex="1" parent="srv"><mxGeometry x="400" y="520" width="280" height="100" as="geometry"/></mxCell>
+        <mxCell id="c1" value="[คอมโพเนนต์]&#xa;&lt;b&gt;consentRoutes&lt;/b&gt;&#xa;GET, POST, DELETE /consent" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef2e6;strokeColor=#6b8e5a;fontFamily=Cordia New;fontSize=15;lineHeight=1.5;" vertex="1" parent="srv"><mxGeometry x="40" y="670" width="280" height="100" as="geometry"/></mxCell>
+        <mxCell id="m1" value="[คอมโพเนนต์]&#xa;&lt;b&gt;demoRoutes&lt;/b&gt;&#xa;GET, POST /demo/reset" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef2e6;strokeColor=#6b8e5a;fontFamily=Cordia New;fontSize=15;lineHeight=1.5;" vertex="1" parent="srv"><mxGeometry x="400" y="670" width="280" height="100" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

@@ -17,6 +17,7 @@ All 25 documents are available in English, in the same order and with the same i
 | Version | 1.0 |
 | Prepared | 15 October 2026 |
 | Status | Reviewed, round 1 (25 October 2026) |
+| Last updated | 1 December 2026 |
 | Extent | 25 documents (D-00 to D-24), a 22-slide deck and a 30-second clip |
 
 ## Intended readers
@@ -26,8 +27,8 @@ This set is written for hiring managers and interviewers for Junior Business Ana
 ## What makes this set different
 
 - Requirements trace to test cases with 100 percent coverage.
-- Quality requirements are written as measurable scenarios, following ISO/IEC 25010.
-- Functional requirements carry a verification section, following ISO/IEC/IEEE 29148.
+- Quality requirements are written as measurable scenarios, applying the guidance of ISO/IEC 25010:2023.
+- Functional requirements carry a verification section, applying the guidance of ISO/IEC/IEEE 29148:2018.
 - Weak points are recorded honestly, together with the plan to address them in later releases.
 
 ## Deliverables
@@ -130,3 +131,5 @@ A note on framing: this is a self-initiated project that I built myself, but the
 ## Notes
 
 The central register of all documents, together with the agreed working process, is in [DOCUMENT-PLAN](../DOCUMENT-PLAN.md) (Thai).
+
+This set applies the guidance of ISO/IEC 25010:2023 and ISO/IEC/IEEE 29148:2018. It has not been certified by ISO or any other body.

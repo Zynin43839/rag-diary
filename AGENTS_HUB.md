@@ -75,7 +75,7 @@ Note on git tracking: currently only `frontend/` (75 files), `server/` (39 files
 | Backend | ElysiaJS v1 (Bun) | Working |
 | Database | Supabase PostgreSQL 15 + pgvector (HNSW) | Working |
 | Auth | Supabase Auth (email/password) + per-user RLS | Implemented |
-| AI | OpenAI (text-embedding-3-small, gpt-4o, dall-e-3) | Working |
+| AI | Google Gemini via API (chat, summaries, embeddings, images); free tier in the demo, paid plan for the real version | Working |
 
 Read more: `ARCHITECTURE.md` (repository root, not `docs/`) for architecture, data flow and API routes.
 

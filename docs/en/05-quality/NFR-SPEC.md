@@ -67,10 +67,10 @@ Measured (12 Nov 2026): load test over 5,000 entries and 100 requests, p95 1.31 
 | Environment | Normal operation |
 | Artifact | Every endpoint that touches data |
 | Response | The system refuses and returns nothing |
-| Measure | Zero cross-user accesses, and every endpoint requires authentication |
+| Measure | Zero cross-user accesses, and every endpoint that touches data requires authentication |
 
 Verification: security testing.
-Pass criteria: no cross-user access found, and unauthenticated calls to protected endpoints return 401.
+Pass criteria: no cross-user access found, and calls to protected endpoints without credentials return 401. The public routes (register, login, forgot, reset, refresh and logout) are outside this count.
 
 ### 5.3 NFR-03 Privacy (PDPA)
 
@@ -80,8 +80,8 @@ Pass criteria: no cross-user access found, and unauthenticated calls to protecte
 | Stimulus | The system must send entry text for processing |
 | Environment | The user is using a feature that needs AI |
 | Artifact | The data flow that leaves the system boundary |
-| Response | The system informs and asks for consent first, consent can be withdrawn in settings, and the user can export or delete their own data |
-| Measure | Notice and consent are complete, and export and deletion work 100 percent of the time |
+| Response | The system informs and asks for consent first, and the server reads the consent record itself, answering 403 when consent is missing. Consent can be withdrawn in settings and applies to the next request, and the user can export or delete their own data. The notice states that the provider may use the content to improve its products |
+| Measure | Notice and consent are complete, withdrawal takes effect on the next request, and export and deletion work 100 percent of the time |
 
 Verification: inspection and demonstration.
 Pass criteria: the user consents before data leaves, and can fully manage their own data.
@@ -95,10 +95,10 @@ Pass criteria: the user consents before data leaves, and can fully manage their 
 | Environment | Current browsers |
 | Artifact | Every main screen |
 | Response | Everything is operable and status messages are announced |
-| Measure | Every main path is operable by keyboard, and status messages carry an alert role |
+| Measure | Every main path is operable by keyboard, and status messages are announced through a live region or role=alert |
 
 Verification: inspection and keyboard testing.
-Pass criteria: navigation and actions complete by keyboard, and alert regions expose a readable role.
+Pass criteria: navigation and actions complete by keyboard, and every status message exposes a live region or role=alert that a screen reader can reach.
 
 ### 5.5 NFR-05 Error handling
 
@@ -108,7 +108,7 @@ Pass criteria: navigation and actions complete by keyboard, and alert regions ex
 | Stimulus | An external service fails or times out |
 | Environment | Normal operation, but the external service is unhealthy |
 | Artifact | The screen that calls AI |
-| Response | The system shows an understandable error, never a blank or frozen screen, and the action can be retried. When image generation is blocked by quota, the page offers a mood card drawn on the device instead. |
+| Response | The system shows an understandable error, never a blank or frozen screen, and the action can be retried. AI routes answer 502 or 503 with a code the screen turns into a message, and when image generation is blocked by quota the page offers a mood card drawn on the device instead. |
 | Measure | In every external failure, the screen stays usable 100 percent of the time |
 
 Verification: failure injection testing.
@@ -146,6 +146,8 @@ Additional measurement (12 Nov 2026): firing concurrent searches at the database
 Verification: inspection and running the type checker.
 Pass criteria: the TypeScript checker reports no errors, and no data access code is duplicated.
 
+Checked (6 Dec 2026): the frontend passes `tsc --noEmit` with no errors, and the server passes `bun test` with 78 cases. No TypeScript compiler is installed for the server on this machine, so that half cannot be checked with tsc yet, and the Bun test runner does not type check.
+
 ### 5.8 NFR-08 Compatibility and responsive layout
 
 | Part | Detail |
@@ -159,6 +161,22 @@ Pass criteria: the TypeScript checker reports no errors, and no data access code
 
 Verification: cross-browser and cross-size testing.
 Pass criteria: no overflow or overlap at any tested size.
+
+### 5.9 NFR-09 Administrator privacy (planned v2.0)
+
+| Part | Detail |
+| --- | --- |
+| Source | The data owner, who may be reached by an administrator |
+| Stimulus | An administrator asks to open an entry's content |
+| Environment | A system with an administrator role |
+| Affected part | Entry data and the access log |
+| Response | The system shows metadata only and opens content when the owner consents, one action at a time |
+| Measure | 0 cases where an administrator sees content without consent, and an audit log for 100 percent of accesses |
+
+Verification: security test and inspection
+Pass criteria: no access to content without consent, and every access recorded
+
+> NFR-09 is not counted among the 8 NFRs of v1.0, because no administrator role exists in the system.
 
 ## 6. References
 

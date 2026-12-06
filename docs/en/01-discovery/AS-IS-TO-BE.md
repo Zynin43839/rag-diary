@@ -29,10 +29,14 @@ The current process is based on a general note app and a paper notebook, with no
 
 ### 3.1 Current steps
 
-1. Write: by hand in a notebook, or typed into a note app on a phone.
-2. Keep: scattered across several places, several notebooks and app folders, with inconsistent categorisation.
-3. Retrieve: search by words that match the text; if the words are forgotten, flip through page by page.
-4. Review: read back manually, with no overview and no trends.
+| Step | What happens, with which tool | Approximate time | Where it breaks (the origin of a PP) |
+| --- | --- | --- | --- |
+| 1 Write | By hand in a notebook, or typed into a note app on a phone | not measured | No place for a tag or a feeling, so mood cannot be looked back on (PP-04, PP-06) |
+| 2 Keep | Scattered across notebooks and app folders, categorised inconsistently | not measured | The person cannot remember where an entry went (PP-03) |
+| 3 Retrieve | Search for the exact words, or flip through page by page | 3 to 5 minutes (assumption) | The original word is forgotten, so nothing is found (PP-01, PP-02) |
+| 4 Review | Read back by hand, with no overview | not measured | Mood trends cannot be summarised without reading everything (PP-04) |
+
+One person keeps entries in two or three places and never unifies them, so keyword search gets worse as the pile grows (the same assumption as PP-03).
 
 ### 3.2 AS-IS flow
 
@@ -51,17 +55,21 @@ The current process is based on a general note app and a paper notebook, with no
 
 > The figures in the indicator column are demonstration assumptions used to set targets. They do not come from field data collection.
 
+None of the six figures has been measured. The method proposed before development starts: interview five people who journal routinely and survey twenty more, asking "the last time you could not find an old entry, how long did it take?" and "in how many places do you keep entries?". If the answers differ from the assumptions by 20 percent or more, the targets G-01 and G-04 in PRODUCT-BRIEF are revised before any build begins.
+
 ## 4. TO-BE: the target process
 
 RAG-Diary brings writing, semantic storage and retrieval into one place, tied to a user account.
 
 ### 4.1 Target steps
 
-1. Write: write an entry in the web app with a tag.
-2. Keep: the system builds the semantic index automatically and stores it per account.
-3. Retrieve: search by meaning, or ask a question in natural language about one's own entries.
-4. Review: request a mood summary and an image prompt, then generate the image.
-5. Manage data: export or delete everything at any time.
+| Step | What happens, with which tool | What the system does | Verified by |
+| --- | --- | --- | --- |
+| 1 Write | Write in the web app with a tag and a feeling | Stores the tag and the mood values with the entry | TC-04 |
+| 2 Keep | The system indexes and isolates on its own | Automatic embedding, and RLS per account | TC-05, TC-15 |
+| 3 Retrieve | Search by meaning, or ask a full question | Semantic search and RAG chat over the user's own entries | TC-09, TC-10 |
+| 4 Review | Ask for a mood summary and an illustration | Summary text, image prompt, and the painting rendered on the server | TC-11, TC-12 |
+| 5 Manage data | Export or delete everything | GET /export and DELETE /data | TC-13, TC-14 |
 
 ### 4.2 TO-BE flow
 
@@ -69,25 +77,28 @@ RAG-Diary brings writing, semantic storage and retrieval into one place, tied to
 
 ## 5. Gap analysis
 
-| ID | Gap from the as-is state | How the system closes it | Related requirements |
-| --- | --- | --- | --- |
-| GAP-01 | Retrieval fails when the exact word is forgotten (PP-01) | Search by meaning instead of word matching | FR-05, FR-09 |
-| GAP-02 | Searching takes a long time (PP-02) | Semantic search and natural-language question answering | FR-09, FR-10 |
-| GAP-03 | Data is scattered (PP-03) | One place for all entries, with a list view | FR-06 |
-| GAP-04 | Reviewing mood over time is hard (PP-04) | A mood summary as text, so trends become visible | FR-11 |
-| GAP-05 | Sensitive data has no protection (PP-05) | Authentication, per-user isolation, and export or deletion | FR-01, FR-02, FR-03, FR-13, FR-14, FR-15 |
-| GAP-06 | Writing and editing have no structure (a general observation, not from one pain point) | Write with a tag, and edit or delete per entry | FR-04, FR-07, FR-08 |
-| GAP-07 | Important periods have no tangible place to be kept (PP-06) | A mood summary and a generated image that hold the period | FR-11, FR-12 |
+| ID | Gap from the as-is state | How the system closes it | Related requirements | Verified by | Priority |
+| --- | --- | --- | --- | --- | --- |
+| GAP-01 | Retrieval fails when the exact word is forgotten (PP-01) | Search by meaning instead of word matching | FR-05, FR-09 | TC-05, TC-09 | Must |
+| GAP-02 | Searching takes a long time (PP-02) | Semantic search and natural-language question answering | FR-09, FR-10 | TC-09, TC-10 | Must |
+| GAP-03 | Data is scattered (PP-03) | One place for all entries, with a list view | FR-06 | TC-06 | Must |
+| GAP-04 | Reviewing mood over time is hard (PP-04) | The mood is recorded as the entry is written, then summarised as text so trends appear | FR-11, FR-18 | TC-11 | Should |
+| GAP-05 | Sensitive personal data has no protection (PP-05) | Authentication (including password recovery), per-user isolation, and export or deletion | FR-01, FR-02, FR-03, FR-13, FR-14, FR-15, FR-16 | TC-01, TC-02, TC-03, TC-13, TC-14, TC-15, TC-25 | Must |
+| GAP-06 | Writing and editing have no structure (a general observation, not from one pain point) | Write with a tag, and edit or delete per entry | FR-04, FR-07, FR-08 | TC-04, TC-07, TC-08 | Must |
+| GAP-07 | Important periods have no tangible place to be kept (PP-06) | A mood summary and a painting drawn on the server from the mood | FR-11, FR-12, FR-19 | TC-11, TC-12 | Could |
+
+Deliberately **not** closed in version 1.0: sharing entries with other people (OS-01), reminders to write (OS-03), a native mobile app (OS-04) and a third language (OS-05). The reasoning for each is in PRODUCT-BRIEF section 5.2.
 
 ## 6. Expected outcomes
 
-| Area | Before (AS-IS) | Target (TO-BE) |
-| --- | --- | --- |
-| Retrieval | Relies on exact words | Found by meaning even when the words are forgotten |
-| Time | Several minutes per search | Search and ask within seconds |
-| Privacy | Scattered and uncontrolled | Isolated per user, deletable and exportable |
-| Review | Read everything by hand | A mood summary and an illustration |
-| Keeping memories | Raw text buried under newer entries | Important periods kept as a summary and an image |
+| Area | Before (AS-IS) | Target (TO-BE) | Measure in PRODUCT-BRIEF |
+| --- | --- | --- | --- |
+| Retrieval | Relies on exact words | Found by meaning even when the words are forgotten | G-01: found on the first try, at least 80 percent |
+| Time | Several minutes per search | Search and ask within seconds | G-04: p95 no more than 3.5 seconds |
+| Privacy | Scattered and uncontrolled | Isolated per user, deletable and exportable | G-03: zero cases of cross-user access |
+| Review | Read everything by hand | A mood summary and an illustration | G-05: summary and image produced, at least 80 percent |
+| Keeping memories | Raw text buried under newer entries | Important periods kept as a summary and an image | G-05 (same measure) |
+| Coming back | no data | measured after UAT | G-02: writes again within 7 days, at least 40 percent |
 
 The numeric targets and how they are measured come from PRODUCT-BRIEF and the NFRs in the SRS.
 

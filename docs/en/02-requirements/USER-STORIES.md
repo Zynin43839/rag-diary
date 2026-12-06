@@ -14,6 +14,7 @@
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
 | Status | Reviewed, round 1 (25 October 2026) |
+| Last updated | 3 December 2026 (US-11 and US-12 added; criteria in US-01, US-02, US-03 and US-09 corrected) |
 | Related documents | SRS, AS-IS-TO-BE, USE-CASES, TEST-PLAN |
 
 ## 2. Purpose and how to read it
@@ -23,6 +24,8 @@ This document answers one question: what does each user group need, and when is 
 Each story follows INVEST: independent, negotiable, valuable, estimable, small, and testable.
 
 A story takes the highest priority among the functional requirements it covers. US-04 covers FR-06 and FR-08, which are Must, and FR-07, which is Should, so US-04 is Must.
+
+Every story that has to send text to the AI provider (search, chat, mood summary, and an image from a prompt) asks for consent the first time before it runs, per BR-06 and NFR-03. Painting from the mood sends nothing out and needs no consent.
 
 ## 3. Story summary
 
@@ -38,6 +41,8 @@ A story takes the highest priority among the functional requirements it covers. 
 | US-08 | Occasional diarist | As a user who enjoys the creative side, I want an illustration from the prompt, so the entry feels more personal | Could | FR-12 |
 | US-09 | Long-term diarist | As a user who cares about privacy, I want to export and delete all my data, so I stay in control | Must | FR-13, FR-14 |
 | US-10 | All user groups | As any user, I want my data strictly separated from other users, so I am sure nobody can read my entries | Must | FR-15 |
+| US-11 | Long-term diarist | As a user who wants to see how I felt, I want to record a mood and its intensity with the entry, so I can review the trend without writing extra prose | Must | FR-18 |
+| US-12 | Occasional diarist | As a user who cares about privacy, I want an illustration painted from the mood without sending my words anywhere, so the entry gets a picture without trading privacy for it | Must | FR-19 |
 
 ## 4. Acceptance criteria per story
 
@@ -45,7 +50,7 @@ A story takes the highest priority among the functional requirements it covers. 
 
 ### US-01 Register, log in and log out
 
-1. Given the sign-up page is open, when a valid email and password are entered and submitted, then the system creates the account and takes the user to the home page with a working session.
+1. Given the sign-up page is open, when a valid email and password are entered and submitted, then the system creates the account and signs the user in, or asks them to confirm their email, depending on the provider setting.
 2. Given a password shorter than 6 characters, when the form is submitted, then the system shows an error and creates no account.
 3. Given an email already in use, when that email is submitted, then the system says the email is already taken.
 4. Given the login page is open, when wrong credentials are submitted, then the system reports them as invalid and does not sign the user in.
@@ -53,15 +58,16 @@ A story takes the highest priority among the functional requirements it covers. 
 
 ### US-02 Write an entry with a tag
 
-1. Given the user is signed in and opens the composer, when the screen appears, then the user can type content and choose or create a tag.
+1. Given the user is signed in and opens the composer, when the screen appears, then the user can type content, choose or create a tag, and pick a mood with its intensity (optional).
 2. Given content is entered and saved, when the save succeeds, then the entry is stored in the account and appears in the list immediately.
 3. Given the user is not signed in, when the composer is opened, then the system sends the user to the login page.
 
 ### US-03 Build the semantic index automatically
 
-1. Given a new entry is saved, when indexing runs, then an embedding is created from the content without any action from the user.
-2. Given indexing fails, when the error occurs, then the system notifies the user and allows a retry.
-3. Given an entry is edited, when the edit is saved, then the semantic index is updated to the new text.
+1. Given the user has consented to AI use, when a new entry is saved, then an embedding is created from the content automatically.
+2. Given the user has not consented, when a new entry is saved, then the text is stored without being sent, the system says semantic search cannot see it yet, and offers a button to build the index when the user is ready.
+3. Given indexing fails, when the entry is saved, then the entry is still stored, the system reports that the index is missing, and the index can be built later without rewriting the entry.
+4. Given the text of an entry is edited, when the edit is saved, then with consent the index is rebuilt from the new text; without consent the old vector is cleared and the system says so.
 
 ### US-04 View, edit and delete entries
 
@@ -95,7 +101,7 @@ A story takes the highest priority among the functional requirements it covers. 
 
 ### US-09 Export and delete all data
 
-1. Given the user is signed in, when they export, then the system prepares a file containing all of their entries.
+1. Given the user is signed in, when they export, then the system prepares a file containing all of their entries, with the tag, mood, intensity and blend of each one.
 2. Given the user asks to delete everything, when they confirm, then the system deletes every entry and it cannot be read back.
 3. Given the user asks to delete everything, when they cancel, then all data remains exactly as it was.
 
@@ -104,6 +110,20 @@ A story takes the highest priority among the functional requirements it covers. 
 1. Given a user requests their own data, when the system processes it, then only that account's data is returned.
 2. Given a user tries to request another user's data, when the request is sent, then the system refuses and returns nothing.
 3. Given the user is not signed in, when a protected endpoint is called, then the system rejects the request.
+
+### US-11 Record a mood with the entry
+
+1. Given the user picks one mood and sets its intensity, when the entry is saved, then both values are stored and the list shows the mood and intensity badges.
+2. Given the user picks two or more moods, when the entry is saved, then up to three blend items are stored with their weights.
+3. Given the user edits only the mood, when the entry is saved, then the text and the semantic index are unchanged.
+4. Given the user clears the mood, when the entry is saved, then the mood values become null and the entry survives.
+
+### US-12 See the painting without sending anything out
+
+1. Given an entry has a mood, when the list is opened, then the painting drawn on the server is shown with no call to an AI provider.
+2. Given an entry has neither a mood nor a blend, when an image is requested, then the system says a mood is needed and paints nothing.
+3. Given the user has not consented to AI use, when the mood painting is shown, then it still appears.
+4. Given the user asks for a new painting, when the reroll is sent, then a new painting of the same mood comes back.
 
 ## 5. Coverage of the functional requirements
 
@@ -124,8 +144,13 @@ A story takes the highest priority among the functional requirements it covers. 
 | FR-13 | US-09 |
 | FR-14 | US-09 |
 | FR-15 | US-10 |
+| FR-16 | US-01 |
+| FR-18 | US-11 |
+| FR-19 | US-12 |
 
-All 15 functional requirements are referenced at least once, which is 100 percent coverage.
+All 18 functional requirements are referenced at least once, which is 100 percent coverage.
+
+FR-17 (administrator) is a role planned for v2.0, so it has no story in this document.
 
 ## 6. Assumptions
 

@@ -37,6 +37,18 @@ Out of scope: functional requirement detail (in the SRS) and risk detail (in the
 | SH-08 | External service providers (Supabase, Google Gemini) | External | Provide infrastructure and AI | Low | Low | Neutral | Use within their terms and price limits |
 | SH-09 | Business Analyst / System Analyst | Internal | Elicits, analyses and documents | High | High | Supportive | Clear requirements and full traceability |
 
+### 3.1 Relation to the personas
+
+This table links the register to the personas in PRODUCT-BRIEF, so that nobody has to ask how nine stakeholders relate to three personas.
+
+| Stakeholder | Persona in PRODUCT-BRIEF | Note |
+| --- | --- | --- |
+| SH-02 occasional user | Casual user | one to one |
+| SH-03 long-term user | Reflective user | one to one |
+| SH-01, SH-04, SH-05, SH-06, SH-07, SH-09 | none | internal team, not users |
+| SH-08 external providers | none | suppliers, not users |
+| not in the register | Guest | a visitor is not a stakeholder: these decisions do not affect them |
+
 ## 4. Power/Interest matrix (Mendelow)
 
 ![Figure 4: Stakeholder power/interest matrix](../../assets/diagrams/d03-power-interest.png)
@@ -74,6 +86,7 @@ Out of scope: functional requirement detail (in the SRS) and risk detail (in the
 | SH-07 Ops | Deployment plan and monitoring requirements | Readiness meeting | Before go-live | Dev |
 | SH-02 Occasional user | Changes that affect ease of use | In-product channel and short survey | When a significant change lands | BA/SA |
 | SH-08 Suppliers | Terms, price and service changes | Provider announcements | When a provider announces a change | Ops |
+| SH-09 BA/SA | The document set, the requirements register and traceability status | The documents in the repo and review notes | Whenever a document changes | BA/SA |
 
 ## 7. RACI matrix
 
@@ -91,6 +104,7 @@ A = accountable for the outcome, R = responsible for the work, C = consulted, I 
 ## 8. Assumptions and ownership
 
 - This is a self-initiated project that was actually built. The author takes the Product Owner and BA/SA roles together.
+- The Administrator role (planned v2.0, per FR-16) is a user role, not a stakeholder, so it is not in this register.
 - The other roles (Dev, QA, DPO, Ops) simulate how a team works, to reflect a real analysis process. They are not a real team of individuals.
 - External providers are treated as supplier stakeholders, because they affect cost limits and privacy.
 

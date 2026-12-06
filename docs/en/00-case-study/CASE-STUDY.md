@@ -13,6 +13,7 @@
 | Author | Business Analyst / System Analyst (project owner) |
 | Project type | Self-initiated personal project |
 | Prepared | 15 October 2026 |
+| Last updated | 1 December 2026 |
 | Roles covered | Business analysis, system analysis, documentation |
 
 ## 2. Executive summary
@@ -23,13 +24,13 @@ This project designs and builds a diary that searches by meaning rather than by 
 
 The system then moves from retrieving the past to creating memories worth keeping. A user summarises the mood of a period as text, turns that summary into an illustration, and keeps the moment in a form they can hold.
 
-The result is a working system that covers 15 functional requirements, from writing and semantic search to conversation, mood summaries and per-user data isolation at the database level, together with 25 documents that trace every requirement to a test.
+The result is a working system that covers 18 functional requirements, from writing and semantic search to conversation, mood summaries and per-user data isolation at the database level, together with 25 documents that trace every requirement to a test.
 
 ## 3. Context and problem
 
 Users keep notes in several places, and no single place can be searched by meaning. Reviewing how a period felt means scrolling entry by entry, and the memories worth keeping fade under newer entries.
 
-The pain that actually bites: exact-word search misses near meanings; there is no view of mood over time; there is no way to keep an important period in a tangible form; and there is a real worry that private entries leak when they are processed by an external service.
+What actually causes the trouble: exact-word search misses near meanings; there is no view of mood over time; there is no way to keep an important period in a tangible form; and there is a real worry that private entries leak when they are processed by an external service.
 
 ## 4. Goals
 
@@ -39,7 +40,7 @@ Four goals shaped the work: retrieve memories by meaning, see the shape of one's
 
 I covered both the business analyst and system analyst roles. The method favours agreeing the shape before writing: every document passes a review of purpose, scope, storyline, depth, tools, traceability and the definition of done before drafting starts.
 
-The work uses established frameworks: the SRS follows ISO/IEC/IEEE 29148, quality follows ISO/IEC 25010, architecture uses C4, and privacy is handled by design.
+The work uses established frameworks: the SRS applies the guidance of ISO/IEC/IEEE 29148:2018, quality applies the guidance of ISO/IEC 25010:2023, architecture uses C4, and privacy is handled by design.
 
 ## 6. Business analysis output
 
@@ -50,11 +51,11 @@ The work began with understanding the stakeholders and the current situation, th
 | Business requirements | PRODUCT-BRIEF | 6 problems, 5 goals, scope and measures |
 | Stakeholder view | STAKEHOLDER-MATRIX | 9 groups with power, interest and a communication plan |
 | Current and target state | AS-IS-TO-BE | 6 pain points and 7 gaps, tied to requirements |
-| Requirements | SRS | 15 FRs and 8 NFRs, each with a verification method |
+| Requirements | SRS | 18 FRs and 8 NFRs, each with a verification method |
 | User stories | USER-STORIES | 10 stories with Given/When/Then acceptance criteria |
 | Use cases | USE-CASES | 6 cases with main, alternative and exception paths |
 | Business rules | BUSINESS-RULES | 10 rules in three groups |
-| Traceability | TRACEABILITY-MATRIX | 23 rows linking requirements to test cases |
+| Traceability | TRACEABILITY-MATRIX | 26 rows linking requirements to test cases |
 
 ## 7. System analysis output
 
@@ -68,18 +69,18 @@ Requirements were turned into models and specifications a development team can a
 | Sequence diagrams | SEQUENCE-DIAGRAMS | 6 paths, including the failure path |
 | Personal data flow | DFD-PRIVACY | Trust boundaries and the points where data leaves |
 | Screen structure | UI-WIREFRAMES | 6 screens with the real palette and fonts |
-| API contract | API-CONTRACT | 15 endpoints with example payloads |
+| API contract | API-CONTRACT | 22 endpoints with example payloads |
 | Decision records | ADR | 11 architecture decisions |
 
 ## 8. Quality assurance
 
-Quality was made measurable, mapped to ISO/IEC 25010, then backed by risk assessment, a test plan and acceptance preparation.
+Quality was made measurable, mapped to the characteristics of ISO/IEC 25010:2023, then backed by risk assessment, a test plan and acceptance preparation.
 
 | Output | Document | Substance |
 | --- | --- | --- |
 | Quality requirements | NFR-SPEC | 8 areas written as measurable scenarios |
-| Risk register | RISK-REGISTER | 13 risks with mitigation and owners |
-| Test plan | TEST-PLAN | 4 levels with 24 test cases |
+| Risk register | RISK-REGISTER | 14 risks with mitigation and owners |
+| Test plan | TEST-PLAN | 4 levels with 27 test cases |
 | Acceptance testing | UAT | 7 scenarios with criteria and sign-off |
 
 ## 9. Delivery
@@ -92,7 +93,7 @@ Quality was made measurable, mapped to ISO/IEC 25010, then backed by risk assess
 
 ## 10. Results
 
-The finished system works. It covers all 15 functional requirements, from writing and semantic retrieval through to summarising a mood as text and turning it into an image that keeps an important period. The document set traces 100 percent of requirements to test cases. Semantic retrieval runs on a vector index inside a single database, and personal data is isolated by database-level policies that cannot see across users.
+The finished system works. It covers all 18 functional requirements, from writing and semantic retrieval through to summarising a mood as text and turning it into an image that keeps an important period. The document set traces 100 percent of requirements to test cases. Semantic retrieval runs on a vector index inside a single database, and personal data is isolated by database-level policies that cannot see across users.
 
 Tangible outputs for a portfolio:
 

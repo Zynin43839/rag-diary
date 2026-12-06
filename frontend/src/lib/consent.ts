@@ -1,19 +1,36 @@
 'use client'
 
-const CONSENT_KEY = 'rag_diary_ai_consent_v1'
+import { api } from '@/lib/api'
 
-/** True when the user has accepted sending diary content to the external AI provider. */
-export function hasAiConsent(): boolean {
-  if (typeof window === 'undefined') return false
-  return window.localStorage.getItem(CONSENT_KEY) === 'accepted'
+/**
+ * The consent record lives on the server, not in this browser.
+ *
+ * It used to be a localStorage flag, which meant the server could not tell
+ * whether a user had agreed and had to trust an `allowAi` boolean sent by the
+ * client. The server now owns the decision; these helpers only read and write it.
+ */
+export type ConsentState = {
+  granted: boolean
+  decidedAt: string | null
+  policyVersion: string | null
 }
 
-export function grantAiConsent(): void {
-  if (typeof window === 'undefined') return
-  window.localStorage.setItem(CONSENT_KEY, 'accepted')
+const EMPTY: ConsentState = { granted: false, decidedAt: null, policyVersion: null }
+
+export async function fetchConsent(): Promise<ConsentState> {
+  const { data, error } = await api.consent.get()
+  if (error || !data) return EMPTY
+  return data as ConsentState
 }
 
-export function revokeAiConsent(): void {
-  if (typeof window === 'undefined') return
-  window.localStorage.removeItem(CONSENT_KEY)
+export async function grantConsent(): Promise<ConsentState> {
+  const { data, error } = await api.consent.post()
+  if (error || !data) throw new Error(String(error?.value ?? 'Consent could not be recorded'))
+  return data as ConsentState
+}
+
+export async function withdrawConsent(): Promise<ConsentState> {
+  const { data, error } = await api.consent.delete()
+  if (error || !data) throw new Error(String(error?.value ?? 'Consent could not be withdrawn'))
+  return data as ConsentState
 }

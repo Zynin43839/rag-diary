@@ -32,7 +32,7 @@ Required on the host only:
 | Variable | Purpose |
 | --- | --- |
 | `FRONTEND_ORIGIN` | CORS allow-list; locally the code falls back to `http://localhost:3000` |
-| `SUPABASE_DB_URL` | only for `bun run apply:schema`; never needed at runtime |
+| `SUPABASE_DB_URL` | only for `bun run migrate` and the one-off `bun run apply:schema`; never needed at runtime |
 
 Optional:
 
@@ -43,7 +43,40 @@ Optional:
 `.env.example` documents all of them. A missing variable is reported once at boot
 by `server/src/lib/env-check.ts`, by name only.
 
-## 3. Health
+## 3. Schema before the code
+
+Vercel builds the two apps from a commit and never touches Postgres. The schema moves
+separately, and the order matters because the server calls objects that a migration creates.
+
+| Step | Command | Expected |
+| --- | --- | --- |
+| 1 | `cd server && bun run migrate --verify` | exits non-zero while a file is pending |
+| 2 | `bun run migrate --baseline --yes` (once, on the hand-built database) | records the files already in place, executes nothing |
+| 3 | `bun run migrate --apply 2026-12-03_ai_consent.sql` | applies, then the four probes pass |
+| 4 | `bun run migrate --apply 2026-12-04_demo_sample.sql` | applies, then the four probes pass |
+| 5 | deploy | the first AI request answers 403 `consent_required` before consent, not 500 |
+
+Applied on 6 December 2026. Before that run the production database had none of the objects
+the repository expects: `ai_consent_events`, `diary_entries.is_sample` and the
+`match_sample_only` argument on both search functions were each counted as zero by SQL.
+The run recorded 14 existing files as a baseline, then applied the two December files, and
+`schema_migrations` now holds all 16 with a checksum each. The four probes pass, and both
+functions still answer the old three-argument and five-argument calls, so the deployed server
+kept working throughout.
+
+One failure happened on the way, and it is worth keeping. `2026-12-04_demo_sample.sql` first
+defined the two functions as `language sql ... set hnsw.ef_search = 100`, which Supabase refuses
+with 42501 because the role is not a superuser and the extension has not registered that GUC when
+the function is created. The project had already solved this on 25 November with a plpgsql body
+that calls `set_config('hnsw.ef_search', '100', true)`. The December file had reintroduced the
+broken form. It now follows the November pattern, and a checker fails if the header form returns.
+
+The script records name, checksum and time in `schema_migrations`, one file per transaction.
+It refuses `--apply-all` and `--baseline` without `--yes`, because a blind run is wrong on a
+database that was built by hand. `bun run migrate --verify` is the gate: it fails while any
+file is unapplied or its checksum moved after review.
+
+## 4. Health
 
 `GET /health` answers without touching the database:
 
@@ -66,7 +99,7 @@ by `server/src/lib/env-check.ts`, by name only.
 - On this machine the deep probe reports `unreachable`: the working copy cannot
   reach the Supabase host. That is the probe working, not a bug.
 
-## 4. Rollback
+## 5. Rollback
 
 Vercel keeps every deployment, so the rollback path is "promote the previous
 deployment" in the project's Deployments tab. Two things make it safe here:
@@ -76,7 +109,7 @@ deployment" in the project's Deployments tab. Two things make it safe here:
   requires an extension, and it only adds a function setting.
 - No rendered image is stored server-side, so a rollback has no data to reconcile.
 
-## 5. Observability
+## 6. Observability
 
 | Capability | Status |
 | --- | --- |
@@ -89,7 +122,7 @@ deployment" in the project's Deployments tab. Two things make it safe here:
 | Health endpoint | Shallow and deep (`?deep=1`) |
 | Log hygiene | Errors never carry payloads (see `.qa/SECURITY.md` S3) |
 
-## 6. Gaps
+## 7. Gaps
 
 | # | Gap | Why it matters | Status |
 | --- | --- | --- | --- |
@@ -103,9 +136,10 @@ deployment" in the project's Deployments tab. Two things make it safe here:
 | **D9** | **The illustration route answered 503 on Vercel** | `POST /notes/:id/image` returned `{"code":"image_unavailable"}`; the function log said `Cannot find package 'skia-canvas' from /var/task/server/src/lib/image/render.js`, while every other route worked. The Bun preset bundles the server and ships no `node_modules`, so a native package cannot be loaded. `functions.includeFiles` cannot help: with this preset it fails the build (`The pattern "src/index.ts" defined in functions doesn't match any Serverless Functions inside the api directory`) | **Closed 26 Nov, option 1**: the API now runs on the **Node runtime**. `bunVersion` is gone from `vercel.json` and `package.json` has `"type": "module"` - Elysia documents both requirements, and the first attempt failed at invoke because the second was missing. Node functions are traced with npm's file tracer, which copies `node_modules` and the `@skia-canvas/linux-x64-glibc` binary. **Two real portability bugs surfaced and were fixed**: 45 relative imports had no extension (Node ESM does not guess), and `import.meta.dir` is a Bun extension that is `undefined` on Node, so `join()` threw at module load. Verified: preview 6/6, then production 6/6 with `POST /notes/:id/image` returning `200 image/jpeg`, 89,490 bytes |
 | **D10** | **A provider failure reached the browser as an empty reply** | `/chat` streamed, so it committed `200` before the first token. When Gemini answered `429 RESOURCE_EXHAUSTED` and `503 UNAVAILABLE`, the SDK retried three times, threw, and the client got **200 with 0 bytes** after 7-22 s (three calls in a row: 0, 0, 0) | **Closed 27 Nov.** The answer is buffered: `200` with text, `503 {"code":"ai_unavailable"}` when the provider fails, `502 {"code":"ai_empty"}` when it returns nothing. Retries are off and the call is capped at 60 s, because the default retry chain turned a dead provider into a **297 s** request, one step from the platform's 300 s limit. The classifier reads the SDK error type (`AI_*`) and walks the `cause` chain for a `statusCode` before looking at the message, after three different failure shapes in one hour; a `TypeError` from our own code still returns a 500. Verified: invalid key on a preview → `503 ai_unavailable` in 769 ms; production with a live quota → `200 text/plain`, 257 bytes in 5.7 s; the UI maps the code to "the assistant is unavailable, please try again later" |
 | **D11** | **Production painted on a flat sheet: the paper texture was never in the function** | The renderer built the texture path at run time (`import.meta.url` + join), so nothing traced the file into the bundle. The added warning fired on the first production render: `[image] paper texture missing, painting on a flat sheet: /var/task/server/src/lib/image/paper.jpg`. Nothing failed, no test caught it, and every entry since the runtime switch had been painted without grain | **Fixed 26 Nov**: the texture is generated into `paper.data.ts` by `design-notes/emit_paper.py` and decoded once per instance, so it is a module import the bundler cannot miss. Round trip verified (338,137 bytes, sha256 `5695d4e02d0e1cdf`); the production log no longer carries the warning and the payload grew from ~70 KB to ~96 KB. This removed the last filesystem read from the server |
+| **D12** | **Schema migrations were not applied to production** | The server calls `ai_consent_events`, `diary_entries.is_sample` and the search functions with `match_sample_only`; the live database had none of them, so a deploy would have answered 500 on every AI route and on the consent screen | **Closed 6 Dec**: baseline of 14 files, then both December files applied through `server/scripts/migrate.ts`; 16 rows in `schema_migrations`, four probes pass, old call signatures still resolve |
 | **D8** | **The first Git build of the frontend failed to typecheck** | `../server/src/modules/notes/note.ts(...): TS7031` on every handler and `Cannot find module 'elysia'`, ending in `Failed to type check`. `frontend/tsconfig.json` still listed `../server/src/index.ts` in `include`, a leftover from the Eden Treaty commit, so `next build` compiled **446 server files**. Nothing in the frontend imports `@server` any more; the client casts the treaty boundary once in `lib/api.ts`. CI had masked it since 14 Nov: the frontend job ran `cd ../server && bun install`, so the typecheck always found the server's packages | **Fixed 26 Nov**: the include entry, the unused `@server/*` path alias and `rootDir: ".."` are gone, and `tsc --listFiles` now shows **0** server files. That install step is removed from the frontend CI job, so CI fails the way the host does if this returns. The QA gate also fails on `../server` in that tsconfig, proven by feeding it the old content (the rule fires; it stays quiet on the current file). A CLI deploy could not have caught this either: it uploads one folder, so the parent path resolved to nothing |
 
-**Still open after D1-D11:** metrics (latency and error rate per route) and a vendor
+**Still open after D1-D12:** metrics (latency and error rate per route) and a vendor
 error tracker. D10, the streaming error path, closed on 27 Nov. Every push to `main` now builds both projects, so a push that breaks one
 of them fails visibly in Vercel rather than silently leaving an old build in place.
 
@@ -159,7 +193,7 @@ plus behaviour is the strongest available evidence, and it is what the entries a
 record. If a byte-level artifact diff is ever required, it needs the build output
 mirrored somewhere (for example `vercel build` in CI, uploaded as an artifact).
 
-## 7. Verification
+## 8. Verification
 
 | Date | Check | Result |
 | --- | --- | --- |

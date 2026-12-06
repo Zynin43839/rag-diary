@@ -2,8 +2,8 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { api } from '@/lib/api'
-import { hasAiConsent } from '@/lib/consent'
+import { api, indexAllMissing } from '@/lib/api'
+import { useAiConsent } from '@/components/ui/ai-consent'
 import { DIARY_ENTRIES_QUERY_KEY } from '@/lib/hooks/useDiary'
 import { useToast } from '@/components/ui/toast'
 import { friendlyError } from '@/lib/errors'
@@ -29,8 +29,11 @@ export default function DiaryForm({ onSaved }: { onSaved?: () => void }) {
   const [secondMood, setSecondMood] = useState<string | null>(null)
   const [showSecond, setShowSecond] = useState(false)
   const [lastSavedTag, setLastSavedTag] = useState<string | null>(null)
+  const [indexMissing, setIndexMissing] = useState(false)
+  const [indexing, setIndexing] = useState(false)
   const queryClient = useQueryClient()
   const ensureAuth = useRequireAuth()
+  const ensureConsent = useAiConsent()
   const toast = useToast()
   const t = useT()
 
@@ -39,9 +42,8 @@ export default function DiaryForm({ onSaved }: { onSaved?: () => void }) {
       const { data, error } = await api.notes.post({
         content: payload.content,
         tag: payload.tag,
-        // The entry is stored either way. The vector, which requires sending the
-        // text to the AI provider, is only created when the user has consented.
-        allowAi: hasAiConsent(),
+        // The server reads the consent record itself; the client no longer
+        // asserts it. The entry is stored either way.
         // The image endpoint paints from this. Null means "no mood", and the
         // endpoint says so instead of inventing one.
         mood: payload.mood ?? undefined,
@@ -52,10 +54,13 @@ export default function DiaryForm({ onSaved }: { onSaved?: () => void }) {
       if (error) throw new Error(String(error.value))
       return data
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: DIARY_ENTRIES_QUERY_KEY })
       setContent('')
       setLastSavedTag(tag)
+      // The entry is saved either way. When it went in without a vector the
+      // writer is told now, instead of discovering it when search misses it.
+      setIndexMissing(result?.indexed === false)
       toast.success(t('diary.saved'))
       onSaved?.()
     },
@@ -69,6 +74,26 @@ export default function DiaryForm({ onSaved }: { onSaved?: () => void }) {
     if (!ensureAuth()) return
     if (!content.trim()) return
     mutation.mutate({ content: content.trim(), tag, mood, intensity, secondMood })
+  }
+
+  /**
+   * Build the missing vector on demand. Without consent this opens the consent
+   * gate first, and accepting it already backfills every entry that has none;
+   * with consent it runs the same backfill directly.
+   */
+  async function retryIndex() {
+    setIndexing(true)
+    try {
+      const accepted = await ensureConsent()
+      if (!accepted) return
+      await indexAllMissing()
+      setIndexMissing(false)
+      toast.success(t('diary.indexStarted'))
+    } catch {
+      toast.error(t('diary.indexFailed'))
+    } finally {
+      setIndexing(false)
+    }
   }
 
   return (
@@ -188,6 +213,21 @@ export default function DiaryForm({ onSaved }: { onSaved?: () => void }) {
           <Link href="/historyBoard" className="pa-btn pa-btn-ghost text-sm">
             {t('diary.viewAll')}
           </Link>
+        </div>
+      )}
+
+      {lastSavedTag && indexMissing && (
+        <div className="mt-3 border border-pa-rule bg-pa-page px-4 py-3">
+          <p className="text-sm font-semibold text-pa-ink">{t('diary.indexMissing')}</p>
+          <p className="mt-1 text-xs text-pa-pencil">{t('diary.indexHint')}</p>
+          <button
+            type="button"
+            className="pa-btn pa-btn-ghost mt-2 text-sm"
+            onClick={retryIndex}
+            disabled={indexing}
+          >
+            {indexing ? t('common.loading') : t('diary.indexRetry')}
+          </button>
         </div>
       )}
     </form>

@@ -34,6 +34,10 @@ This document answers one question for each decision: what was decided, why, and
 | ADR-08 | Move the AI provider to Google Gemini (free tier) | Accepted |
 | ADR-09 | Set the search performance target to p95 of 3.5 seconds | Accepted |
 | ADR-10 | Keep the session in httpOnly cookies behind a same-origin proxy | Accepted |
+| ADR-11 | Degrade the image feature to an on-device card when quota runs out | Accepted |
+| ADR-12 | Paint the entry illustration on the server instead of calling the image provider | Accepted |
+| ADR-13 | Enforce AI consent on the server with an append-only event log | Accepted |
+| ADR-14 | Let only sample entries reach the AI routes in the public demo | Accepted |
 
 ## 4. ADR-01 Split the frontend and the backend into separate parts
 
@@ -119,6 +123,8 @@ Alternatives: (a) several microservices; (b) a single set of modules, as chosen.
 
 Consequences: Easy to deploy and a good fit for a small team. Per-module scaling is limited if the system grows much larger.
 
+**Update 5 Dec 2026:** the service now has seven modules: auth, notes, ai, image, data, consent and demo. Adding them did not change the shape of the architecture; it is still one service deployed as a whole.
+
 ## 11. ADR-08 Move the AI provider to Google Gemini (free tier)
 
 Status: Accepted
@@ -134,6 +140,8 @@ Decision: Use Google Gemini through a single key from Google AI Studio, split as
 Alternatives: (a) top up OpenAI credit; (b) run embeddings locally through Ollama with opencode-go for chat; (c) Gemini, as chosen.
 
 Consequences: One key, a free tier, and embeddings that match the existing schema. The costs are a limited image quota, model names that change often (gemini-2.5-flash was withdrawn for new users), and dependence on one provider, which is why model names are read from the environment so they can be swapped without code changes.
+
+**Update 5 Dec 2026:** the default chat model is `gemini-3-flash-preview`, not `gemini-3.5-flash`. The latter did not answer on either the native API or the OpenAI-compatible API (measured 3 Dec 2026, both timed out at 60 s), while the newer model answered in 1.3 to 1.6 s with the same key. All three names are read from the environment: `AI_CHAT_MODEL`, `AI_EMBED_MODEL` and `AI_IMAGE_MODEL`.
 
 ## 12. ADR-09 Set the search performance target to p95 of 3.5 seconds
 
@@ -179,7 +187,63 @@ Consequences: JavaScript cannot read the token, the impact of XSS is reduced, an
 
 **Documents affected:** SRS (FR-12), NFR-SPEC (NFR-05), TEST-PLAN (TC-24), API-CONTRACT (/ai/imagine)
 
-## 15. References
+## 15. ADR-12 Paint the entry illustration on the server instead of calling the image provider
+
+**Status:** Accepted
+
+**Context:** The free plan allows zero generated images, so /ai/imagine answers 503 on every call in the demo. Users still want an illustration for an entry, and asking the provider for one would send their text out of the system, which contradicts the rule that consent comes first. The system therefore needed a way to produce a picture without AI and without sending anything out.
+
+**Options considered:**
+
+1. Use one fixed sample image for every entry
+2. Draw it in the browser as SVG, the way ADR-11 builds the mood card
+3. Render it on the server with a graphics library, from the mood values already stored
+
+**Decision:** Option 3. POST /notes/:id/image reads mood, mood_intensity and mood_mix and composes an abstract 960×540 JPEG, seeded from the entry id, the mood values and a reroll counter, so the same picture can always be rebuilt. The route returns an etag and answers 304 when the picture has not changed. No image file is stored on the server, the database keeps only the mood values, and the route needs no consent because nothing leaves the system.
+
+**Why the first two were rejected:** A fixed sample says nothing about the entry's mood. An SVG in the browser controls colour and form only loosely, and the picture disappears when the user changes device.
+
+**Consequences:** The user gets an illustration without spending quota or sending text out, at the cost of three limitations. The renderer is a native binary that some hosts cannot load, so it is imported lazily and a failure answers 503 `image_unavailable` instead of taking the whole API down. The image is a fixed 960×540 and does not adapt to the screen. An entry with no mood gets no picture at all (400 `mood_missing`), so the write screen has to offer the mood chips clearly.
+
+**Documents affected:** SRS (FR-19), API-CONTRACT (5.17), DATA-MODEL (mood columns), UI-WIREFRAMES (6.3)
+
+## 16. ADR-13 Enforce AI consent on the server with an append-only event log
+
+**Status:** Accepted
+
+**Context:** Diary text is sensitive personal data, so sending it to an AI provider needs evidence that the user agreed. The client used to attach an `allowAi` flag to each request, which meant the server trusted the client and kept no record of who saw which wording and when.
+
+**Options considered:**
+
+1. Store a boolean column on the user row
+2. Keep the state in localStorage on the client
+3. Keep an append-only event log in the database and let the server decide
+
+**Decision:** Option 3. The `ai_consent_events` table stores `user_id`, `action` (`granted` or `withdrawn`), `policy_version` and `created_at`, with no update or delete policy. The current state is the user's newest row, and consent counts only when its `policy_version` matches the `AI_POLICY_VERSION` on screen (`2026-12-04`). All five routes that send text out, namely search, chat, summarize, imagine and ai/index, call `denyWithoutConsent` before doing any work and answer 403 `consent_required` when consent is missing. The client no longer sends any flag.
+
+**Consequences:** The record shows when consent was given and for which wording, and a withdrawal applies to the next request without deleting history. The costs are that every new route which sends text out must call the guard itself, and that changing the wording means bumping the version, otherwise an old grant would silently cover new text.
+
+**Documents affected:** SRS (NFR-03, FR-05), API-CONTRACT (5.20 to 5.22 and the 403 on five routes), DFD-PRIVACY (process 6.0), DATA-MODEL (`ai_consent_events`)
+
+## 17. ADR-14 Let only sample entries reach the AI routes in the public demo
+
+**Status:** Accepted
+
+**Context:** The demo runs on Google's free tier, whose terms allow the content to be used for product improvement and read by Google reviewers, and ask customers not to submit personal information. Visitors can still write in the shared demo account, so what they write must not leave the database.
+
+**Options considered:**
+
+1. Turn every AI feature off in the demo
+2. Leave the features on and rely on a warning on screen
+3. Mark the seed with `is_sample` and filter every AI route to that mark
+
+**Decision:** Option 3. A new `is_sample` column with an index on `(user_id, is_sample)` marks the seed. Both search functions take a `match_sample_only` flag and add the condition `(not match_sample_only or diary_entries.is_sample)`. The server reads `DEMO_SAMPLE_ONLY`, which defaults to true, and passes it to search, chat, summarize and ai/index. `AI_IMAGES_ENABLED` stays off because the free plan allows zero generated images.
+
+**Consequences:** A visitor's writing never reaches the provider, and the demo still shows retrieval over real entries. The limitation is that a visitor who asks about their own writing gets an answer drawn from the sample only, which the screen has to say plainly. A deployment with billing must set `DEMO_SAMPLE_ONLY=false` and update the consent text in the same change.
+
+**Documents affected:** SRS (FR-09 to FR-11), API-CONTRACT (5.9 to 5.12), DFD-PRIVACY (free tier), DATA-MODEL (`is_sample`)
+
+## 17. References
 
 | Document | Relationship |
 | --- | --- |

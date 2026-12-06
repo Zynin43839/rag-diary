@@ -2,7 +2,8 @@ import { Elysia, t } from 'elysia';
 import { authGuard } from '../../lib/auth.js';
 import { enforceRateLimit } from '../../lib/rate-limit.js';
 import { MOOD_NAMES } from '../../lib/mood-vocabulary.js';
-import { generateEmbedding } from '../ai/rag.js';
+import { embedForEntry } from '../../lib/index-entry.js';
+import { hasAiConsent } from '../consent/consent.js';
 
 /** Columns the client actually needs (no embedding, no user_id). */
 const PUBLIC_COLUMNS = 'id, content, tag, created_at, mood, mood_intensity, mood_mix';
@@ -36,16 +37,8 @@ const MOOD_MIX = t.Optional(
  * lives in the browser, and the client passes that decision as `allowAi`.
  * Without the flag the entry is stored with no vector, and semantic search
  * simply cannot see it until the user opts in and the index is backfilled.
+ * The rule lives in lib/index-entry.ts so it can be tested without a database.
  */
-async function embedOrNull(content: string, allowAi: boolean): Promise<number[] | null> {
-    if (!allowAi) return null;
-    try {
-        return await generateEmbedding(content);
-    } catch (error) {
-        console.warn('[notes] embedding skipped:', (error as Error).message?.slice(0, 160));
-        return null;
-    }
-}
 
 export const noteRoutes = new Elysia()
     .use(authGuard)
@@ -77,7 +70,11 @@ export const noteRoutes = new Elysia()
 
     .post("/notes", async ({ db, user, body, set }) => {
         await enforceRateLimit(db, user.id, 60, 60, 'notes.write');
-        const embedding = await embedOrNull(body.content, body.allowAi ?? false);
+        // The record, not the request, decides: a client can no longer claim
+        // consent by sending a flag. `allowAi` is still accepted from older
+        // clients and ignored.
+        const consented = await hasAiConsent(db, user.id);
+        const { embedding, indexed } = await embedForEntry(body.content, consented);
         const { data, error } = await db
             .from('diary_entries')
             .insert([{
@@ -96,7 +93,10 @@ export const noteRoutes = new Elysia()
 
         if (error) throw new Error(error.message);
         set.status = 201;
-        return data;
+        // `indexed` tells the client whether semantic search can see this entry
+        // yet. Without it the composer showed "saved" and the entry silently
+        // stayed out of search until the next backfill.
+        return { entry: data?.[0] ?? null, indexed };
     }, {
         body: t.Object({
             content: t.String({ minLength: 1, maxLength: 20000 }),
@@ -177,17 +177,22 @@ export const noteRoutes = new Elysia()
         // Only touch the vector when the text actually changed. Re-embedding
         // identical text would spend a provider call for nothing, and clearing it
         // on a tag-only edit would silently drop the row out of search.
+        let indexed: boolean | undefined;
         if (body.content !== undefined && body.content !== existing.content) {
-            if (body.allowAi) {
-                // Consent was given, so the text may go to the provider. A failure
+            const consented = await hasAiConsent(db, user.id);
+            if (consented) {
+                // Consent is on record, so the text may go to the provider. A failure
                 // leaves null rather than a vector for text that no longer exists.
-                patch.embedding = await embedOrNull(body.content, true);
+                const outcome = await embedForEntry(body.content, true);
+                patch.embedding = outcome.embedding;
+                indexed = outcome.indexed;
             } else {
                 // No consent: the old vector describes text the entry no longer
                 // contains, so semantic search would keep returning it for the old
                 // wording. Clearing it is the honest state; /ai/index backfills it
                 // once the user opts in.
                 patch.embedding = null;
+                indexed = false;
             }
         }
         const { data, error } = await db
@@ -201,7 +206,7 @@ export const noteRoutes = new Elysia()
             set.status = 404;
             return { error: 'Note not found', code: 'not_found' };
         }
-        return { success: true };
+        return { success: true, ...(indexed === undefined ? {} : { indexed }) };
     }, {
         params: t.Object({
             id: t.String({ minLength: 1 })

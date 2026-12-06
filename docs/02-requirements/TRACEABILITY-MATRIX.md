@@ -12,6 +12,7 @@
 | วันที่จัดทำ | 15 ตุลาคม 2569 |
 | ผู้จัดทำ | Business Analyst / System Analyst (เจ้าของผลงาน) |
 | สถานะ | ผ่านการตรวจทานรอบ 1 (25 ตุลาคม 2569) |
+| ปรับปรุงล่าสุด | 5 ธันวาคม 2569 (เพิ่ม FR-18/FR-19, แก้หน้าจอจริง และปรับจำนวนเป็น 26) |
 | เอกสารที่เกี่ยวข้อง | SRS, USER-STORIES, USE-CASES, TEST-PLAN |
 
 ## 2. Purpose และวิธีอ่าน
@@ -29,11 +30,11 @@
 | FR-01 ลงทะเบียนบัญชี | GAP-05 | UC-01 | US-01 | /register | POST /auth/register | TC-01 |
 | FR-02 เข้าสู่ระบบ | GAP-05 | UC-01 | US-01 | /login | POST /auth/login, POST /auth/refresh | TC-02 |
 | FR-03 ออกจากระบบ | GAP-05 | UC-01 | US-01 | ทุกหน้า | POST /auth/logout | TC-03 |
-| FR-04 เขียนบันทึกใหม่พร้อมแท็ก | GAP-06 | UC-02 | US-02 | /diary | POST /notes | TC-04 |
-| FR-05 สร้างดัชนีความหมายอัตโนมัติ | GAP-01 | UC-02 | US-03 | /diary | POST /notes (ฝั่งเซิร์ฟเวอร์) | TC-05 |
-| FR-06 ดูรายการบันทึกของตนเอง | GAP-03 | UC-03 | US-04 | / และ /historyBoard | GET /notes | TC-06 |
-| FR-07 แก้ไขบันทึก | GAP-06 | UC-03 | US-04 | /historyBoard | PATCH /notes/:id | TC-07 |
-| FR-08 ลบบันทึกเดี่ยว | GAP-06 | UC-03 | US-04 | /historyBoard | DELETE /notes/:id | TC-08 |
+| FR-04 เขียนบันทึกใหม่พร้อมแท็ก | GAP-06 | UC-02 | US-02 | /write | POST /notes | TC-04 |
+| FR-05 สร้างดัชนีความหมายอัตโนมัติ | GAP-01 | UC-02 | US-03 | /write | POST /notes (ฝั่งเซิร์ฟเวอร์), POST /ai/index | TC-05 |
+| FR-06 ดูรายการบันทึกของตนเอง | GAP-03 | UC-03 | US-04 | /diary, /historyBoard | GET /notes | TC-06 |
+| FR-07 แก้ไขบันทึก | GAP-06 | UC-03 | US-04 | /diary, /historyBoard | PATCH /notes/:id | TC-07 |
+| FR-08 ลบบันทึกเดี่ยว | GAP-06 | UC-03 | US-04 | /diary, /historyBoard | DELETE /notes/:id | TC-08 |
 | FR-09 ค้นหาแบบความหมาย | GAP-01, GAP-02 | UC-04 | US-05 | /search | POST /search/semantic | TC-09 |
 | FR-10 สนทนาถามตอบกับบันทึกตนเอง | GAP-02 | UC-04 | US-06 | /search | POST /chat | TC-10 |
 | FR-11 สรุปอารมณ์เป็นข้อความและ prompt ภาพ | GAP-04 | UC-05 | US-07 | /diary | POST /ai/summarize | TC-11 |
@@ -41,9 +42,12 @@
 | FR-13 ส่งออกข้อมูลทั้งหมด | GAP-05 | UC-06 | US-09 | /setting | GET /export | TC-13 |
 | FR-14 ลบข้อมูลทั้งหมด | GAP-05 | UC-06 | US-09 | /setting | DELETE /data | TC-14 |
 | FR-15 แยกข้อมูลตามผู้ใช้ | GAP-05 | ทุก UC | US-10 | ทุกหน้า | ทุก endpoint ที่เข้าถึงข้อมูล | TC-15 |
+| FR-16 กู้รหัสผ่านด้วยอีเมล | GAP-05 | UC-01 | US-01 | /forgot-password, /reset-password | POST /auth/forgot, POST /auth/reset | TC-25 |
+| FR-18 บันทึกอารมณ์ไปกับบันทึก | GAP-04 | UC-02 | US-11 | /write, /diary | POST /notes, PATCH /notes/:id | TC-26 |
+| FR-19 วาดภาพประกอบจากค่าอารมณ์บนเซิร์ฟเวอร์ | GAP-07 | UC-03 | US-12 | /diary | POST /notes/:id/image | TC-27 |
 | NFR-01 ประสิทธิภาพ | GAP-02 | UC-04 | US-05 | /search | POST /search/semantic | TC-16 |
 | NFR-02 ความปลอดภัย | GAP-05 | UC-01, UC-06 | US-10 | ทุกหน้า | ทุก endpoint ที่เข้าถึงข้อมูล | TC-17 |
-| NFR-03 ความเป็นส่วนตัว (PDPA) | GAP-05 | UC-02, UC-04, UC-05, UC-06 | US-03, US-05, US-06, US-07, US-09 | /setting และหน้าฟีเจอร์ AI | POST /notes, POST /search/semantic, POST /chat, POST /ai/summarize, POST /ai/imagine | TC-18 |
+| NFR-03 ความเป็นส่วนตัว (PDPA) | GAP-05 | UC-02, UC-04, UC-05, UC-06 | US-03, US-05, US-06, US-07, US-09 | /setting และหน้าฟีเจอร์ AI | POST /notes, POST /ai/index, POST /search/semantic, POST /chat, POST /ai/summarize, POST /ai/imagine, GET/POST/DELETE /consent | TC-18 |
 | NFR-04 การใช้งานและความเข้าถึง | - | ทุก UC | ทุก US | ทุกหน้า | - | TC-19 |
 | NFR-05 การจัดการข้อผิดพลาด | GAP-02 | UC-02, UC-04, UC-05 | US-06, US-08 | /search, /diary | POST /chat, POST /ai/imagine | TC-20 |
 | NFR-06 การขยายตัว | GAP-02 | UC-04 | US-05 | /search | POST /search/semantic | TC-21 |
@@ -54,11 +58,15 @@
 
 | ตัวชี้วัด | ค่า |
 | --- | --- |
-| จำนวนความต้องการทั้งหมด | 23 |
-| ความต้องการที่มีจุดเชื่อมต่อครบในช่องที่เกี่ยวข้อง | 23 |
+| จำนวนความต้องการทั้งหมด | 26 |
+| ความต้องการที่มีจุดเชื่อมต่อครบในช่องที่เกี่ยวข้อง | 26 |
 | การครอบคลุม | ร้อยละ 100 |
 | ความต้องการที่ยังไม่มีหน้าจอ | 0 |
 | ความต้องการที่ยังไม่มีรหัสทดสอบ | 0 |
+
+> FR-17 (ผู้ดูแลระบบ วางแผน v2.0) ไม่อยู่ในการนับ 26 รายการของ v1.0 เพราะยังไม่มีหน้าจอ ปลายทาง API หรือกรณีทดสอบในระบบจริง |
+
+> ในเดโมนี้ POST /ai/imagine ปิดไว้เพราะโควตาภาพของแผนฟรีเป็นศูนย์ ภาพที่ผู้ใช้เห็นจึงเป็นภาพวาดจากอารมณ์ (FR-19) และการ์ดในเบราว์เซอร์; TC-12 จะรันได้เมื่อเปิด billing
 
 NFR-07 (การบำรุงรักษา) ไม่ผูกกับ UC หน้าจอ หรือ API ใดโดยธรรมชาติ เพราะเป็นคุณสมบัติระดับกระบวนการพัฒนา จึงตรวจด้วยการทบทวนโค้ด (TC-22)
 

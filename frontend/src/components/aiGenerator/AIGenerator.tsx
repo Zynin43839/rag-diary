@@ -11,6 +11,12 @@ import { friendlyError } from "@/lib/errors"
 import { moodCardDataUrl } from "@/lib/mood-card"
 import { useT, type MessageKey } from "@/lib/i18n"
 
+/**
+ * Prompt-based images need the paid plan. The demo shows the abstract painting
+ * from the list instead, which never leaves the server.
+ */
+const IMAGES_ENABLED = process.env.NEXT_PUBLIC_AI_IMAGES === '1'
+
 const SAMPLES: { src: string; altKey: MessageKey; captionKey: MessageKey }[] = [
   { src: "/samples/sample-1.png", altKey: "ai.sample1Alt", captionKey: "ai.sample1" },
   { src: "/samples/sample-2.png", altKey: "ai.sample2Alt", captionKey: "ai.sample2" },
@@ -268,11 +274,15 @@ export default function AIGenerator() {
             />
           </div>
 
-          <div className="flex justify-center pt-2">
-            <button type="button" className="pa-btn pa-btn-stamp" onClick={handleGenerateImage} disabled={loading}>
-              {loading && stage === "drawing" ? t('ai.creating') : t('ai.createImage')}
-            </button>
-          </div>
+          {IMAGES_ENABLED ? (
+            <div className="flex justify-center pt-2">
+              <button type="button" className="pa-btn pa-btn-stamp" onClick={handleGenerateImage} disabled={loading}>
+                {loading && stage === "drawing" ? t('ai.creating') : t('ai.createImage')}
+              </button>
+            </div>
+          ) : (
+            <p className="text-center text-sm text-pa-pencil">{t('ai.imageDemoOff')}</p>
+          )}
 
           {imageUnavailable && (
             <div className="border border-pa-rule bg-pa-kraft p-4" role="status">

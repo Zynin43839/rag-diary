@@ -14,7 +14,9 @@
     "check:rate-limit": "bun run scripts/check-rate-limit.ts",
     "load-test": "bun run scripts/load-test.ts",
     "load-concurrency": "bun run scripts/load-concurrency.ts",
-    "apply:schema": "bun run scripts/apply-schema.ts"
+    "apply:schema": "bun run scripts/apply-schema.ts",
+    "migrate": "bun run scripts/migrate.ts",
+    "migrate:verify": "bun run scripts/migrate.ts --verify"
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.145",

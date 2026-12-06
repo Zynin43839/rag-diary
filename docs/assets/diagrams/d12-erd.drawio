@@ -1,6 +1,6 @@
 <mxfile host="Electron">
   <diagram id="d12-erd" name="ERD">
-    <mxGraphModel dx="933" dy="622" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="820" pageHeight="420" math="0" shadow="0">
+    <mxGraphModel dx="933" dy="622" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="640" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -11,16 +11,25 @@
           <mxGeometry height="40" width="210" x="60" y="164" as="geometry" />
         </mxCell>
         <mxCell id="dh" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#eef2e6;strokeColor=#6b8e5a;fontFamily=Cordia New;fontStyle=1;fontSize=15;" value="&lt;font style=&quot;font-size: 18px;&quot;&gt;diary_entries&lt;/font&gt;" vertex="1">
-          <mxGeometry height="34" width="382" x="440" y="80" as="geometry" />
+          <mxGeometry height="34" width="520" x="500" y="80" as="geometry" />
         </mxCell>
-        <mxCell id="db" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fillColor=#fffdf8;strokeColor=#6b8e5a;fontFamily=Consolas;fontSize=15;" value="id            uuid       PK&lt;br&gt;user_id       uuid       FK → auth.users(id)&lt;br&gt;content       text       NOT NULL&lt;br&gt;tag           text       NULLABLE&lt;br&gt;created_at    timestamptz  default now()&lt;br&gt;embedding     vector(1536) HNSW" vertex="1">
-          <mxGeometry height="126" width="382" x="440" y="114" as="geometry" />
+        <mxCell id="db" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fillColor=#fffdf8;strokeColor=#6b8e5a;fontFamily=Consolas;fontSize=15;" value="id             uuid        PK&lt;br&gt;user_id        uuid        FK → auth.users(id)&lt;br&gt;content        text        NOT NULL&lt;br&gt;tag            text        NULLABLE&lt;br&gt;created_at     timestamptz default now()&lt;br&gt;embedding      vector(1536)HNSW&lt;br&gt;mood           text        NULLABLE (8 values, API check)&lt;br&gt;mood_intensity smallint    CHECK 1..3&lt;br&gt;mood_mix       jsonb       CHECK array 1..3&lt;br&gt;is_sample      boolean     default false (planned)" vertex="1">
+          <mxGeometry height="210" width="520" x="500" y="114" as="geometry" />
         </mxCell>
         <mxCell id="rel" edge="1" parent="1" source="ub" style="edgeStyle=entityRelationEdgeStyle;rounded=0;html=1;endArrow=ERmany;startArrow=ERone;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Cordia New;fontSize=13;" target="db" value="owns (1 : N)">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+        <mxCell id="ch" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#e8eef7;strokeColor=#4f6f93;fontFamily=Cordia New;fontStyle=1;fontSize=15;" value="ai_consent_events" vertex="1">
+          <mxGeometry height="34" width="380" x="60" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="cb" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fillColor=#fffdf8;strokeColor=#4f6f93;fontFamily=Consolas;fontSize=15;" value="id             bigint      PK&lt;br&gt;user_id        uuid        FK → auth.users(id)&lt;br&gt;action         text        CHECK granted/withdrawn&lt;br&gt;policy_version text        NOT NULL&lt;br&gt;created_at     timestamptz default now()" vertex="1">
+          <mxGeometry height="170" width="420" x="60" y="354" as="geometry" />
+        </mxCell>
+        <mxCell id="crel" edge="1" parent="1" source="ub" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERmany;startArrow=ERone;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontFamily=Cordia New;fontSize=13;" target="ch" value="owns (1 : N)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
         <mxCell id="note" parent="1" style="text;html=1;align=left;verticalAlign=top;fontFamily=Cordia New;fontColor=#9a9184;fontSize=15;" value="auth.users เป็นของผู้ให้บริการยืนยันตัวตน (ระบบภายนอก)&lt;br&gt;diary_entries เป็นตารางที่แอปเป็นเจ้าของ" vertex="1">
-          <mxGeometry height="40" width="300" x="60" y="250" as="geometry" />
+          <mxGeometry height="40" width="300" x="60" y="560" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

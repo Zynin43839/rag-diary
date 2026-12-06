@@ -1,6 +1,6 @@
 # Test Plan: RAG-Diary
 
-> The system test plan: four test levels, the environment, test cases TC-01 to TC-24,
+> The system test plan: four test levels, the environment, test cases TC-01 to TC-27,
 > and the entry and exit criteria, so testing is systematic and traceable.
 
 > Thai version: [TEST-PLAN.md](../../05-quality/TEST-PLAN.md)
@@ -27,7 +27,7 @@ Out of scope: the detail of each quality requirement (in NFR-SPEC) and the actua
 
 Testing is risk-based, starting with what affects security, privacy and cost: per-user data isolation and authentication.
 
-Automated testing: unit and API contract tests use bun test. There are 78 tests today (59 server, 19 frontend), plus 108 browser tests across 7 device profiles and 253 quality checks that must pass before a deploy and they run in CI on every push alongside typecheck and build. Full end-to-end browser testing still needs Playwright, which is not installed in the project, so system testing is manual this round, with smoke tests against production.
+Automated testing: unit and API contract tests use bun test. There are 97 tests today (78 server, 19 frontend), plus 108 browser tests across 7 device profiles and 257 quality checks that must pass before a deploy and they run in CI on every push alongside typecheck and build. Full end-to-end browser testing still needs Playwright, which is not installed in the project, so system testing is manual this round, with smoke tests against production.
 
 Manual testing: accessibility inspection, load testing and cross-browser testing.
 
@@ -72,7 +72,7 @@ All cases start as Not started until they are actually run.
 | TC-14 | Deleting all data leaves nothing behind | FR-14 | System | Automated | Not started |
 | TC-15 | Two users cannot see each other's data | FR-15 | System | Automated | Not started |
 | TC-16 | Search time stays within 3.5 seconds at p95 | NFR-01 | System | Manual (load) | Not started |
-| TC-17 | No cross-user access is found and every endpoint requires authentication | NFR-02 | System | Automated | Not started |
+| TC-17 | No cross-user access is found and every data endpoint requires authentication | NFR-02 | System | Automated | Not started |
 | TC-18 | Consent is requested before data leaves, and data can be managed | NFR-03 | System | Manual | Not started |
 | TC-19 | Every flow works by keyboard and status messages are readable | NFR-04 | System | Manual | Not started |
 | TC-20 | The system stays usable when an external service fails | NFR-05 | Integration | Manual | Not started |
@@ -80,6 +80,9 @@ All cases start as Not started until they are actually run.
 | TC-22 | Type checking passes and no data access code is duplicated | NFR-07 | Unit | Automated | Not started |
 | TC-23 | Rendering is correct across browsers and screen sizes | NFR-08 | System | Manual | Not started |
 | TC-24 | When the image provider quota is exhausted, the page states the reason and offers the on-device mood card | FR-12, NFR-05 | Both | Manual | Not started |
+| TC-25 | Request a recovery link, set a new password and sign in with it | FR-16 | System | Manual | Not started |
+| TC-26 | Mood, intensity and blend through the whole cycle: create, read back, edit the mood without touching the text, clear it and keep the entry, and find the values in the export | FR-18, FR-13 | System | Automated | Not started |
+| TC-27 | The mood painting is drawn on the server with no outbound request, answers 400 without a mood or a blend, and 304 on a matching etag | FR-19 | System | Automated | Not started |
 
 First run (25 October 2026): parts of TC-01 and TC-02 passed (short password and malformed email were refused). Cases that need the database and the AI provider could not run because the Supabase project for the test environment was unavailable (the host name did not resolve), so their status stays Not started until the environment is restored.
 
@@ -103,7 +106,7 @@ Test data hygiene (14 November 2026): the agent transcripts are committed as evi
 
 Entry criteria: requirements are stable, the environment is ready, test data is ready, and the build passes type checking.
 
-Exit criteria: 100 percent of test cases run, a pass rate of at least 95 percent, every Must requirement passing, at least 80 percent of Should requirements passing, no open critical or high defects, and TC-16 to TC-24 all passing.
+Exit criteria: 100 percent of test cases run, a pass rate of at least 95 percent, every Must requirement passing, at least 80 percent of Should requirements passing, no open critical or high defects, and TC-16 to TC-25 all passing.
 
 ### 7.1 Latest performance measurement (5 November 2026)
 
@@ -139,7 +142,7 @@ Most of the time is the external embedding call, which sits on every query. That
 
 | Document | Relationship |
 | --- | --- |
-| TRACEABILITY-MATRIX | The origin of test case IDs TC-01 to TC-24 |
+| TRACEABILITY-MATRIX | The origin of test case IDs TC-01 to TC-27 |
 | NFR-SPEC | The pass criteria for the quality checked by TC-16 to TC-24 |
 | RISK-REGISTER | The risks that set the testing focus |
 | USE-CASES | The main and alternative paths written into test cases |

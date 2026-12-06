@@ -12,46 +12,87 @@
       "name": "SRS",
       "path": "docs/02-requirements/SRS.md",
       "kind": "md",
-      "must": ["FR-15", "NFR-08"],
+      "must": [
+        "FR-15",
+        "NFR-08"
+      ],
       "must_regex": [],
-      "forbid_regex": ["OpenAI"],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "forbid_regex": [
+        "OpenAI"
+      ],
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "API contract",
       "path": "docs/04-design/API-CONTRACT.md",
       "kind": "md",
-      "must": ["POST /auth/refresh"],
+      "must": [
+        "POST /auth/refresh"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Traceability matrix",
       "path": "docs/02-requirements/TRACEABILITY-MATRIX.md",
       "kind": "md",
-      "must": ["TC-23", "ร้อยละ 100"],
+      "must": [
+        "TC-23",
+        "ร้อยละ 100"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Case study",
       "path": "docs/00-case-study/CASE-STUDY.md",
       "kind": "md",
-      "must": ["rag-diary-app.vercel.app", "rag-diary-api.vercel.app"],
+      "must": [
+        "rag-diary-app.vercel.app",
+        "rag-diary-api.vercel.app"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Roadmap",
       "path": "docs/06-delivery/ROADMAP.md",
       "kind": "md",
-      "must": ["rag-diary-app.vercel.app", "rag-diary-api.vercel.app"],
+      "must": [
+        "rag-diary-app.vercel.app",
+        "rag-diary-api.vercel.app"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Mood palette migration",
@@ -66,26 +107,52 @@
         "image_plan\\s+jsonb",
         "check \\(mood is null or mood in \\('rain', 'warmth', 'wins', 'growth', 'empty', 'conflict'\\)\\)"
       ],
-      "forbid_regex": ["image_plan\\s+vector\\("],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "forbid_regex": [
+        "image_plan\\s+vector\\("
+      ],
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Image method spec",
       "path": "design-notes/IMAGE-METHOD.md",
       "kind": "md",
-      "must": ["## 13. Confirmed architecture", "D1b", "jsonb", "IndexedDB"],
+      "must": [
+        "## 13. Confirmed architecture",
+        "D1b",
+        "jsonb",
+        "IndexedDB"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Peer review register",
       "path": ".qa/PEER_REVIEW.md",
       "kind": "md",
-      "must": ["Status values: open / answered / closed", "Blocking", "What closes it"],
+      "must": [
+        "Status values: open / answered / closed",
+        "Blocking",
+        "What closes it"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Emotion palette research",
@@ -98,9 +165,18 @@
         "Cowen & Keltner",
         "What the colour evidence does not support"
       ],
-      "must_regex": ["\\b10\\.[0-9]{4,}/[^\\s`]+"],
-      "forbid_regex": ["DOI resolves: no"],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "must_regex": [
+        "\\b10\\.[0-9]{4,}/[^\\s`]+"
+      ],
+      "forbid_regex": [
+        "DOI resolves: no"
+      ],
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Mood palette v2",
@@ -117,17 +193,34 @@
         "'disgust'",
         "check \\(mood is null or mood in"
       ],
-      "forbid_regex": ["colour\\s+vector\\("],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "forbid_regex": [
+        "colour\\s+vector\\("
+      ],
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Palette export",
       "path": "design-notes/palette_v2.json",
       "kind": "json",
-      "must": ["\"version\": 2", "\"mood\": \"rain\"", "\"mood\": \"conflict\"", "\"active\": false"],
+      "must": [
+        "\"version\": 2",
+        "\"mood\": \"rain\"",
+        "\"mood\": \"conflict\"",
+        "\"active\": false"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Mood states v3",
@@ -144,17 +237,33 @@
         "\\(3, 'surprise', 3,",
         "array\\['#[0-9a-f]{6}'"
       ],
-      "forbid_regex": ["colours\\s+vector\\("],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "forbid_regex": [
+        "colours\\s+vector\\("
+      ],
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Palette v3 pools",
       "path": "design-notes/palette_v3_pools.json",
       "kind": "json",
-      "must": ["\"model\": \"plutchik-8x3\"", "\"intensity\": 3", "\"shapes\""],
+      "must": [
+        "\"model\": \"plutchik-8x3\"",
+        "\"intensity\": 3",
+        "\"shapes\""
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Shape library migration",
@@ -166,18 +275,36 @@
         "variants_per_pair",
         "current_shape_library"
       ],
-      "must_regex": ["\\(1, 160, \\d, [0-9.]+"],
-      "forbid_regex": ["families\\s+int[^,]*,\\s*variants\\s+int"],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "must_regex": [
+        "\\(1, 160, \\d, [0-9.]+"
+      ],
+      "forbid_regex": [
+        "families\\s+int[^,]*,\\s*variants\\s+int"
+      ],
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Shape library export",
       "path": "design-notes/shape_library.json",
       "kind": "json",
-      "must": ["\"variants_per_pair\": 5", "\"forms\": 4830", "\"seed_space\": 10000"],
+      "must": [
+        "\"variants_per_pair\": 5",
+        "\"forms\": 4830",
+        "\"seed_space\": 10000"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Mood states v4",
@@ -189,9 +316,18 @@
         "(4, 'surprise', 3, 'amazement'",
         "current_mood_names"
       ],
-      "must_regex": ["\\(4, '[a-z]+', 3, '[a-z]+'"],
-      "forbid_regex": ["\\(4, 'warmth'"],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "must_regex": [
+        "\\(4, '[a-z]+', 3, '[a-z]+'"
+      ],
+      "forbid_regex": [
+        "\\(4, 'warmth'"
+      ],
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "RLS performance migration",
@@ -202,9 +338,18 @@
         "(select auth.uid()) = user_id",
         "for delete to authenticated"
       ],
-      "must_regex": ["for (insert|update) to authenticated"],
-      "forbid_regex": ["using \\(auth\\.uid\\(\\) ="],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "must_regex": [
+        "for (insert|update) to authenticated"
+      ],
+      "forbid_regex": [
+        "using \\(auth\\.uid\\(\\) ="
+      ],
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Vector search tuning migration",
@@ -217,29 +362,67 @@
       ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Security register",
       "path": ".qa/SECURITY.md",
       "kind": "md",
-      "must": ["S1", "service-role key", "Residual risk", "Verification log"],
+      "must": [
+        "S1",
+        "service-role key",
+        "Residual risk",
+        "Verification log"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Embedding is opt-in",
       "path": "server/src/modules/notes/note.ts",
       "kind": "ts",
       "must": [
-        "if (!allowAi) return null;",
+        "const consented = await hasAiConsent(db, user.id);",
+        "embedForEntry(body.content, consented)",
         "allowAi: t.Optional(t.Boolean())",
         ".eq('user_id', user.id)"
       ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
+    },
+    {
+      "name": "Embedding rule refuses without consent",
+      "path": "server/src/lib/index-entry.ts",
+      "kind": "ts",
+      "must": [
+        "if (!allowAi) return { embedding: null, indexed: false };",
+        "return { embedding, indexed: true };"
+      ],
+      "must_regex": [],
+      "forbid_regex": [],
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "IP rate limit migration",
@@ -251,8 +434,15 @@
         "grant execute on function public.check_ip_rate_limit(text, int, int) to anon, authenticated"
       ],
       "must_regex": [],
-      "forbid_regex": ["p_user_id"],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "forbid_regex": [
+        "p_user_id"
+      ],
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Auth routes are rate limited",
@@ -270,8 +460,15 @@
         "Invalid email or password"
       ],
       "must_regex": [],
-      "forbid_regex": ["return { error: error.message };"],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "forbid_regex": [
+        "return { error: error.message };"
+      ],
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Password recovery routes",
@@ -286,17 +483,33 @@
         "auth_unavailable"
       ],
       "must_regex": [],
-      "forbid_regex": ["User not found", "Email not confirmed"],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "forbid_regex": [
+        "User not found",
+        "Email not confirmed"
+      ],
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Privacy page",
       "path": "frontend/app/privacy/page.tsx",
       "kind": "ts",
-      "must": ["PrivacyContent", "robots: { index: false, follow: false }"],
+      "must": [
+        "PrivacyContent",
+        "robots: { index: false, follow: false }"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Privacy copy",
@@ -311,34 +524,65 @@
       ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Only the landing page is indexable",
       "path": "frontend/app/robots.ts",
       "kind": "ts",
-      "must": ["'/privacy'", "'/diary'", "MetadataRoute.Robots"],
+      "must": [
+        "'/privacy'",
+        "'/diary'",
+        "MetadataRoute.Robots"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Layout is noindex",
       "path": "frontend/app/layout.tsx",
       "kind": "ts",
-      "must": ["robots: { index: false, follow: false, nocache: true }"],
+      "must": [
+        "robots: { index: false, follow: false, nocache: true }"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Recovery pages are reachable",
       "path": "frontend/app/(auth)/login/page.tsx",
       "kind": "ts",
-      "must": ["href=\"/forgot-password\"", "href=\"/privacy\"", "auth.forgotLink", "auth.privacyLink"],
+      "must": [
+        "href=\"/forgot-password\"",
+        "href=\"/privacy\"",
+        "auth.forgotLink",
+        "auth.privacyLink"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Frontend framework is patched",
@@ -352,16 +596,29 @@
         "\"overrides\""
       ],
       "must_regex": [],
-      "forbid_regex": ["\"next\": \"16\\.[01]\\.", "sharp"],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "forbid_regex": [
+        "\"next\": \"16\\.[01]\\.",
+        "sharp"
+      ],
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Frontend typecheck covers the frontend only",
       "path": "frontend/tsconfig.json",
       "kind": "txt",
-      "must": ["next-env.d.ts", "@/*"],
+      "must": [
+        "next-env.d.ts",
+        "@/*"
+      ],
       "must_regex": [],
-      "forbid_regex": ["\\.\\./server"],
+      "forbid_regex": [
+        "\\.\\./server"
+      ],
       "placeholders": []
     },
     {
@@ -377,13 +634,20 @@
       ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Server is an ES module so the Node runtime can load it",
       "path": "server/package.json",
       "kind": "json",
-      "must": ["\"type\": \"module\""],
+      "must": [
+        "\"type\": \"module\""
+      ],
       "must_regex": [],
       "forbid_regex": [],
       "placeholders": []
@@ -392,43 +656,72 @@
       "name": "API runs on the Node runtime, not the bundling Bun preset",
       "path": "server/vercel.json",
       "kind": "json",
-      "must": ["$schema"],
+      "must": [
+        "$schema"
+      ],
       "must_regex": [],
-      "forbid_regex": ["bunVersion"],
+      "forbid_regex": [
+        "bunVersion"
+      ],
       "placeholders": []
     },
     {
       "name": "The paper texture is bundled, not read by path",
       "path": "server/src/modules/image/image.ts",
       "kind": "txt",
-      "must": ["paper.data", "paper: PAPER_JPEG"],
+      "must": [
+        "paper.data",
+        "paper: PAPER_JPEG"
+      ],
       "must_regex": [],
-      "forbid_regex": ["paperPath"],
+      "forbid_regex": [
+        "paperPath"
+      ],
       "placeholders": []
     },
     {
       "name": "Chat answers a status code, never an empty 200",
       "path": "server/src/modules/ai/ai.ts",
       "kind": "txt",
-      "must": ["ai_unavailable", "result.text", "maxRetries: 0"],
+      "must": [
+        "ai_unavailable",
+        "result.text",
+        "maxRetries: 0"
+      ],
       "must_regex": [],
-      "forbid_regex": ["toTextStreamResponse"],
+      "forbid_regex": [
+        "toTextStreamResponse"
+      ],
       "placeholders": []
     },
     {
       "name": "Status page lists the open problems and the closed ones",
       "path": ".qa/STATUS.md",
       "kind": "md",
-      "must": ["How to fix it", "**P5**", "Closed this week", "PEER 1", "D10"],
+      "must": [
+        "How to fix it",
+        "**P5**",
+        "Closed this week",
+        "PEER 1",
+        "D10"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Mood vocabulary is generated for both sides",
       "path": "server/src/lib/mood-vocabulary.ts",
       "kind": "txt",
-      "must": ["Generated from design-notes/moods.json", "MOOD_NAMES"],
+      "must": [
+        "Generated from design-notes/moods.json",
+        "MOOD_NAMES"
+      ],
       "must_regex": [],
       "forbid_regex": [],
       "placeholders": []
@@ -437,7 +730,10 @@
       "name": "The editor can change a mood without resending the text",
       "path": "server/src/modules/notes/note.ts",
       "kind": "txt",
-      "must": ["content: t.Optional(", "empty_update"],
+      "must": [
+        "content: t.Optional(",
+        "empty_update"
+      ],
       "must_regex": [],
       "forbid_regex": [],
       "placeholders": []
@@ -446,9 +742,14 @@
       "name": "Summaries read the user's rows, not text from the browser",
       "path": "server/src/modules/ai/ai.ts",
       "kind": "txt",
-      "must": ["noteIds", "noteIds must not be empty"],
+      "must": [
+        "noteIds",
+        "noteIds must not be empty"
+      ],
       "must_regex": [],
-      "forbid_regex": ["body.notes"],
+      "forbid_regex": [
+        "body.notes"
+      ],
       "placeholders": []
     },
     {
@@ -463,7 +764,12 @@
       ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "RLS isolation is testable on demand",
@@ -480,7 +786,12 @@
       ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Schema audit is read-only",
@@ -495,8 +806,15 @@
         "select claim, pass, detail from checks"
       ],
       "must_regex": [],
-      "forbid_regex": ["(?im)^\\s*(insert|update|delete|drop|alter|grant|revoke|truncate)\\s"],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "forbid_regex": [
+        "(?im)^\\s*(insert|update|delete|drop|alter|grant|revoke|truncate)\\s"
+      ],
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "RLS can be checked without Supabase",
@@ -513,7 +831,12 @@
       ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Integration test covers the unauthenticated surface",
@@ -528,8 +851,15 @@
         "not cacheable"
       ],
       "must_regex": [],
-      "forbid_regex": ["SUPABASE_URL = 'https://"],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "forbid_regex": [
+        "SUPABASE_URL = 'https://"
+      ],
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Entry list shows mood, edits it, and paints the entry",
@@ -545,79 +875,167 @@
       ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Composer can blend two feelings",
       "path": "frontend/src/components/diary/diaryForm.tsx",
       "kind": "ts",
-      "must": ["buildMix(payload.mood", "'diary.moodSecond'", "secondMood"],
+      "must": [
+        "buildMix(payload.mood",
+        "'diary.moodSecond'",
+        "secondMood"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Mood vocabulary is shared, not duplicated",
       "path": "frontend/src/lib/mood-vocabulary.ts",
       "kind": "ts",
-      "must": ["Generated from design-notes/moods.json", "export const MOODS", "export const LEVELS"],
+      "must": [
+        "Generated from design-notes/moods.json",
+        "export const MOODS",
+        "export const LEVELS"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Compatibility matrix covers three engines and three sizes",
       "path": "frontend/playwright.config.ts",
       "kind": "ts",
-      "must": ["matrix-chromium", "matrix-firefox", "matrix-webkit", "tablet-ipad", "phone-iphone", "phone-android"],
+      "must": [
+        "matrix-chromium",
+        "matrix-firefox",
+        "matrix-webkit",
+        "tablet-ipad",
+        "phone-iphone",
+        "phone-android"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Compat spec walks public and protected routes",
       "path": "frontend/tests/e2e/compat.spec.ts",
       "kind": "ts",
-      "must": ["PUBLIC_ROUTES", "PROTECTED_ROUTES", "/robots.txt", "toBeLessThanOrEqual(1)", "uncaught errors"],
+      "must": [
+        "PUBLIC_ROUTES",
+        "PROTECTED_ROUTES",
+        "/robots.txt",
+        "toBeLessThanOrEqual(1)",
+        "uncaught errors"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Mobile layout runs on both engines",
       "path": "frontend/playwright.config.ts",
       "kind": "ts",
-      "must": ["phone-iphone", "phone-android", "iPhone 13", "Pixel 7", "timeout: 60_000"],
+      "must": [
+        "phone-iphone",
+        "phone-android",
+        "iPhone 13",
+        "Pixel 7",
+        "timeout: 60_000"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Mobile spec forbids horizontal overflow",
       "path": "frontend/tests/e2e/mobile.spec.ts",
       "kind": "ts",
-      "must": ["width=device-width", "scrollWidth", "toBeLessThanOrEqual(1)", "r.height < 36"],
+      "must": [
+        "width=device-width",
+        "scrollWidth",
+        "toBeLessThanOrEqual(1)",
+        "r.height < 36"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "a11y spec covers every public page",
       "path": "frontend/tests/e2e/a11y.spec.ts",
       "kind": "ts",
-      "must": ["/login", "/register", "/forgot-password", "/privacy", "wcag2a", "wcag2aa"],
+      "must": [
+        "/login",
+        "/register",
+        "/forgot-password",
+        "/privacy",
+        "wcag2a",
+        "wcag2aa"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "No remote image host is allowed",
       "path": "frontend/next.config.ts",
       "kind": "ts",
-      "must": ["remotePatterns: []"],
+      "must": [
+        "remotePatterns: []"
+      ],
       "must_regex": [],
-      "forbid_regex": ["blob\\.core\\.windows\\.net"],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "forbid_regex": [
+        "blob\\.core\\.windows\\.net"
+      ],
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Notes API can store a mood",
@@ -631,16 +1049,31 @@
       ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "The composer sends the mood",
       "path": "frontend/src/components/diary/diaryForm.tsx",
       "kind": "ts",
-      "must": ["from '@/lib/moods'", "moodIntensity:", "setMood(", "'diary.moodLabel'"],
+      "must": [
+        "from '@/lib/moods'",
+        "moodIntensity:",
+        "setMood(",
+        "'diary.moodLabel'"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "The applied ef_search migration exists",
@@ -652,17 +1085,36 @@
         "create or replace function public.search_diary_entries"
       ],
       "must_regex": [],
-      "forbid_regex": ["set hnsw\\.ef_search = 100\\s*$"],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "forbid_regex": [
+        "set hnsw\\.ef_search = 100\\s*$"
+      ],
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Setup doc points at scripts that exist",
       "path": "server/SUPABASE-SETUP.md",
       "kind": "md",
-      "must": ["check:supabase", "check:rls", "check:health", "qa-rls-"],
+      "must": [
+        "check:supabase",
+        "check:rls",
+        "check:health",
+        "qa-rls-"
+      ],
       "must_regex": [],
-      "forbid_regex": ["AppData\\\\Local\\\\Temp"],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "forbid_regex": [
+        "AppData\\\\Local\\\\Temp"
+      ],
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Migration order documented",
@@ -676,7 +1128,12 @@
       ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Search has a text index",
@@ -688,133 +1145,269 @@
       ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Performance register",
       "path": ".qa/PERFORMANCE.md",
       "kind": "md",
-      "must": ["844 KB", "P1", "Not measured", "Verification"],
+      "must": [
+        "844 KB",
+        "P1",
+        "Not measured",
+        "Verification"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Query cache defaults",
       "path": "frontend/src/utils/providers.tsx",
       "kind": "ts",
-      "must": ["staleTime: 30_000", "refetchOnWindowFocus: false", "gcTime"],
+      "must": [
+        "staleTime: 30_000",
+        "refetchOnWindowFocus: false",
+        "gcTime"
+      ],
       "must_regex": [],
-      "forbid_regex": ["new QueryClient\\(\\)"],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "forbid_regex": [
+        "new QueryClient\\(\\)"
+      ],
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Notes list is bounded",
       "path": "server/src/modules/notes/note.ts",
       "kind": "ts",
-      "must": ["Math.min(1000", ".range(offset, offset + limit - 1)"],
+      "must": [
+        "Math.min(1000",
+        ".range(offset, offset + limit - 1)"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Accessibility register",
       "path": ".qa/ACCESSIBILITY.md",
       "kind": "md",
-      "must": ["A1", "Contrast", "Not measured", "skip link"],
+      "must": [
+        "A1",
+        "Contrast",
+        "Not measured",
+        "skip link"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Labels are associated",
       "path": "frontend/app/(auth)/login/page.tsx",
       "kind": "ts",
-      "must": ["htmlFor=\"login-email\"", "id=\"login-email\"", "htmlFor=\"login-password\""],
+      "must": [
+        "htmlFor=\"login-email\"",
+        "id=\"login-email\"",
+        "htmlFor=\"login-password\""
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Skip link and focus ring",
       "path": "frontend/app/globals.css",
       "kind": "css",
-      "must": [".pa-skip-link", ":focus-visible", "outline: 2px solid var(--pa-inkblue)"],
+      "must": [
+        ".pa-skip-link",
+        ":focus-visible",
+        "outline: 2px solid var(--pa-inkblue)"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Testing register",
       "path": ".qa/TESTING.md",
       "kind": "md",
-      "must": ["43 pass", "17 pass", "Image invariants", "Not covered"],
+      "must": [
+        "43 pass",
+        "17 pass",
+        "Image invariants",
+        "Not covered"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "CI runs the image invariants",
       "path": ".github/workflows/ci.yml",
       "kind": "yaml",
-      "must": ["Image invariants", "image-harness.ts --seeds 3"],
+      "must": [
+        "Image invariants",
+        "image-harness.ts --seeds 3"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Deployment register",
       "path": ".qa/DEPLOYMENT.md",
       "kind": "md",
-      "must": ["/health", "Rollback", "Observability", "Gaps"],
+      "must": [
+        "/health",
+        "Rollback",
+        "Observability",
+        "Gaps"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Health endpoint exists",
       "path": "server/src/index.ts",
       "kind": "ts",
-      "must": ["\"/health\"", "uptimeSeconds", "missing"],
+      "must": [
+        "\"/health\"",
+        "uptimeSeconds",
+        "missing"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Deep health and request id",
       "path": "server/src/index.ts",
       "kind": "ts",
-      "must": ["deep !== \"1\"", "reason", "attachRequestId", "onRequest"],
+      "must": [
+        "deep !== \"1\"",
+        "reason",
+        "attachRequestId",
+        "onRequest"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Error reporting is centralised",
       "path": "server/src/lib/report-error.ts",
       "kind": "ts",
-      "must": ["ERROR_WEBHOOK_URL", "MAX_MESSAGE", "requestId"],
+      "must": [
+        "ERROR_WEBHOOK_URL",
+        "MAX_MESSAGE",
+        "requestId"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "Uptime workflow exists",
       "path": ".github/workflows/uptime.yml",
       "kind": "yaml",
-      "must": ["*/15 * * * *", "/health?deep=1", "\"ok\":true"],
+      "must": [
+        "*/15 * * * *",
+        "/health?deep=1",
+        "\"ok\":true"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     },
     {
       "name": "README documents rollback",
       "path": "README.md",
       "kind": "md",
-      "must": ["Deploy and rollback", "promote the previous", "GET /health"],
+      "must": [
+        "Deploy and rollback",
+        "promote the previous",
+        "GET /health"
+      ],
       "must_regex": [],
       "forbid_regex": [],
-      "placeholders": ["TODO", "TBD", "FIXME", "???"]
+      "placeholders": [
+        "TODO",
+        "TBD",
+        "FIXME",
+        "???"
+      ]
     }
   ],
   "commands": [
@@ -913,6 +1506,10 @@
       "name": "mood vocabulary modules match moods.json",
       "cmd": "python design-notes/emit_moods.py --check",
       "expect_exit": 0
+    },
+    {
+      "name": "document facts match their sources",
+      "cmd": "python scripts/qa_facts.py"
     }
   ]
 }

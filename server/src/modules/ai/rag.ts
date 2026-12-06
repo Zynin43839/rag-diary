@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { EMBED_DIM, EMBED_MODEL, GEMINI_API_BASE, requireGeminiKey } from '../../lib/ai-config.js';
+import { DEMO_SAMPLE_ONLY } from '../../lib/demo-mode.js';
 
 export type MatchDiaryRow = {
     id: string;
@@ -68,7 +69,10 @@ export async function findSimilarEntries(
         const { data, error } = await db.rpc('match_diary_entries', {
             query_embedding: queryEmbedding,
             match_threshold: threshold,
-            match_count: limit
+            match_count: limit,
+            // Demo deployments search the seeded sample entries only; a visitor's
+            // own writing never leaves the database.
+            match_sample_only: DEMO_SAMPLE_ONLY
         });
 
         if (error) throw new Error(error.message);

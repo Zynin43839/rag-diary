@@ -25,11 +25,11 @@ Out of scope: item-by-item change records (those are in CHANGE-REQUEST-LOG).
 
 ## 3. Current state
 
-The MVP (v1.0) covers all 15 functional requirements, FR-01 to FR-15: authentication, entry management, semantic search, question and answer, summaries and image generation, export and deletion, and per-user data isolation. It is deployed on Vercel, both the frontend (rag-diary-app.vercel.app) and the API (rag-diary-api.vercel.app), with automatic session renewal when the access token expires.
+The MVP (v1.0) covers all 18 functional requirements, FR-01 to FR-16 plus FR-18 and FR-19: authentication, entry management with moods, semantic search, question and answer, summaries and image generation, painting from the mood on the server, export and deletion, and per-user data isolation. It is deployed on Vercel, both the frontend (rag-diary-app.vercel.app) and the API (rag-diary-api.vercel.app), with automatic session renewal when the access token expires.
 
 ## 4. Release plan
 
-### 4.1 v1.0 MVP (FR-01 to FR-15 complete)
+### 4.1 v1.0 MVP (FR-01 to FR-16, FR-18 and FR-19 complete)
 
 | Item | Requirements |
 | --- | --- |
@@ -40,6 +40,8 @@ The MVP (v1.0) covers all 15 functional requirements, FR-01 to FR-15: authentica
 | Mood summary and image generation | FR-11, FR-12 |
 | Export and delete all data | FR-13, FR-14 |
 | Per-user isolation with RLS | FR-15 |
+| Password recovery by email | FR-16 |
+| Record a mood and paint from it on the server | FR-18, FR-19 |
 
 ### 4.2 v1.1 Hardening
 
@@ -61,13 +63,19 @@ The MVP (v1.0) covers all 15 functional requirements, FR-01 to FR-15: authentica
 | Timeline overview and mood trends | An extension of FR-11 |
 | Tune the search threshold from user feedback | R-07 (done: default lowered from 0.7 to 0.6 after testing 10 queries, 10 of 10 returned results) |
 
+### 4.4 Release v2.0 (planned)
+
+| Item | Source |
+| --- | --- |
+| An administrator role that acts only with per-action consent (metadata only, audit log) | FR-17, NFR-09, R-14 |
+
 ## 5. MoSCoW priorities
 
 | Level | Items |
 | --- | --- |
-| Must | FR-01 to FR-06, FR-08, FR-09, FR-13, FR-14 and FR-15 of v1.0 (matching the Must level in the SRS) |
+| Must | FR-01 to FR-06, FR-08, FR-09, FR-13, FR-14, FR-15 and FR-16 of v1.0 (matching the Must level in the SRS) |
 | Should | FR-07, FR-10, FR-11 of v1.0, and the v1.1 hardening work: rate limiting, the token move, schema validation, the test suite |
-| Could | FR-12 of v1.0, and the v1.2 experience work: multiple tags, favourites, timeline summary |
+| Could | FR-12 of v1.0, the v1.2 experience work: multiple tags, favourites, timeline summary, and FR-17 (v2.0) |
 | Won't (this round) | A separate mobile app, team collaboration |
 
 ## 6. Milestones
@@ -75,7 +83,7 @@ The MVP (v1.0) covers all 15 functional requirements, FR-01 to FR-15: authentica
 | ID | Milestone | Outcome |
 | --- | --- | --- |
 | M1 | Analysis and design complete | The document set D-00 to D-24 |
-| M2 | MVP working | v1.0 covering FR-01 to FR-15 |
+| M2 | MVP working | v1.0 covering FR-01 to FR-16, FR-18 and FR-19 |
 | M3 | Hardened | v1.1 security and testing work |
 | M4 | Accepted | UAT signed off |
 | M5 | Experience improved | v1.2 usability work |

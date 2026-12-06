@@ -155,6 +155,8 @@ async function resetDemo({ request, set }: { request: Request; set: { status?: n
             mood_intensity: seed.intensity,
             mood_mix: seed.mix ?? null,
             embedding,
+            // The only rows the AI paths may send to the provider in the demo.
+            is_sample: true,
         });
     }
 

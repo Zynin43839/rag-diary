@@ -14,6 +14,7 @@
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
 | Status | Reviewed, round 1 (25 October 2026) |
+| Last updated | 5 December 2026 (consent step, sample scope, chat payload, delete-all diagram) |
 | Related documents | USE-CASES, C4-ARCHITECTURE, API-CONTRACT |
 
 ## 2. Purpose and scope
@@ -28,9 +29,9 @@ Out of scope: role-level process models (in PROCESS-FLOWS).
 | ID | Use case | Participants | Success path | Failure path |
 | --- | --- | --- | --- | --- |
 | SEQ-01 | UC-01 Log in | User, screen, API, Supabase Auth | Reaches the home page | Shows a message and offers a retry |
-| SEQ-02 | UC-02 Write an entry and build the index | User, screen, API, DB, Gemini | The entry is stored with its index | Notifies the user and offers a retry |
+| SEQ-02 | UC-02 Write an entry and build the index | User, screen, API, DB, Gemini | The entry is stored, with its index when the user has consented | Notifies the user and offers a retry |
 | SEQ-03 | UC-04 Semantic search | User, screen, API, Gemini, DB | Search results are shown | Reports that nothing was found |
-| SEQ-04 | UC-04 Chat with the entries | User, screen, API, Gemini, DB | An answer is shown with references | Asks the user to retry when a service fails |
+| SEQ-04 | UC-04 Chat with the entries | User, screen, API, Gemini, DB | An answer built from the entry context is shown | Asks the user to retry when a service fails |
 | SEQ-05 | UC-06 Delete all data | User, screen, API, DB | Everything is deleted and the cache is cleared | Cancelling leaves the data untouched |
 | SEQ-06 | Renew the session | Screen, API, Supabase Auth | A new session is issued and work continues | The session is cleared and the user returns to login |
 
@@ -61,8 +62,10 @@ Out of scope: role-level process models (in PROCESS-FLOWS).
 ## 10. Notes
 
 - The diagrams show only the interactions needed to understand the flow; log writing at every point is omitted.
+- SEQ-02, SEQ-03 and SEQ-04 begin with the consent check. Without a recorded grant the notice appears and nothing is sent.
+- In the demo the search and chat steps read the sample entries only, so an entry the visitor writes is never part of the context.
 - The order in SEQ-04 reflects the RAG pattern: build the index, retrieve the context, then generate the answer.
-- Delete-all in SEQ-05 uses DELETE /data, added later, which closes the gap once recorded in the RTM.
+- Delete-all in SEQ-05 uses DELETE /data in a single call, and the diagram now shows that instead of the earlier loop.
 
 ## 11. References
 

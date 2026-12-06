@@ -107,7 +107,7 @@
 | --- | --- | --- |
 | D-03 STAKEHOLDER-MATRIX | 8 stakeholders, 4 quadrant, RACI 6 decisions, role เฉยๆ, 2 user segments, มี DPO | DONE |
 | D-04 AS-IS-TO-BE | baseline note apps + กระดาษ, เส้นเดียว จด-เก็บ-ค้นคืน-ทบทวน, 6 pain points, 7 gaps ผูก FR, ตัวเลขเป็นสมมติฐาน | DONE |
-| D-05 SRS | เพิ่มหัวข้อ 8 Verification (FR-01..15 + NFR-01..08) ตาม 29148 พร้อมเกณฑ์ผ่าน | DONE |
+| D-05 SRS | เพิ่มหัวข้อ 8 Verification (FR-01..15 + NFR-01..08) ประยุกต์ใช้แนวทาง 29148:2018 พร้อมเกณฑ์ผ่าน | DONE |
 | D-06 USER-STORIES | 10 stories, Persona เป็นคอลัมน์, AC แบบ Given/When/Then, ครอบคลุม FR ครบ 15 ข้อ (100%) | DONE |
 | D-07 USE-CASES | 6 UC, main+alt+exception ทุกฉบับ, Mermaid diagram, include/extend แสดงชัด, FR ครบ | DONE |
 | D-08 BUSINESS-RULES | 10 rules ใน 3 หมวด + 2 decision tables ผูก FR/UC | DONE |
@@ -190,7 +190,7 @@
 | EN docs รอบ 1 | สร้าง docs/en/ แบบขนานกับ docs/ (ไม่ทับไฟล์ไทย): แปล D-00 README เป็นอังกฤษ, เพิ่มลิงก์สลับภาษาทั้งสองฝั่ง, ขยาย build_docs_pdf.py ให้รองรับ --en และออก PDF ที่ output/pdf/en/; ตรวจแล้ว EN PDF 4 หน้า ไม่มีอักขระไทย, QA PASS | DONE |
 | EN docs รอบ 2 | แปล D-01 CASE-STUDY เป็นอังกฤษ (docs/en/00-case-study), แก้ตัวเลขไทยที่ล้าสมัยให้ตรงจริง (ปัญหา 6, ADR 10, SEQ 6, UAT 7, API 15, CR 9, ข้อจำกัดที่ปิดใน v1.1), ลิงก์ 26 จุด resolves ครบ, EN PDF 5 หน้าไม่มีอักขระไทย, TH PDF rebuild | DONE |
 | EN docs รอบ 3 | แปล D-02 PRODUCT-BRIEF เป็นอังกฤษ (docs/en/01-discovery), แก้ต้นฉบับไทย 3 จุด: OS-05 เปลี่ยนเป็นภาษาที่สาม (ไทย/อังกฤษทำแล้วตาม CR-09), C-01 ระบุว่า rate limit อยู่ในโค้ด v1.1 รอ migration, และแก้ CASE-STUDY กลับเป็น "ปัญหา 5 ข้อ" ของ PRODUCT-BRIEF (ที่แก้เป็น 6 เมื่อรอบก่อนเป็นความเข้าใจผิด); EN PDF 5 หน้า ไม่มีอักขระไทย | DONE |
-| EN docs รอบ 4 | แปล D-05 SRS เป็นอังกฤษครบ 8 หัวข้อ (FR 15 ข้อ, NFR 8 ข้อ, ตาราง Verification ตาม 29148); แก้ต้นฉบับไทย 3 จุดให้ตรงกับ cookie/rate limit ปัจจุบัน (C-01, FR-01/02 ได้คุกกี้เซสชันแทน token, FR-03 เซิร์ฟเวอร์ล้างคุกกี้ httpOnly); EN PDF 11 หน้า ไม่มีอักขระไทย, TH PDF rebuild | DONE |
+| EN docs รอบ 4 | แปล D-05 SRS เป็นอังกฤษครบ 8 หัวข้อ (FR 15 ข้อ, NFR 8 ข้อ, ตาราง Verification ประยุกต์ใช้แนวทาง 29148:2018); แก้ต้นฉบับไทย 3 จุดให้ตรงกับ cookie/rate limit ปัจจุบัน (C-01, FR-01/02 ได้คุกกี้เซสชันแทน token, FR-03 เซิร์ฟเวอร์ล้างคุกกี้ httpOnly); EN PDF 11 หน้า ไม่มีอักขระไทย, TH PDF rebuild | DONE |
 | EN docs รอบ 5 | แปล D-16 API-CONTRACT เป็นอังกฤษ (15 endpoints ครบ, error 400/401/403/404/429/500/503, rate-limit table); แก้ต้นฉบับไทย 4 จุดให้ตรงโค้ด: 12 -> 15 เส้น, threshold default 0.7 -> 0.6, แถว rate limiting ระบุว่าทำในโค้ดแล้ว, เพิ่มรหัส 503 สำหรับโควตาภาพ; EN PDF 9 หน้า ไม่มีอักขระไทย | DONE |
 | EN docs รอบ 6 | แปล D-17 ADR เป็นอังกฤษครบ 10 การตัดสินใจ (ADR-01..ADR-10) พร้อมสถานะ/บริบท/ทางเลือก/ผลที่ตามมา; แก้เลขหัวข้อไทยให้ต่อเนื่อง 1-14 (เดิมข้าม 11 และ References ไปอยู่ท้ายเล่ม ในเลข 11); EN PDF 6 หน้า ไม่มีอักขระไทย | DONE |
 | EN docs รอบ 7 | แปล D-18 NFR-SPEC เป็นอังกฤษ (8 สถานการณ์คุณภาพ 6 ส่วน + mapping ISO/IEC 25010:2023 + เกณฑ์ผ่าน); ต้นฉบับไทยไม่ต้องแก้เพราะตรงสถานะแล้ว; EN PDF 4 หน้า ไม่มีอักขระไทย | DONE |

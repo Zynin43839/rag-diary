@@ -15,6 +15,7 @@
 | Author | Product Analyst (project owner) |
 | Approver | Product Owner |
 | Status | Reviewed, round 1 (25 October 2026) |
+| Last updated | 1 December 2026 |
 | Related documents | SRS, Risk Register, Roadmap, DFD-Privacy |
 
 ## 2. Executive summary
@@ -54,7 +55,7 @@ The target users range from occasional writers to people who journal as a routin
 | ID | Included | Business reason |
 | --- | --- | --- |
 | IS-01 | User accounts (sign up, log in, log out) | Required to isolate data per person |
-| IS-02 | Create, edit and delete diary entries with a tag | The core function of the product |
+| IS-02 | Create, edit and delete diary entries with a tag and a mood | The core function of the product |
 | IS-03 | Automatic semantic indexing of entries (embeddings) | The precondition for search by meaning |
 | IS-04 | Semantic search | Answers P-01 directly |
 | IS-05 | Question-and-answer chat with one's own entries (RAG chat) | Creates value for self-review |
@@ -66,19 +67,24 @@ The target users range from occasional writers to people who journal as a routin
 | ID | Not included | Reason |
 | --- | --- | --- |
 | OS-01 | Sharing entries with others or with a community | Contradicts the privacy stance of the first release |
-| OS-02 | An admin role that can read user data | No real use case, and it breaks least privilege |
+| OS-02 | An Administrator role | Not in v1.0 because there is no use case yet. If added in v2.0 it may act only with consent from the data owner, one action at a time, and must not see entry content by default (see section 6) |
 | OS-03 | Reminders to write | A future scope extension, not the core problem |
 | OS-04 | A native mobile app | A responsive web app meets the first goal |
 | OS-05 | A third UI language beyond Thai and English | Version 1.0 ships Thai and English (CR-09), which covers the first audience |
 
 ## 6. Users and personas
 
+The people around this product sit in three layers that must not be confused: **system users** (two in v1.0, Guest and Registered User, per SRS section 2.3), **personas** (the groups the design targets, three of them in the table below, where Guest is at once a user type and a persona), and **stakeholders** (nine, per STAKEHOLDER-MATRIX, which includes the internal team and the providers who never use the system).
+
 | Persona | Role | Main need | Obstacle |
 | --- | --- | --- | --- |
 | Guest | Has no account, wants to see what the product does | Understand the value quickly and try it without commitment | Distrust of giving personal data to a new system |
 | Casual user | Writes occasionally, enjoys the creative side | Write and generate an image easily, without a long session | Uses it rarely, so forgets how, and hesitates to share data |
 | Reflective user | Journals as a routine, wants long-term mood review | Easy writing, reliable search, safe data | No time, and fear of a leak |
-| Admin or Ops | Keeps the system healthy | Visibility of system status | Not in version 1.0 (see OS-02) |
+
+That need is met by the **demo account** `demo@rag-diary.app`, which opens a sample diary without signing up. Its entries are synthetic and can be reset to the original set.
+
+A planned role that is not a persona: **Administrator**, a v2.0 role that sees metadata only (entry counts, account status). Touching any content requires consent from the owner for that single action, the owner can withdraw it at once, and every action is written to an audit log. v1.0 has no such role (see OS-02).
 
 ## 7. Stakeholders
 
@@ -88,6 +94,8 @@ The target users range from occasional writers to people who journal as a routin
 | End user | Privacy, simplicity and speed |
 | Development team | Requirements that are clear and testable |
 | External AI provider | Use within the provider's terms, and cost per call |
+
+All nine stakeholders, with power, interest, the communication plan and the RACI, are in STAKEHOLDER-MATRIX.
 
 ## 8. Assumptions and constraints
 
