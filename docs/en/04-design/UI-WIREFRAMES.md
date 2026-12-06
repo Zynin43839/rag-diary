@@ -10,10 +10,11 @@
 | Item | Detail |
 | --- | --- |
 | Document | Wireframes and Screen Design |
-| Version | 1.0 |
+| Version | 1.1 |
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
 | Status | Reviewed, round 1 (25 October 2026) |
+| Last updated | 7 December 2026 (colour, font and line-height values checked against the code) |
 | Related documents | USE-CASES, UI design tokens, NFR-SPEC |
 
 ## 2. Purpose and scope

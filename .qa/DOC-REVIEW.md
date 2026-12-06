@@ -1227,3 +1227,17 @@ diagrams, the PII inventory matching what leaves the system (content and date in
 tag excluded, `rag.ts` builds `[date]: content`), the cookie row matching `lib/cookies.ts`
 (httpOnly, SameSite=Lax, Secure in production), the consent 403 path, the demo sample scope, and the
 free-tier wording matching the Gemini API terms.
+
+## Page-level pass, D-15 (7 December)
+
+| # | Finding | Class | Status |
+| --- | --- | --- | --- |
+| 1 | The document control block had no last-updated row, unlike the rest of the set | Cosmetic | **fixed**: 1.1, 7 December 2026 |
+
+Verified while reading: all 14 colour tokens and their hex values matching `app/globals.css` line for
+line, the font stacks (Fraunces then Taviraj, Nunito then Noto Sans Thai, Mali for both languages)
+matching `layout.tsx` and `globals.css`, the body line-height 1.75 and handwritten 1.35, Caveat and
+Roboto Mono no longer loaded, the screen inventory matching the routes in `frontend/app`, the
+`max-w-6xl xl:max-w-7xl` frame, and the delete dialog closing on Escape (`confirm.tsx`). The scope
+says seven drawn screens across six figures, which matches figures 6.1 to 6.6: login and register
+share one figure, and forgot/reset reuse the same card.
