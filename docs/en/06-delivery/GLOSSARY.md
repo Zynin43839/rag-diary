@@ -10,10 +10,10 @@
 | Item | Detail |
 | --- | --- |
 | Document | Glossary |
-| Version | 1.1 |
+| Version | 1.2 |
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
-| Status | Reviewed, round 1 (25 October 2026); the December terms were added on 6 December 2026 |
+| Status | Reviewed, round 1 (25 October 2026); the December terms were added on 6 December 2026, and every entry was checked against the code again on 7 December 2026 |
 
 ## 2. Purpose
 
@@ -69,7 +69,7 @@ Records what each abbreviation and technical term in documents D-00 to D-24 mean
 | httpOnly cookie | A cookie that JavaScript cannot read, used to hold the session | ADR-10, API-CONTRACT |
 | is_sample | The flag on a seeded entry; the demo sends only these rows to the AI provider | DATA-MODEL, ADR-14 |
 | rate limit | A cap on how many calls one user can make in a time window | API-CONTRACT, RISK-REGISTER |
-| CI | Continuous integration: lint, audit, typecheck, unit tests, build and the Playwright smoke and axe checks run automatically | TEST-PLAN, DEPLOYMENT |
+| CI | Continuous integration: lint, audit, typecheck, unit tests, build and the whole Playwright suite (smoke, axe, compat and mobile) run automatically | TEST-PLAN, DEPLOYMENT |
 | consent | The user's agreement before diary text is sent to the AI provider; enforced on the server | NFR-03, ADR-13, API-CONTRACT |
 | Google Gemini | The AI provider (free tier through Google AI Studio) | ADR, DFD-PRIVACY |
 | pgvector | The PostgreSQL extension for vectors | DATA-MODEL, ADR |

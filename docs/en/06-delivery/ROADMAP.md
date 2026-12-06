@@ -10,10 +10,10 @@
 | Item | Detail |
 | --- | --- |
 | Document | Product Roadmap |
-| Version | 1.1 |
+| Version | 1.2 |
 | Prepared | 15 October 2026 |
 | Author | Business Analyst / System Analyst (project owner) |
-| Status | Reviewed, round 1 (25 October 2026); release status reviewed 6 December 2026 |
+| Status | Reviewed, round 1 (25 October 2026); release status reviewed 6 December 2026, and the Must list and M1 status corrected on 7 December 2026 |
 | Related documents | SRS, RISK-REGISTER, ADR, CHANGE-REQUEST-LOG |
 
 ## 2. Purpose and scope
@@ -77,7 +77,7 @@ As of 6 December 2026 the v1.1 hardening is deployed, including server-enforced 
 
 | Level | Items |
 | --- | --- |
-| Must | FR-01 to FR-06, FR-08, FR-09, FR-13, FR-14, FR-15 and FR-16 of v1.0 (matching the Must level in the SRS) |
+| Must | FR-01 to FR-06, FR-08, FR-09, FR-13, FR-14, FR-15, FR-16, FR-18 and FR-19 of v1.0 (matching the Must level in the SRS) |
 | Should | FR-07, FR-10, FR-11 of v1.0, and the v1.1 hardening work: rate limiting, the token move, schema validation, the test suite |
 | Could | FR-12 of v1.0, the v1.2 experience work: multiple tags, favourites, timeline summary, and FR-17 (v2.0) |
 | Won't (this round) | A separate mobile app, team collaboration |
@@ -86,7 +86,7 @@ As of 6 December 2026 the v1.1 hardening is deployed, including server-enforced 
 
 | ID | Milestone | Outcome | Status on 6 Dec 2026 |
 | --- | --- | --- | --- |
-| M1 | Analysis and design complete | The document set D-00 to D-24 | Nearly complete (D-22 to D-24 still under review) |
+| M1 | Analysis and design complete | The document set D-00 to D-24 | Complete (all 25 documents read, content and page pass finished 7 December 2026) |
 | M2 | MVP working | v1.0 covering FR-01 to FR-16, FR-18 and FR-19 | Done and deployed |
 | M3 | Hardened | v1.1 security and testing work | Done and deployed |
 | M4 | Accepted | UAT signed off | Not started |

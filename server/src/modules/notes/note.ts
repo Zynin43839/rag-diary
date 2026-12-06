@@ -33,11 +33,12 @@ const MOOD_MIX = t.Optional(
 /**
  * Embeddings come from an external provider, so they are opt-in.
  *
- * Writing a diary entry must not send its text anywhere by itself: the consent
- * lives in the browser, and the client passes that decision as `allowAi`.
- * Without the flag the entry is stored with no vector, and semantic search
- * simply cannot see it until the user opts in and the index is backfilled.
- * The rule lives in lib/index-entry.ts so it can be tested without a database.
+ * Writing a diary entry must not send its text anywhere by itself. The server
+ * reads the consent log (`ai_consent_events`) for the signed-in user and sends
+ * nothing when the latest grant is missing or covers an older policy version.
+ * Without consent the entry is stored with no vector, and semantic search simply
+ * cannot see it until the user opts in and the index is backfilled. The rule
+ * lives in lib/index-entry.ts so it can be tested without a database.
  */
 
 export const noteRoutes = new Elysia()

@@ -23,8 +23,8 @@ or a real run, fix in place and rebuild the PDF. The owner reviews the visual fo
 | Item | Value |
 | --- | --- |
 | Content review | 25/25 documents read in both languages (`.qa/DOC-REVIEW.md`) |
-| Page-level pass read line by line | D-00 to D-04 (both languages) |
-| Next document | **D-05 SRS**, 366 lines, 12 Thai / 15 English pages |
+| Page-level pass read line by line | **all 25 documents, D-00 to D-24, both languages** |
+| Next document | none; the remaining work is UAT and the prose backlog |
 | PDF text fidelity | 25 x 2 files, 0 missing blocks, 0 U+FFFD |
 | Stated counts | 0 mismatches against the registers |
 | References and links | 0 undefined identifiers, 0 broken relative links |
@@ -42,6 +42,33 @@ or a real run, fix in place and rebuild the PDF. The owner reviews the visual fo
   RB-01..03 and RB added to the glossary.
 - D-03: Administrator cited FR-16, corrected to FR-17; the single figure renumbered from 4 to 1.
 - D-04: version and date only; counts, figures and requirement references all matched.
+- D-05: NFR-02 said every endpoint needs authentication; it now names the public routes. Thai section 3
+  ended mid-word; 5.3 listed the owner twice; seven English criteria used a second capitalisation
+  style; the document gained the document control block the rest of the set carries.
+- D-06: US-01 criterion 3 promised "this email is already taken", which the generic register answer
+  never says.
+- D-07: the same duplicate-email claim in UC-01; figure renumbered; identifiers no longer split.
+- D-08: BR-02 named demo reset as the only exception; the pre-session routes are now named, as NFR-02 does.
+- D-09: the coverage table claimed no requirement lacks a screen while NFR-07 has none by design; a
+  blockquote printed a stray pipe; Thai used "endpoint" where the set says "ปลายทาง".
+- D-10, D-13, D-14: figure numbers started at 4 instead of 1.
+- D-11: `authRoutes` omitted password recovery; two delete rate limits were missing; figure numbers.
+- D-12: the demo migration was described as "not applied" after it was applied on 7 December; the
+  search functions no longer pin `search_path`.
+- D-15: colour tokens, fonts and line heights all matched; the document control block gained its date.
+- D-16: every one of the 22 endpoints verified against the code; the consent flag is ignored, not refused.
+- D-17: two sections were numbered 17.
+- D-18: criteria and measurements matched; document control date added.
+- D-19: no defect found.
+- D-20: the plan said 108 browser tests; `playwright test --list` reports **138**.
+- D-21: the subtitle covered UC-01 to UC-06 but eight scenarios exist, including consent and password recovery.
+- D-22: the Must list omitted FR-18 and FR-19; milestone M1 now records the finished page pass.
+- D-23: no content defect; a stale code comment about `allowAi` was corrected.
+- D-24: the CI entry now says the whole Playwright suite runs, not only smoke and axe.
+
+**Builder change in this session:** `scripts/build_docs_pdf.py` wraps every identifier (FR, NFR, UC,
+TC, US, BR, SH, GAP, ADR, CR, PF, SEQ, UAT, R, D) in a nowrap span, in prose and in cells, so
+"UC-02a" can no longer break after the hyphen. All 50 PDFs were rebuilt once for this.
 
 **Tools added (all in the gate)**
 
@@ -51,15 +78,17 @@ or a real run, fix in place and rebuild the PDF. The owner reviews the visual fo
 | `scripts/qa_doc_claims.py` | every stated count matches the register that owns it |
 | `scripts/qa_doc_refs.py` | every FR/NFR/UC/TC/ADR/R/CR reference and relative link exists |
 | `scripts/qa_pdf_layout.py` | no heading ends a page, no figure splits from its caption |
+| `scripts/make_text_pass.py` | rebuilds `.qa/TEXT-PASS.md` from the PDFs and the review log |
+| `scripts/sync_portfolio_pdfs.py` | copies the 50 PDFs into the portfolio and compares hashes |
 
 **How to continue after a compact**
 
 1. Read `.qa/TEXT-PASS.md`: one row per document, pages, blocks, missing count, how it was checked.
-2. Run `python scripts/qa_pdf_text.py D-05` (add `--en` for English) and read the dump path it prints.
-3. Check the document's claims against the code or register, fix the Markdown in place, then
-   `python scripts/build_docs_pdf.py D-05` (and `--en`), then `python scripts/sync_portfolio_pdfs.py`
-   to copy into the portfolio, then commit both repositories and push.
-4. Rebuild nothing else; the gate re-checks the whole set.
+2. The document pass is finished; the open work is UAT (0 of 8, no outside tester), the test-plan exit
+   criteria, and the prose backlog in `.qa/STATUS.md`.
+3. If a document changes, rebuild it with `python scripts/build_docs_pdf.py <name>` (and `--en`), run
+   `python scripts/sync_portfolio_pdfs.py`, then commit both repositories and push.
+4. Run the gate before any deploy; it re-checks the whole set.
 
 **Still open, not documents**
 

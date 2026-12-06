@@ -8,10 +8,10 @@
 | หัวข้อ | รายละเอียด |
 | --- | --- |
 | ชื่อเอกสาร | Glossary |
-| เวอร์ชัน | 1.1 |
+| เวอร์ชัน | 1.2 |
 | วันที่จัดทำ | 15 ตุลาคม 2569 |
 | ผู้จัดทำ | Business Analyst / System Analyst (เจ้าของผลงาน) |
-| สถานะ | ผ่านการตรวจทานรอบ 1 (25 ตุลาคม 2569) และเพิ่มศัพท์ของงานธันวาคมเมื่อ 6 ธันวาคม 2569 |
+| สถานะ | ผ่านการตรวจทานรอบ 1 (25 ตุลาคม 2569) เพิ่มศัพท์ของงานธันวาคมเมื่อ 6 ธันวาคม 2569 และตรวจคำอธิบายกับโค้ดอีกครั้ง 7 ธันวาคม 2569 |
 
 ## 2. Purpose
 
@@ -67,7 +67,7 @@
 | httpOnly cookie | คุกกี้ที่ JavaScript อ่านไม่ได้ ใช้เก็บ session | ADR-10, API-CONTRACT |
 | is_sample | ธงบนบันทึกตัวอย่าง เดโมส่งเฉพาะแถวนี้ไปยังผู้ให้บริการ AI | DATA-MODEL, ADR-14 |
 | rate limit | การจำกัดจำนวนครั้งที่เรียกต่อผู้ใช้ในหนึ่งช่วงเวลา | API-CONTRACT, RISK-REGISTER |
-| CI | Continuous Integration: รัน lint, audit, typecheck, unit test, build และ Playwright smoke กับ axe อัตโนมัติ | TEST-PLAN, DEPLOYMENT |
+| CI | Continuous Integration: รัน lint, audit, typecheck, unit test, build และ Playwright ทั้งชุด (smoke, axe, compat และ mobile) อัตโนมัติ | TEST-PLAN, DEPLOYMENT |
 | consent | ความยินยอมของผู้ใช้ก่อนส่งข้อความไปยังผู้ให้บริการ AI บังคับที่เซิร์ฟเวอร์ | NFR-03, ADR-13, API-CONTRACT |
 | Google Gemini | ผู้ให้บริการ AI (free tier ผ่าน Google AI Studio) | ADR, DFD-PRIVACY |
 | pgvector | ส่วนขยาย PostgreSQL สำหรับเวกเตอร์ | DATA-MODEL, ADR |

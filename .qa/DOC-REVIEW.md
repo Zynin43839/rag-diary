@@ -1328,3 +1328,24 @@ Verified while reading: eight scenarios with UAT-01 to UAT-06 mapped to UC-01 to
 NFR-03 and BR-06, UAT-08 to FR-16; the result log showing 0 of 8 with every row "awaiting test"; the
 sign-off table left unsigned; the outside-tester requirement stated in section 3; and the overall
 criterion (all scenarios pass, no critical or high defect open) matching the test plan's exit criteria.
+
+## Page-level pass, D-22 to D-24 (7 December)
+
+| Document | # | Finding | Class | Status |
+| --- | --- | --- | --- | --- |
+| D-22 | 1 | The MoSCoW Must line listed FR-01 to FR-16 but left out FR-18 and FR-19, which the SRS marks Must | Material | **fixed** in both languages |
+| D-22 | 2 | Milestone M1 said "nearly complete (D-22 to D-24 still to review)"; every document is now read page by page | Cosmetic | **fixed**: complete, 25 documents, 7 December 2026 |
+| D-22 | 3 | Version 1.1 | Cosmetic | **fixed**: 1.2 |
+| D-23 | - | No content defect: 16 change requests (CR-01 to CR-16), CR-09 closed with all 25 English documents, CR-12's "client stops sending allowAi" matching the front end, CR-16's migration runner matching `server/scripts/migrate.ts`, and every impact line naming a document that exists | - | unchanged |
+| D-24 | 1 | The CI entry said the smoke and axe checks run automatically, while CI runs the whole Playwright suite | Cosmetic | **fixed**: smoke, axe, compat and mobile |
+| D-24 | 2 | Version 1.1 | Cosmetic | **fixed**: 1.2 |
+
+Verified in D-22: the v1.1 list matching the code (rate limits, httpOnly cookies, 97 tests, three CI
+jobs including e2e, consent and sample-only demo), the v1.2 and v2.0 items matching the open items in
+DATA-MODEL and the risk register, and the milestone statuses matching the deployment record.
+Verified in D-24: every term matching the code or the owning document (RB for business risks, ETag,
+is_sample, the mood painting, the default chat model), and no duplicate or conflicting definition.
+
+Code comment corrected while reading D-23: `server/src/modules/notes/note.ts` still said consent
+"lives in the browser, and the client passes that decision as `allowAi`". The route reads the server
+log now; the comment says so. Comment only, no behaviour change.
