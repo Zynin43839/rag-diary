@@ -7,6 +7,7 @@ import { dataRoutes } from './modules/data/data.js';
 import { imageRoutes } from './modules/image/image.js';
 import { demoRoutes } from './modules/demo/demo.js';
 import { consentRoutes } from './modules/consent/consent.js';
+import { moodRangeRoutes } from './modules/moods/mood-range.js';
 import { errorHandler } from './lib/error.js';
 import { isOriginAllowed, SAFE_METHODS } from './lib/origin.js';
 import { missingEnv, reportEnv } from './lib/env-check.js';
@@ -69,6 +70,7 @@ const app = new Elysia()
     .use(aiRoutes)
     .use(imageRoutes)
     .use(consentRoutes)
+    .use(moodRangeRoutes)
     .use(demoRoutes)
     .get("/", () => "Elysia Server is Running!")
     /**

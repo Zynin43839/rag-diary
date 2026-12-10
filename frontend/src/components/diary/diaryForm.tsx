@@ -10,7 +10,7 @@ import { friendlyError } from '@/lib/errors'
 import { useT, type MessageKey } from '@/lib/i18n'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRequireAuth } from '@/utils/auth-context'
-import { MOODS, LEVELS, buildMix } from '@/lib/moods'
+import { MOODS, LEVELS, MAX_MIX, buildMix, moodLabelKey } from '@/lib/moods'
 
 const TAGS: { value: string; labelKey: MessageKey }[] = [
   { value: 'General', labelKey: 'diary.tagGeneral' },
@@ -24,10 +24,11 @@ export default function DiaryForm({ onSaved }: { onSaved?: () => void }) {
   const [tag, setTag] = useState('General')
   const [mood, setMood] = useState<string | null>(null)
   const [intensity, setIntensity] = useState<1 | 2 | 3>(2)
-  // A second feeling is optional. One mood paints in that family's hue; two blend
-  // two families, which is what makes the painting read as more than one colour.
-  const [secondMood, setSecondMood] = useState<string | null>(null)
-  const [showSecond, setShowSecond] = useState(false)
+  // Up to two more feelings can join the first, which is the cap the API enforces
+  // (mood_mix holds at most three). The first keeps the largest weight, so the
+  // painting reads as one mood carrying traces of the others.
+  const [extraMoods, setExtraMoods] = useState<string[]>([])
+  const [showExtra, setShowExtra] = useState(false)
   const [lastSavedTag, setLastSavedTag] = useState<string | null>(null)
   const [indexMissing, setIndexMissing] = useState(false)
   const [indexing, setIndexing] = useState(false)
@@ -36,9 +37,10 @@ export default function DiaryForm({ onSaved }: { onSaved?: () => void }) {
   const ensureConsent = useAiConsent()
   const toast = useToast()
   const t = useT()
+  const preview = buildMix(mood ? [mood, ...extraMoods] : [], intensity) ?? []
 
   const mutation = useMutation({
-    mutationFn: async (payload: { content: string; tag: string; mood: string | null; intensity: number; secondMood: string | null }) => {
+    mutationFn: async (payload: { content: string; tag: string; mood: string | null; intensity: number; moods: string[] }) => {
       const { data, error } = await api.notes.post({
         content: payload.content,
         tag: payload.tag,
@@ -49,7 +51,7 @@ export default function DiaryForm({ onSaved }: { onSaved?: () => void }) {
         mood: payload.mood ?? undefined,
         moodIntensity: payload.mood ? payload.intensity : undefined,
         // A blend goes in mood_mix, which the route prefers over the single mood.
-        moodMix: buildMix(payload.mood, payload.secondMood, payload.intensity) ?? undefined,
+        moodMix: buildMix(payload.moods, payload.intensity) ?? undefined,
       })
       if (error) throw new Error(String(error.value))
       return data
@@ -73,7 +75,7 @@ export default function DiaryForm({ onSaved }: { onSaved?: () => void }) {
     e.preventDefault()
     if (!ensureAuth()) return
     if (!content.trim()) return
-    mutation.mutate({ content: content.trim(), tag, mood, intensity, secondMood })
+    mutation.mutate({ content: content.trim(), tag, mood, intensity, moods: mood ? [mood, ...extraMoods] : [] })
   }
 
   /**
@@ -134,7 +136,11 @@ export default function DiaryForm({ onSaved }: { onSaved?: () => void }) {
           <button
             type="button"
             key={item.value}
-            onClick={() => setMood(mood === item.value ? null : item.value)}
+            onClick={() => {
+              const next = mood === item.value ? null : item.value
+              setMood(next)
+              setExtraMoods((prev) => prev.filter((value) => value !== next))
+            }}
             aria-pressed={mood === item.value}
             className={`pa-tab justify-center py-2 ${mood === item.value ? 'pa-tab-active' : ''}`}
           >
@@ -164,33 +170,63 @@ export default function DiaryForm({ onSaved }: { onSaved?: () => void }) {
 
       {mood && (
         <div className="mb-5">
-          <button
-            type="button"
-            className="pa-btn pa-btn-ghost text-sm"
-            onClick={() => {
-              setShowSecond(!showSecond)
-              if (showSecond) setSecondMood(null)
-            }}
-          >
-            {showSecond ? t('diary.moodSecondDone') : t('diary.moodSecond')}
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              className="pa-btn pa-btn-ghost text-sm"
+              aria-expanded={showExtra}
+              onClick={() => {
+                setShowExtra(!showExtra)
+                if (showExtra) setExtraMoods([])
+              }}
+            >
+              {showExtra ? t('diary.moodSecondDone') : t('diary.moodSecond')}
+            </button>
+            <span className="text-xs text-pa-pencil">
+              {t('diary.moodMixCount', { count: extraMoods.length + 1 })}
+            </span>
+          </div>
 
-          {showSecond && (
+          {showExtra && (
             <div className="mt-3">
               <p className="mb-2 text-xs text-pa-pencil">{t('diary.moodMixHint')}</p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label={t('diary.moodSecond')}>
-                {MOODS.filter((item) => item.value !== mood).map((item) => (
-                  <button
-                    type="button"
-                    key={item.value}
-                    onClick={() => setSecondMood(secondMood === item.value ? null : item.value)}
-                    aria-pressed={secondMood === item.value}
-                    className={`pa-tab justify-center py-2 ${secondMood === item.value ? 'pa-tab-active' : ''}`}
-                  >
-                    {t(item.labelKey)}
-                  </button>
-                ))}
+                {MOODS.filter((item) => item.value !== mood).map((item) => {
+                  const selected = extraMoods.includes(item.value)
+                  const full = !selected && extraMoods.length >= MAX_MIX - 1
+                  return (
+                    <button
+                      type="button"
+                      key={item.value}
+                      onClick={() =>
+                        setExtraMoods((prev) =>
+                          prev.includes(item.value)
+                            ? prev.filter((value) => value !== item.value)
+                            : prev.length >= MAX_MIX - 1
+                              ? prev
+                              : [...prev, item.value]
+                        )
+                      }
+                      aria-pressed={selected}
+                      disabled={full}
+                      className={`pa-tab justify-center py-2 ${selected ? 'pa-tab-active' : ''} ${full ? 'opacity-40' : ''}`}
+                    >
+                      {t(item.labelKey)}
+                    </button>
+                  )
+                })}
               </div>
+              {preview.length > 1 && (
+                <p className="mt-2 text-xs text-pa-pencil">
+                  {t('diary.moodMixWeights')}:{' '}
+                  {preview
+                    .map((entry) => {
+                      const key = moodLabelKey(entry.mood)
+                      return `${key ? t(key) : entry.mood} ${Math.round(entry.w * 100)}%`
+                    })
+                    .join(' / ')}
+                </p>
+              )}
             </div>
           )}
         </div>

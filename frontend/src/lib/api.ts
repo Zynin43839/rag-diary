@@ -65,6 +65,27 @@ export async function renderEntryImage(id: string, reroll = 0): Promise<string> 
   return URL.createObjectURL(await res.blob())
 }
 
+/**
+ * Paint a whole date range.
+ *
+ * Same shape as a single entry's image (binary JPEG with an ETag), but the
+ * window replaces the entry id. `reroll` asks for another seed of the same
+ * blend; the caller revokes the URL when it is replaced.
+ */
+export async function renderRangeImage(from: string, to: string, reroll = 0): Promise<string> {
+  const res = await fetch(`${API_BASE_URL}/moods/range/image`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from, to, reroll }),
+  })
+  if (!res.ok) {
+    const text = await res.text().catch(() => res.statusText)
+    throw new Error(text?.trim() || `Image failed (${res.status})`)
+  }
+  return URL.createObjectURL(await res.blob())
+}
+
 export const ragApi = {
   search: {
     semantic: (query: string, threshold?: number, limit?: number) =>

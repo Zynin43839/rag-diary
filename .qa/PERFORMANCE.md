@@ -53,7 +53,8 @@ connection. Recorded so the option is not re-proposed as a discovery.
 | --- | --- | --- |
 | First Load JS per route | The build now exists (39 s, 12 static routes) but the route table was captured without its size columns | Re-run `bun run build` and read the `Size` / `First Load JS` columns, or sum the chunks listed for a route in `.next/app-build-manifest.json` |
 | LCP / INP / CLS | Needs a real browser against a deployed URL | Lighthouse or `web-vitals` on the production host |
-| API latency | No deployed instance reachable from here | Time `GET /notes` against Supabase with a few hundred rows |
+| ~~API latency~~ | **Measured 27 November 2026** from Bangkok: `/health` 489 ms, `/health?deep=1` 396 ms (83 ms warm), authenticated `GET /notes` 420 ms | Closed |
+| Render and search latency on a phone | The only phone figure is the owner's observation on an iQOO Z10 over Wi-Fi on 10 December 2026: first call 3 to 7 s, chat the slowest, warm repeats fast. The cost is startup, and no action was timed on its own | Three repetitions per action, with a cold and a warm figure, recorded in `.qa/DEVICE-TEST-PLAN.md` |
 | Memory of the render endpoint | The renderer is server-side and unrelated to the page | Already covered in the image work (PEER_REVIEW #4) |
 
 ---

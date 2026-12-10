@@ -1,11 +1,15 @@
 # Compatibility matrix — RAG-Diary
 
-Last run: **26 November 2026**, 108/108 passed in 4.5 minutes against a local
+Last full run: **26 November 2026**, 108 of 108 passed in 4.5 minutes against a local
 production build (`next build` + `next start` on :3000, API on :3001).
 
-The question this answers: does every route still load, render and behave on each
+The suite has grown since that run. `npx playwright test --list` on **10 December 2026**
+counts **138 tests in 5 files** across the seven projects below, and that size has not
+been run end to end in one pass yet. Any number quoting browser tests should say 138.
+
+The question this file answers: does every route still load, render and behave on each
 browser engine and each screen size a visitor might use? It is the closest thing to
-"tested on every system" that a Windows machine without cloud devices can produce,
+"tested on every system" that engine emulation without a cloud device can produce,
 and this file says exactly how far that claim goes.
 
 ---
@@ -14,15 +18,17 @@ and this file says exactly how far that claim goes.
 
 | Project | Engine | Viewport | Descriptor | Tests |
 |---|---|---|---|---|
-| `desktop-chromium` | Chromium (installed Chrome locally, bundled in CI) | 1280×720 | Desktop Chrome | 8 smoke + a11y |
-| `matrix-chromium` | Chromium | 1280×720 | Desktop Chrome | 13 |
-| `matrix-firefox` | **Gecko** (Firefox 159) | 1280×720 | Desktop Firefox | 13 |
-| `matrix-webkit` | **WebKit** | 1280×720 | Desktop Safari | 13 |
-| `tablet-ipad` | WebKit | 820×1180 | iPad (gen 7) | 13 |
-| `phone-iphone` | WebKit | 390×844 | iPhone 13 | 24 (13 compat + 6 mobile + 5 a11y) |
-| `phone-android` | Chromium | 412×915 | Pixel 7 | 24 |
+| `desktop-chromium` | Chromium (installed Chrome locally, bundled in CI) | 1280×720 | Desktop Chrome | 16 (3 smoke + 5 a11y + 8 device simulation) |
+| `matrix-chromium` | Chromium | 1280×720 | Desktop Chrome | 14 compat |
+| `matrix-firefox` | **Gecko** (Firefox 159) | 1280×720 | Desktop Firefox | 14 compat |
+| `matrix-webkit` | **WebKit** | 1280×720 | Desktop Safari | 14 compat |
+| `tablet-ipad` | WebKit | 820×1180 | iPad (gen 7) | 14 compat |
+| `phone-iphone` | WebKit | 390×844 | iPhone 13 | 33 (14 compat + 6 mobile + 5 a11y + 8 device simulation) |
+| `phone-android` | Chromium | 412×915 | Pixel 7 | 33 |
 
-Total **108 tests**: 8 + 13 + 13 + 13 + 13 + 24 + 24.
+Total **138 tests**: 16 + 14 + 14 + 14 + 14 + 33 + 33, from five spec files
+(`smoke`, `compat`, `mobile`, `a11y`, `device-simulation`). Counted with
+`npx playwright test --list` on 10 December 2026.
 
 Three engines, because a defect that only appears in one of them is exactly what a
 single-browser suite cannot see: a CSS property Gecko ignores, a font fallback that
@@ -59,7 +65,7 @@ The a11y spec runs axe with `wcag2a` + `wcag2aa` and fails on `serious` or
 ```powershell
 cd frontend
 $env:E2E_BASE_URL="http://localhost:3000"
-bun run test:e2e                              # all 108
+bun run test:e2e                              # all 138
 bunx playwright test --project=matrix-firefox # one engine
 ```
 
@@ -73,15 +79,15 @@ stub credentials for exactly this reason.
 
 Engine emulation is not a device. The gaps, stated so no claim outruns them:
 
-| Gap | Why emulation cannot close it | Cheapest honest fix |
+| Gap | Why emulation cannot close it | How it is closed, and what it costs |
 | --- | --- | --- |
-| Real CPU/GPU speed | Emulation runs on the laptop's processor; an image that paints in 5.5 s here can take 15-20 s on a mid-range Android | One physical Android, or a cloud run (BrowserStack/LambdaTest, per minute) |
-| Soft keyboard behaviour | The real keyboard resizes the viewport and can scroll the page under the caret | Covered as far as possible on 30 Nov: the login form is checked in a 390×420 viewport |
-| iOS Safari quirks (`dvh`, backdrop-filter) | Desktop WebKit does not simulate the collapsing address bar | One iPhone, ten minutes |
-| VoiceOver / TalkBack | axe reads the accessibility tree; it cannot hear what a screen reader says | One screen-reader session |
+| Real CPU/GPU speed | Emulation runs on the laptop's processor, so it cannot say how a render behaves on a phone | **Observed 10 December 2026 on an iQOO Z10 over Wi-Fi**: the first call of each AI action took 3 to 7 s, chat was the slowest, and a repeat was fast. That points at cold start rather than render cost. One device and no per-action figures, so this is an observation, not a benchmark |
+| Soft keyboard behaviour | The real keyboard resizes the viewport and can scroll the page under the caret | Partly covered on 30 Nov: the login form is checked in a 390×420 viewport. Closed by one pass on a phone, free |
+| iOS Safari quirks (`dvh`, backdrop-filter) | Desktop WebKit does not simulate the collapsing address bar | An iPhone for ten minutes, or BrowserStack's free iOS devices when no iPhone is at hand |
+| VoiceOver / TalkBack | axe reads the accessibility tree; it cannot hear what a screen reader says | NVDA on Windows is free and closes the desktop pass today. VoiceOver needs an Apple device and TalkBack needs Android; BrowserStack's free plan provides both |
 | Network conditions | Every other test runs on a fast local connection | Covered since 30 Nov: a Slow 4G run (400 kbps, 400 ms) with a 15 s budget |
-| Touch gestures (pinch, long-press, momentum) | Emulated touch is coarse | Physical device |
-| Device-specific keys (Android back, PWA install, notches) | Not exposed to the emulator | Physical device |
+| Touch gestures (pinch, long-press, momentum) | Emulated touch is coarse | A phone you already own, free |
+| Device-specific keys (Android back, PWA install, notches) | Not exposed to the emulator | A phone you already own, free |
 
 ### Added 30 November 2026: `device-simulation.spec.ts`
 
@@ -102,22 +108,26 @@ Three checks that emulation normally misses, on both phone projects:
 The safe-area check **found a real bug**: `viewport-fit=cover` was never declared, so
 `env(safe-area-inset-bottom)` resolved to 0 and the mobile bar sat under the home indicator.
 Fixed in `app/layout.tsx` on 30 Nov.
+### Still not closed, and what closes it
 
-
-
-| Not covered | Why, and what would close it |
+| Still not closed | Why, and what closes it |
 |---|---|
-| A physical handset | Needs hardware or a device farm (BrowserStack / Sauce Labs / LambdaTest), all paid |
-| The iOS Simulator | macOS only |
-| An Android emulator | No Android SDK on this machine, and hardware virtualisation is disabled in BIOS |
-| Safari-specific OS behaviour | Momentum scrolling, the collapsing URL bar, rubber-band overscroll, safe-area insets |
-| Real touch gestures | Swipe, long-press, pinch; Playwright's `isMobile` only changes the pointer model |
-| Screen readers | VoiceOver / TalkBack need a device |
-| Performance on low-end hardware | The matrix measures layout, not frame rate or memory |
+| An automated run on a real handset | Playwright cannot drive real iOS Safari from Windows. The manual pass in `.qa/DEVICE-TEST-PLAN.md` on a phone, or BrowserStack's open source plan, closes it; both are free |
+| The iOS Simulator | macOS only, so it is unavailable on this machine. It is not needed once a phone or BrowserStack covers Safari |
+| An Android emulator | No Android SDK here and hardware virtualisation is off in BIOS. Not required if a real Android phone is used instead |
+| Performance on low-end hardware | The matrix measures layout, not frame rate or memory. The iQOO Z10 gave a first-call figure of 3 to 7 s over Wi-Fi with fast warm repeats. A genuinely low-end device, a 4G run and a per-action breakdown are still missing |
 
-So the honest claim is: **every route was exercised on three browser engines at
-three screen sizes, with zero horizontal overflow and zero uncaught errors**. It is
-not "tested on a real iPhone and a real Android phone".
+So the honest claim today has two parts. **Every route was exercised on three browser
+engines at three screen sizes, with zero horizontal overflow and zero uncaught errors**,
+and **one Android handset, an iQOO Z10, passed eight hand checks on 10 December 2026**:
+layout, keyboard, the back action in two navigation modes, the largest system font, dark
+mode (the page is light only by design), the cutout, touch gestures, and the install
+entry, which is absent because the app is not a PWA.
+
+It is still not "tested on a real iPhone and a real Android phone". Momentum scrolling,
+the background-tab result, the four NVDA checks and Path C remain open in
+`.qa/DEVICE-TEST-PLAN.md`. When those are recorded, this paragraph names the devices and
+the date instead of counting checks.
 
 ## 5. Flakes found and closed
 

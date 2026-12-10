@@ -10,7 +10,7 @@ that owns the detail and the evidence.
 | --- | --- |
 | Production commit | `530dc12` on both Vercel projects, deployed from `main` by push; the commits after it are documentation only |
 | Database | Supabase `eu-central-1`, 15 tables, 11 RLS policies, 1 HNSW index, both rate-limit functions live, palette v5 active, 16 migrations recorded in `schema_migrations` |
-| Tests | 78 server, 19 frontend, 108 Playwright (7 engines), 259 QA checks, 151 document facts |
+| Tests | 89 server, 24 frontend, 138 Playwright (7 projects), 259 QA checks, 151 document facts |
 | Documents | 25 of 25 read in both languages, checked against the code or the run that proves them, and rebuilt as PDFs on 6 December 2026 (`.qa/DOC-REVIEW.md`) |
 | Coverage | server **69.85% lines / 72.18% functions** (`bun test --coverage`, measured 27 Nov) |
 | Measured p50 (from Bangkok) | `/health` 489 ms, `/health?deep=1` 396 ms (83 ms warm), authenticated `GET /notes` 420 ms |
@@ -24,7 +24,7 @@ that owns the detail and the evidence.
 | --- | --- | --- | --- | --- | --- |
 | 1 | **UAT** | Material | The eight UAT scenarios in `docs/05-quality/UAT.md` have never been run by anyone but the builder, so the claim "usable" rests on the builder's judgement | Three testers, 30-45 minutes each, on the demo account, recording pass/fail and friction | 2-3 h of other people's time |
 | 2 | **CWV** | Minor | Core Web Vitals are unmeasured. `vercel project speed-insights` refuses to enable without an interactive paid-tier upgrade | Enable Speed Insights in the dashboard (paid tier), then read LCP/INP/CLS for `/` and `/diary` | user action |
-| 3 | **Real devices** | Minor | All browser work is engine emulation; no physical iPhone or Android, no VoiceOver/TalkBack. Since 30 Nov the emulation also covers a Slow 4G budget, the iOS 16 px zoom threshold, the home-indicator inset and a keyboard-sized viewport (`device-simulation.spec.ts`) | A device farm (BrowserStack, Sauce Labs) or two phones. What remains unproven is CPU speed, soft-keyboard scrolling, iOS `dvh`, touch gestures and screen readers | paid |
+| 3 | **Real devices** | Minor | Eight of seventeen checks passed by hand on an **iQOO Z10** over Wi-Fi on 10 December 2026 (layout, keyboard, back in both navigation modes, largest system font, dark mode, cutout, touch, install entry), and the first AI call takes 3 to 7 s with fast warm repeats. Momentum scroll, the background tab, four NVDA checks and Path C are still open. There is no iPhone and no screen-reader session | Finish rows 8 and 10 in `.qa/DEVICE-TEST-PLAN.md`, then NVDA on Windows (about 30 minutes). BrowserStack's free open source plan covers iOS if a second platform is wanted | 1 h of hands-on time, no cash |
 | 4 | **APM** | Minor | No latency or error-rate dashboard beyond Vercel's logs and Web Analytics | Vercel Observability, or point `ERROR_WEBHOOK_URL` at a vendor | ~1 h |
 | 5 | **S6** (security) | Minor | Stored embeddings can be partially inverted | Accepted: vectors are never returned and exist only for consenting entries. Record as a product decision | — |
 | 6 | **CSP** | Major | The Content-Security-Policy is Report-Only. An enforcing nonce policy was implemented and measured: 3 violations and no hydration, because Next stamps a nonce only on dynamic pages | **Decided 30 Nov: keep Report-Only** — the owner chose the static first paint over an enforced policy here. Recorded in `.qa/SECURITY.md` §7; revisit only if the landing becomes dynamic for another reason | decided |

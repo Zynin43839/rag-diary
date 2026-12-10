@@ -114,6 +114,8 @@ Last verified: 4 December 2026 (paths and symbols checked against the tree on th
 | GET | `/consent` | [consent.ts](../server/src/modules/consent/consent.ts) | auth | — |
 | POST | `/consent` | [consent.ts](../server/src/modules/consent/consent.ts) | auth | — |
 | DELETE | `/consent` | [consent.ts](../server/src/modules/consent/consent.ts) | auth | — |
+| POST | `/moods/range` | [mood-range.ts](../server/src/modules/moods/mood-range.ts) | auth | — |
+| POST | `/moods/range/image` | [mood-range.ts](../server/src/modules/moods/mood-range.ts) | auth | image |
 
 ---
 

@@ -883,13 +883,13 @@
       ]
     },
     {
-      "name": "Composer can blend two feelings",
+      "name": "Composer can blend up to three feelings",
       "path": "frontend/src/components/diary/diaryForm.tsx",
       "kind": "ts",
       "must": [
-        "buildMix(payload.mood",
+        "buildMix(payload.moods",
         "'diary.moodSecond'",
-        "secondMood"
+        "MAX_MIX"
       ],
       "must_regex": [],
       "forbid_regex": [],

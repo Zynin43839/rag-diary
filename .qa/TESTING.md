@@ -16,6 +16,11 @@ from a command that was actually executed, not from reading a script name.
 
 Total unit tests: **70** (53 + 17).
 
+**Current values, 10 December 2026.** The table above is the 24 November snapshot and
+stays as history. Today the server suite is **78 tests**, the frontend suite **19**, so
+**97** unit and integration tests; the QA checklist is **259 checks**; and Playwright
+is **138 tests** across seven projects (`.qa/COMPATIBILITY.md`).
+
 ## 2. What each layer protects
 
 | Area | Guard |
@@ -71,7 +76,7 @@ field value, a byte count, an image dimension or a hash:
 | --- | --- |
 | `frontend` | checkout, bun, node 26, install, lint, audit (critical only), typecheck, unit tests, build. It deliberately does **not** install the server packages any more (D8) |
 | `server` | checkout, bun, install, audit (critical only), typecheck, unit tests, **image invariants** |
-| `e2e` | checkout, bun, install, **build this commit**, start the API with stub env, start the app on :3010, Playwright across seven projects: Chromium / Firefox / WebKit, iPad, iPhone (WebKit), Pixel (Chromium), desktop. 108 tests; 2m19s-2m31s |
+| `e2e` | checkout, bun, install, **build this commit**, start the API with stub env, start the app on :3010, Playwright across seven projects: Chromium / Firefox / WebKit, iPad, iPhone (WebKit), Pixel (Chromium), desktop. **138 tests today** (108 when the timing below was measured); 2m19s-2m31s at 108 |
 
 **The frontend job used to install the server packages.** `frontend/tsconfig.json`
 included `../server/src/index.ts`, so the typecheck resolved the server's imports. CI
@@ -93,18 +98,21 @@ which are gitignored, so a clean checkout does not contain them.
 | --- | --- | --- |
 | No API integration test | ~~The routes are only exercised by hand~~ | **Closed 25 Nov**: `server/tests/*.test.ts` boots the real Elysia app with a stubbed client and asserts the unauthenticated surface (eight routes 401, `no-store`, origin refusal, request id) |
 | No database test | RLS and the migrations run on a throwaway Postgres by hand | A CI job with `postgres:17` + a small SQL fixture. The fixture now exists: `design-notes/local_rls_check.py` runs the real policies and asserts nine behaviours, and `--mutate` proves it can fail. What is missing is wiring it into a job, which needs its own push to verify |
-| No coverage report | Cannot see which branch is untested | `bun test --coverage` once the team agrees on a threshold |
-| No load test | Rate limits and the render endpoint under concurrency are unmeasured | k6 script against a deployed instance |
+| No coverage report | Cannot see which branch is untested | **Measured 27 Nov**: `bun test --coverage` reports **69.85% lines / 72.18% functions**. What is still missing is a threshold the gate enforces, not the number itself |
+| No load test | Rate limits and the render endpoint under concurrency are unmeasured | **Measured 27 Nov**: 25 render requests across 5 accounts at concurrency 5, all 200, p50 3.2 s, p95 5.5 s, max 6.2 s, 0 errors. A k6 run against the whole API is still missing |
 
 **Running the matrix against production from this machine: use two batches.** The full
-suite is 108 tests across seven engines. One run with all seven at once takes 8-9
-minutes and loses a few tests to timeouts (measured 26 Nov: 4 failures, every one a
-`page.goto` or poll timeout, on a different test each time). Split into the Chromium
-family (58) and Firefox + WebKit + iPhone (50), the same build passes 108/108 in
-about 7 minutes. The cause is this laptop: four cores running seven browser engines,
-while the API answers in about half a second per request. CI runs all seven in one job
-because a runner has more headroom (2m19s-2m31s); if a test fails in one run and passes
-alone, suspect the host before the product.
+suite is **138 tests** across seven engines today (108 when the timings below were
+taken). One run with all seven at once takes 8-9 minutes and loses a few tests to
+timeouts (measured 26 Nov: 4 failures, every one a `page.goto` or poll timeout, on a
+different test each time). Split into the Chromium family (**63**: desktop-chromium 16,
+matrix-chromium 14, phone-android 33) and the rest (**75**: matrix-firefox 14,
+matrix-webkit 14, tablet-ipad 14, phone-iphone 33). At the 26 Nov size of 108 the same
+build passed 108/108 in about 7 minutes; the 138-test split has not been run here yet.
+The cause is this laptop: four cores running seven browser engines, while the API
+answers in about half a second per request. CI runs all seven in one job because a
+runner has more headroom; if a test fails in one run and passes alone, suspect the host
+before the product.
 
 ## 6. Verification
 

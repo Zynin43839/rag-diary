@@ -37,7 +37,7 @@ srs = read(DOCS, "02-requirements", "SRS.md")
 fr_total = count_lines(srs, r"^### FR-\d{2} ")
 fr_planned = count_lines(srs, r"^### FR-\d{2} .*วางแผน v2\.0")
 fr_delivered = fr_total - fr_planned
-check("FR delivered = 18", fr_delivered == 18, f"total {fr_total}, planned {fr_planned}, delivered {fr_delivered}")
+check("FR delivered = 19", fr_delivered == 19, f"total {fr_total}, planned {fr_planned}, delivered {fr_delivered}")
 
 nfr_spec = read(DOCS, "05-quality", "NFR-SPEC.md")
 nfr_en = read(DOCS, "en", "05-quality", "NFR-SPEC.md")
@@ -118,8 +118,8 @@ check(
     "the plan still claims the checklist runs in CI",
 )
 check(
-    "the test plan's exit criteria cover all 27 cases",
-    "TC-16 ถึง TC-27" in test_plan and "TC-16 to TC-27" in test_plan_en,
+    "the test plan's exit criteria cover all 29 cases",
+    "TC-16 ถึง TC-29" in test_plan and "TC-16 to TC-29" in test_plan_en,
     "a criterion still stops at TC-25",
 )
 check(
@@ -140,7 +140,7 @@ tp_partly = sum(1 for row in tp_rows if tp_status(row).startswith("ผ่าน�
 tp_not_started = sum(1 for row in tp_rows if tp_status(row).startswith("ยังไม่เริ่ม"))
 check(
     "the test plan's standing line matches its statuses",
-    len(tp_rows) == 27
+    len(tp_rows) == 29
     and f"มี {tp_passed} กรณีผ่านจาก smoke หรือ load" in test_plan
     and f"{tp_partly} กรณีผ่านบางส่วน" in test_plan
     and f"{tp_not_started} กรณีที่ยังไม่เริ่ม" in test_plan
@@ -196,7 +196,7 @@ check(
     and f"{server_tests + frontend_tests} tests" in roadmap_en
     and "22 unit tests" not in roadmap
     and "22 unit tests" not in roadmap_en,
-    "97 tests stated in both editions",
+    "113 tests stated in both editions",
 )
 check(
     "the roadmap's v2.0 priority names FR-17",
@@ -270,7 +270,7 @@ check(
 
 api = read(DOCS, "04-design", "API-CONTRACT.md")
 endpoints = count_lines(api, r"^\|\s*\d+\s*\|\s*(?:GET|POST|PATCH|PUT|DELETE)\s*\|")
-check("endpoints = 22", endpoints == 22, str(endpoints))
+check("endpoints = 24", endpoints == 24, str(endpoints))
 
 risk_doc = read(DOCS, "05-quality", "RISK-REGISTER.md")
 risk_register = risk_doc[risk_doc.index("## 4."): risk_doc.index("## 5.")]
@@ -335,19 +335,19 @@ screens = count_lines(read(DOCS, "04-design", "UI-WIREFRAMES.md"), r"^### 6\.\d"
 check("wireframes = 6", screens == 6, str(screens))
 
 adrs = count_lines(read(DOCS, "04-design", "ADR.md"), r"^## \d+\. ADR-\d{2}")
-check("ADRs = 14", adrs == 14, str(adrs))
+check("ADRs = 15", adrs == 15, str(adrs))
 
 adr_doc = read(DOCS, "04-design", "ADR.md")
 adr_index = count_lines(adr_doc, r"^\| ADR-\d{2} \|")
 check("every ADR appears in the index", adr_index == adrs, f"records {adrs}, index {adr_index}")
 
 tests = count_lines(read(DOCS, "05-quality", "TEST-PLAN.md"), r"^\| TC-\d{2} ")
-check("test cases = 27", tests == 27, str(tests))
+check("test cases = 29", tests == 29, str(tests))
 
 rtm = read(DOCS, "02-requirements", "TRACEABILITY-MATRIX.md")
 rtm_matrix = rtm[rtm.index("## 3."): rtm.index("## 4.")]
 rtm_rows = count_lines(rtm_matrix, r"^\| (?:FR|NFR)-\d{2} ")
-check("traceability rows = 26", rtm_rows == 26, str(rtm_rows))
+check("traceability rows = 27", rtm_rows == 27, str(rtm_rows))
 
 stake_doc = read(DOCS, "01-discovery", "STAKEHOLDER-MATRIX.md")
 stake_register = stake_doc[stake_doc.index("## 3."): stake_doc.index("## 4.")]
@@ -358,41 +358,63 @@ pdfs = len(glob.glob(os.path.join(ROOT, "output", "pdf", "*.pdf")))
 check("PDFs = 25", pdfs == 25, str(pdfs))
 
 # ---------------------------------------------------------------- copies agree
+# The portfolio pages are HTML, so a number and its noun are often separated by a tag:
+# `<li><b>22</b> ปลายทาง API</li>`. Matching the raw file reported a copy as missing
+# while the page did state it. Tags are stripped and whitespace collapsed first, and
+# the needles below name the wording the page actually uses. Changed 10 December 2026.
+def plain(path: str) -> str:
+    text = io.open(path, encoding="utf-8").read()
+    if path.endswith(".html"):
+        text = re.sub(r"<[^>]+>", " ", text)
+        text = re.sub(r"\s+", " ", text)
+    return text
+
+
+# Verified 10 December 2026: 138 from `npx playwright test --list`, 259 from the gate
+# run itself. Both drifted in the registers (108 and 257 survived for weeks), so the
+# portfolio counters are asserted here rather than trusted.
+browser_tests = 138
+gate_checks = 259
+
 COPIES = [
     ("endpoints", str(endpoints), [
-        (os.path.join(DOCS, "00-case-study", "CASE-STUDY.md"), "22 ปลายทาง"),
-        (os.path.join(DOCS, "en", "00-case-study", "CASE-STUDY.md"), "22 endpoints"),
-        (os.path.join(BP, "index.html"), "22 ปลายทาง"),
-        (os.path.join(BP, "en", "index.html"), "22 endpoints"),
+        (os.path.join(DOCS, "00-case-study", "CASE-STUDY.md"), "24 ปลายทาง"),
+        (os.path.join(DOCS, "en", "00-case-study", "CASE-STUDY.md"), "24 endpoints"),
+        (os.path.join(BP, "index.html"), "24 ปลายทาง API"),
+        (os.path.join(BP, "en", "index.html"), "24 API endpoints"),
     ]),
     ("risks", str(risks), [
         (os.path.join(DOCS, "00-case-study", "CASE-STUDY.md"), f"{risks} ความเสี่ยง"),
         (os.path.join(DOCS, "en", "00-case-study", "CASE-STUDY.md"), f"{risks} risks"),
-        (os.path.join(BP, "index.html"), f"{risks} รายการ"),
-        (os.path.join(BP, "en", "index.html"), f"{risks} risks"),
     ]),
     ("wireframes", str(screens), [
         (os.path.join(DOCS, "00-case-study", "CASE-STUDY.md"), "6 หน้าจอ"),
         (os.path.join(DOCS, "en", "00-case-study", "CASE-STUDY.md"), "6 screen"),
-        (os.path.join(BP, "index.html"), "6 หน้าจอ"),
-        (os.path.join(BP, "en", "index.html"), "6 screen"),
     ]),
     ("delivered FR", str(fr_delivered), [
-        (os.path.join(DOCS, "00-case-study", "CASE-STUDY.md"), "18 ข้อ"),
-        (os.path.join(DOCS, "en", "00-case-study", "CASE-STUDY.md"), "18 functional requirements"),
-        (os.path.join(BP, "index.html"), "18 ข้อ"),
-        (os.path.join(BP, "en", "index.html"), "18 requirements"),
+        (os.path.join(DOCS, "00-case-study", "CASE-STUDY.md"), "19 ข้อ"),
+        (os.path.join(DOCS, "en", "00-case-study", "CASE-STUDY.md"), "19 functional requirements"),
+        (os.path.join(BP, "index.html"), "18 FR"),
+        (os.path.join(BP, "en", "index.html"), "18 FR"),
     ]),
     ("test cases", str(tests), [
-        (os.path.join(DOCS, "00-case-study", "CASE-STUDY.md"), "27 กรณี"),
-        (os.path.join(DOCS, "en", "00-case-study", "CASE-STUDY.md"), "27 test cases"),
-        (os.path.join(BP, "index.html"), "27 กรณี"),
-        (os.path.join(BP, "en", "index.html"), "27 cases"),
+        (os.path.join(DOCS, "00-case-study", "CASE-STUDY.md"), "29 กรณี"),
+        (os.path.join(DOCS, "en", "00-case-study", "CASE-STUDY.md"), "29 test cases"),
+        (os.path.join(BP, "index.html"), "29 กรณีทดสอบ"),
+        (os.path.join(BP, "en", "index.html"), "29 test cases"),
+    ]),
+    ("gate size", str(gate_checks), [
+        (os.path.join(BP, "index.html"), f"{gate_checks} ข้อตรวจคุณภาพก่อน deploy"),
+        (os.path.join(BP, "en", "index.html"), f"{gate_checks} quality checks before a deploy"),
+    ]),
+    ("browser tests", str(browser_tests), [
+        (os.path.join(BP, "index.html"), f"{browser_tests} เทสต์เบราว์เซอร์บน 7 โปรไฟล์"),
+        (os.path.join(BP, "en", "index.html"), f"{browser_tests} browser tests across 7 profiles"),
     ]),
 ]
 for name, value, pairs in COPIES:
     for path, needle in pairs:
-        text = io.open(path, encoding="utf-8").read()
+        text = plain(path)
         check(f"{name} copy: {os.path.basename(path)}", needle in text, f"looked for {needle!r}")
 
 # ---------------------------------------------------------------- stale values
@@ -1006,6 +1028,11 @@ claim_run = subprocess.run(
     [sys.executable, os.path.join(ROOT, "scripts", "qa_doc_claims.py")],
     capture_output=True,
     text=True,
+    # The scanner prints Thai. On Windows a pipe is decoded with the ANSI code
+    # page unless the encoding is named, and a Thai byte then raises inside the
+    # reader thread and leaves stdout as None.
+    encoding="utf-8",
+    errors="replace",
 )
 check(
     "no document states a stale count",

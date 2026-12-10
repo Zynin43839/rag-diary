@@ -26,12 +26,6 @@ listed as a gap below rather than claimed.
 | Signed-in screens | `/`, `/diary`, `/search` captured on both devices: horizontal overflow **0px** on all six |
 | Runs | `bun run test:e2e` — 3 projects, 30 tests, in CI as well |
 
-**Not tested, and cannot be on this machine:** a physical handset, the iOS
-Simulator (needs macOS), and an Android emulator (no Android SDK installed and
-hardware virtualisation is disabled in BIOS, so it would either not start or crawl).
-What that leaves unverified: iOS momentum scrolling, Safari's collapsing URL bar,
-real touch gestures (swipe, long-press), and anything that only breaks on a device
-with less memory than a desktop run.
 | Document language | `lang="th"` on `<html>` |
 | Headings | 6 `h1` across pages, 9 `h2`; one `h1` per page |
 | Images | every `next/image` has `alt` (3/3) |
@@ -41,6 +35,22 @@ with less memory than a desktop run.
 | Live regions | toasts use `aria-live` (1) |
 | Dialogs | 3 custom dialogs carry `role="dialog"` + `aria-modal` |
 | Contrast | computed for every token, see the table below |
+
+**Still not on a real device, 10 December 2026.** Every phone result above comes from
+Playwright's device descriptors, which match viewport, DPR, `isMobile` and touch but run
+on this laptop. What that leaves unverified is iOS momentum scrolling, Safari's
+collapsing URL bar, real touch gestures, screen-reader speech, and anything that only
+breaks on a device with less memory than a desktop. A physical handset is no longer
+out of reach: `.qa/DEVICE-TEST-PLAN.md` records the free route (a phone already owned,
+NVDA on Windows, BrowserStack's open source plan). Until that pass is recorded, this
+file does not claim a device test.
+
+| Still not verified | Why, and what closes it |
+| --- | --- |
+| Signed-in pages under axe | The automated scan covers the four public pages because they need no session. One spec that signs in and scans `/`, `/diary` and `/search` closes it; the dev dependency is installed |
+| Screen reader pass | Needs a person listening to a screen reader. **Desktop, free today:** NVDA on Windows, 30 minutes on the sign-in and composer screens. **Mobile:** TalkBack on an Android phone, or BrowserStack's free plan for VoiceOver |
+| Zoom and reflow at 400% | Needs a browser and a fixed viewport. Check that 320 px width has no horizontal scroll; the phone projects stop at 390 px |
+| iOS momentum scrolling, collapsing URL bar, rubber-band overscroll | WebKit on a desktop does not reproduce them. One iPhone session, or BrowserStack's free iOS devices |
 
 ---
 
@@ -54,6 +64,7 @@ with less memory than a desktop run.
 | **A4** | Info | Contrast is fine for body text but not for every token. | Documented below; `--pa-faint` must stay a border/disabled colour | **Answered**: the rule is documented and the axe suite runs on every public page in all seven engines. A token that fails the rule is a design change, not an outstanding task | closed |
 | **A5** | Info | Dialogs are hand-built, not Radix: `role="dialog"` and `aria-modal` are present, a focus trap is not proven. | Verify with a keyboard walkthrough before shipping the AI flows | **Closed 27 Nov**: `useFocusTrap` added to the confirm, consent and search dialogs. Verified in a browser on production, 7/7: focus starts inside, six Tabs and four Shift+Tabs stay inside, Escape closes and focus returns to the button that opened it |
 | **A6** | Info | Decorative latin faces inflate the font payload (see `.qa/PERFORMANCE.md`). | Not an a11y defect; recorded there | n/a |
+| **A7** | Info | The product has no dark theme and declares no `color-scheme`. Under a system dark setting the page stays cream, confirmed by hand on an iQOO Z10 on 10 December 2026. | None needed. WCAG does not require a dark mode and the light palette is the product's design. No `color-scheme` is declared, so the browser treats the page as light and native controls follow it | **Accepted 10 Dec**: recorded so a reviewer does not report the missing dark theme as a defect |
 
 ---
 
@@ -77,12 +88,10 @@ not text, and are not measured against text.
 
 ## 4. Not measured
 
-| Item | Why | What would close it |
-| --- | --- | --- |
-| axe-core scan | Needs a browser against a running app | `@axe-core/playwright` is already a dev dependency; one spec would do it |
-| Screen reader pass | Needs a human with VoiceOver or NVDA | 30 minutes of keyboard-only use |
-| Focus trap in dialogs | Hand-built modals | Tab through an open dialog and confirm focus cannot leave |
-| Zoom / reflow at 400% | Needs a browser | Check no horizontal scroll at 320 px width |
+The open items are the table at the end of section 1. Two rows that used to sit here
+were removed on 10 December 2026 because they had already been closed and read as open
+gaps: the axe-core scan runs on every public page in all seven projects, and the dialog
+focus trap was verified 7 of 7 in a browser on 27 November (A5).
 
 ---
 

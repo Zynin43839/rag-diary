@@ -23,17 +23,33 @@ export interface MixEntry {
   w: number
 }
 
+/** How many feelings one entry can blend. Mirrors the API cap (maxItems 3). */
+export const MAX_MIX = 3
+
 /**
- * Blend two feelings. One mood is stored in `mood`/`mood_intensity`; a blend goes
- * in `mood_mix`, which the image route prefers. 0.6/0.4 keeps the first feeling
- * dominant while giving the second enough weight to be visible.
+ * Blend weights by position. The first feeling stays dominant so the painting
+ * reads as one mood carrying traces of the others. 0.6/0.4 was the original
+ * pair; 0.5/0.3/0.2 keeps the same shape when a third arrives.
  */
-export function buildMix(primary: string | null, secondary: string | null, intensity: number): MixEntry[] | null {
-  if (!primary || !secondary) return null
-  return [
-    { mood: primary, intensity, w: 0.6 },
-    { mood: secondary, intensity, w: 0.4 },
-  ]
+const BLEND_WEIGHTS: Record<number, number[]> = {
+  2: [0.6, 0.4],
+  3: [0.5, 0.3, 0.2],
+}
+
+/**
+ * Build the blend stored in `mood_mix`, which the image route prefers over the
+ * single mood. One feeling is stored in `mood`/`mood_intensity` instead, so a
+ * list shorter than two returns null. Order matters: the first entry leads.
+ */
+export function buildMix(moods: (string | null)[], intensity: number): MixEntry[] | null {
+  const clean: string[] = []
+  for (const mood of moods) {
+    if (mood && !clean.includes(mood)) clean.push(mood)
+  }
+  const list = clean.slice(0, MAX_MIX)
+  if (list.length < 2) return null
+  const weights = BLEND_WEIGHTS[list.length] ?? list.map(() => 1 / list.length)
+  return list.map((mood, i) => ({ mood, intensity, w: weights[i] }))
 }
 
 /** Normalise whatever the API returned into the badges the list renders. */

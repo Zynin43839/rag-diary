@@ -14,14 +14,14 @@ Last full run: 7 December 2026, 151 checks, 0 failed.
 | 4 | API endpoints | `docs/04-design/API-CONTRACT.md` (summary table rows) | 22 | D-01 (TH/EN), site (TH/EN) |
 | 5 | Risks in the register | `docs/05-quality/RISK-REGISTER.md` section 4 | 15 | D-01 (TH/EN), site (TH/EN) |
 | 6 | Wireframes | `docs/04-design/UI-WIREFRAMES.md` section 6 | 6 | D-01 (TH/EN), site (TH/EN) |
-| 7 | Architecture decision records | `docs/04-design/ADR.md` headings | 11 | D-01 |
+| 7 | Architecture decision records | `docs/04-design/ADR.md` headings | 14 | D-01 |
 | 8 | Test cases | `docs/05-quality/TEST-PLAN.md` | 27 | D-01, D-02, D-18 |
 | 9 | Stakeholders | `docs/01-discovery/STAKEHOLDER-MATRIX.md` section 3 | 9 | D-02, D-03 |
 | 10 | Personas | `docs/01-discovery/PRODUCT-BRIEF.md` section 6 | 3 | D-03 section 3.1 |
 | 11 | System user types | `docs/02-requirements/SRS.md` section 2.3 | 2 (+1 planned) | D-02, D-03 |
 | 12 | Traceability rows | `docs/02-requirements/TRACEABILITY-MATRIX.md` | 26 | D-01, D-02 |
-| 13 | Gate size | the gate run itself | **257** | README, site (TH/EN), D-20; corrected on 3 Dec as the gate grew |
-| 14 | Browser tests | Playwright suite | 108 | site, README, decks |
+| 13 | Gate size | the gate run itself | **259** | README, site (TH/EN), D-20; 257 on 3 Dec, 259 from 7 Dec as the gate grew |
+| 14 | Browser tests | `npx playwright test --list` in `frontend/` | **138** (16 + 14 + 14 + 14 + 14 + 33 + 33) | README, site, decks; 108 before the suite grew, recounted 10 Dec 2026 |
 | 15 | Automated tests | 78 server + 19 frontend | **97** (89 before the eight splitter tests) | D-20 updated on 3 Dec; site and decks do not quote this figure |
 | 16 | RLS checks | security run | 13/13 | site, D-01 |
 | 17 | Slides | `assets/media/deck.html` sections | 22 | D-00, D-01, site |
@@ -42,6 +42,9 @@ Last full run: 7 December 2026, 151 checks, 0 failed.
 | 16 FR | 18 | the same move, and it survived a whole review round because the checker only forbade 15 |
 | 16 functional requirements | 18 | English copy of the same stale count in D-06, D-07 and D-22 |
 | 253 checks | 257 | the facts checker and the consent-rule checks were added on 1 and 3 December |
+| 257 checks | 259 | the gate grew again on 7 December |
+| 11 ADRs | 14 | ADR-12 to ADR-14 were written after the first count |
+| 108 browser tests | 138 | the suite grew to 138 tests, recounted with `playwright test --list` on 10 December 2026. A dated run record may still say 108 when that is the size at that date |
 | Elysia (Bun) | Elysia on Node | the API has run on Node since ADR-10 |
 | Oranut_s | Oranut's | typo in the terminal prompt |
 
